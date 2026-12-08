@@ -118,7 +118,14 @@ return {
           enabled = formatter == "rubocop",
           -- Prefer the project's bundled rubocop so versions match Gemfile.lock (avoids conflicts
           -- between mason/global rubocop and the project's standard gem).
-          cmd = mise_cmd({ "bundle", "exec", "rubocop", "--lsp" }),
+          -- NOTE: `bin/rubocop` first when the project ships one: it may carry load-path fixes that bare
+          -- `bundle exec` skips (a work repo's binstub loads config/boot to drop a gem's require paths that
+          -- shadow `parser`). Runs in root_dir, lspconfig sets cwd there.
+          cmd = mise_cmd({
+            "sh",
+            "-c",
+            'if [ -x bin/rubocop ]; then exec bin/rubocop --lsp; else exec bundle exec rubocop --lsp; fi',
+          }),
           root_dir = bundler_root_dir,
         },
         standardrb = {
