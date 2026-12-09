@@ -2,14 +2,12 @@
 
 UI = [uosc](https://github.com/tomasklaen/uosc) by tomasklaen.
 
-Omarchy ships mpv itself (`mpv` + `mpv-mpris` in `omarchy-base.packages`), its own
-`applications/mpv.desktop`, a `mimeapps.list` pointing every `video/*` type at it, and float
-rules in `default/hypr/apps/system.lua`. It ships **no mpv config**, so nothing here layers over
-an Omarchy default and no migration ever rewrites these files. This module is entirely ours.
+Omarchy 4.6 (migration `1794774234`) swapped mpv for Omaview as default player: drops its own `mpv.desktop` copy and `mpv-mpris`, points `video/*` at `omaview.desktop`, hides `mpv` in the launcher via root-owned `default/omarchy/launcher.hides`. mpv package stays (Omarchy video wallpapers use it). It ships **no mpv config**, so nothing here layers over an Omarchy default and no migration ever rewrites these files. This module is entirely ours.
 
 ## Tracked here
 
-`mpv.conf` only. Two settings, both real: `vo=gpu` and `target-colorspace-hint=no`.
+- `mpv.conf`. Two settings, both real: `vo=gpu` and `target-colorspace-hint=no`.
+- `~/.local/share/applications/mpv-player.desktop`. Hides list matches by desktop id, no user override, so a copy named `mpv.desktop` stays hidden. Different id shows in launcher. Video defaults stay on `mpv.desktop` (from mpv package) in machine-local `~/.config/mimeapps.list`: `xdg-mime default mpv.desktop video/mp4` etc. on fresh machine.
 
 ## Not tracked
 

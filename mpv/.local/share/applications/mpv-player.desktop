@@ -1,0 +1,11 @@
+# Omarchy 4.6 hides mpv.desktop in its launcher by id (default/omarchy/launcher.hides, root-owned, no user override).
+# Different id = visible again. Video mime defaults keep pointing at mpv.desktop, still installed by mpv package.
+[Desktop Entry]
+Type=Application
+Name=mpv
+GenericName=Media Player
+Comment=Play movies and songs
+Icon=mpv
+Exec=mpv --player-operation-mode=pseudo-gui -- %U
+Terminal=false
+Categories=AudioVideo;Audio;Video;Player;
