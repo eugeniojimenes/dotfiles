@@ -106,6 +106,14 @@ Sources: Wikipedia "Signs of AI writing" (November 2026 revision), corpus studie
   - After: "The API now returns 429 instead of 500 when rate-limited, so clients can retry safely."
 - **Don't:** rename a "Why this matters" section that a proposal template or the author chose on purpose.
 
+### B7 Empty reassurance
+- **Triggers:** "The conclusion doesn't change", "Nothing is lost", "Everything else stays the same", "This doesn't change anything", "The plan still holds", "No impact in practice", usually right after a correction or a caveat.
+- **Fix:** If there is a concrete fact under the reassurance (which data survives, which step still works), state that fact. Otherwise delete the clause; the correction stands on its own.
+- **Example:**
+  - Before: "Correction: the logs are soft-deleted too. The conclusion doesn't change and nothing is lost, but the query also has to include deleted logs."
+  - After: "Correction: the logs are soft-deleted too, so the query also has to include deleted logs."
+- **Don't:** delete a reassurance that carries the actual answer to a question someone asked ("Yes, the data is still there").
+
 ## C. Inflation
 
 ### C1 Significance and legacy

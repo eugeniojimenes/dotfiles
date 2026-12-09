@@ -84,6 +84,7 @@ IDs are shared by both language references, which hold the trigger phrases and b
 - B4 Throat-clearing and faux insight: "Here's the thing", "The real question is", "What most people miss", "At its core", "In today's fast-paced world".
 - B5 Formulaic endings: "In conclusion", "Overall", recap paragraphs, "Despite these challenges, X continues to…", "the future looks bright".
 - B6 Interpretive metadiscourse: "This matters because", "Why this matters", "This distinction is important", "That last point deserves attention".
+- B7 Empty reassurance: "the conclusion doesn't change", "nothing is lost", "everything else stays the same", "this doesn't change anything", attached to a correction or a caveat to soften it. If a concrete fact sits under it, state the fact; otherwise delete.
 
 **C. Inflation** (strong)
 - C1 Significance and legacy: "a testament to", "pivotal moment", "marks a turning point", "has shaped discussions about", "indelible mark", "enduring legacy".

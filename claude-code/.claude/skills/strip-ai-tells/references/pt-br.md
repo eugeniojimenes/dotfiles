@@ -98,6 +98,14 @@ Contents: [A. Leftovers](#a-leftovers) · [B. Staging](#b-staging) · [C. Inflat
   - Depois: "O token expira em 15 minutos, então requisições longas podem falhar no meio."
 - **Don't**: rename a README section like "Por que usar X". Normal heading.
 
+### B7 Tranquilização vazia
+- **Gatilhos**: "A conclusão não muda", "Continua sem perder nada", "Nada se perde", "O resto continua igual", "Isso não muda nada", "Na prática não muda", "O plano continua valendo", em geral logo depois de uma correção ou ressalva.
+- **Fix**: se houver um fato concreto por baixo (qual dado sobrevive, qual passo continua funcionando), escreva o fato. Senão, apague; a correção se sustenta sozinha.
+- **Exemplo** (mensagem de Slack):
+  - Antes: "Uma correção: os logs tbm têm soft delete. A conclusão não muda e nada se perde, mas a query tem q incluir os logs apagados tbm."
+  - Depois: "Uma correção: os logs tbm têm soft delete, então a query tem q incluir os logs apagados tbm."
+- **Don't**: apagar a tranquilização que é a própria resposta a uma pergunta feita ("Sim, os dados continuam lá").
+
 ## C. Inflation
 
 ### C1 Importância e legado
