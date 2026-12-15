@@ -8,6 +8,11 @@ hl.config({
     -- Tighter gap between tiled windows.
     gaps_in = 2,
   },
+  -- NOTE: Omarchy sets 0 (SDR content washed out on Pro Display XDR). HDR fullscreen looks right here: monitor goes
+  -- HDR only while a fullscreen window asks for it (mpv on HDR source), back to SDR after. Needs mpv.conf hint flags.
+  render = {
+    cm_auto_hdr = 1,
+  },
 })
 
 -- Tile btop like every other TUI. Omarchy floats it by app-id: default/hypr/apps/system.lua names

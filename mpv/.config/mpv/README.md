@@ -6,7 +6,7 @@ Omarchy 4.6 (migration `1794774234`) swapped mpv for Omaview as default player: 
 
 ## Tracked here
 
-- `mpv.conf`. Two settings, both real: `vo=gpu` and `target-colorspace-hint=no`.
+- `mpv.conf`. HDR passthrough plus hardware decode. `vo=gpu-next` sends source colorspace to Hyprland (`target-colorspace-hint=yes`, `target-colorspace-hint-mode=source`); with `render.cm_auto_hdr = 1` in `hypr/.config/hypr/looknfeel.lua` monitor switches to HDR only for HDR video in fullscreen. Windowed or SDR video stays SDR. Hyprland wiki: `cm_auto_hdr` needs `hint-mode=source` on mpv > 0.40. `hwdec=auto-safe` = VAAPI, 4K HEVC 10-bit otherwise decodes on CPU. Replaces old `vo=gpu` + `target-colorspace-hint=no` workaround (Hyprland discussion 12829), which tone-mapped everything to SDR.
 - `~/.local/share/applications/mpv-player.desktop`. Hides list matches by desktop id, no user override, so a copy named `mpv.desktop` stays hidden. Different id shows in launcher. Video defaults stay on `mpv.desktop` (from mpv package) in machine-local `~/.config/mimeapps.list`: `xdg-mime default mpv.desktop video/mp4` etc. on fresh machine.
 
 ## Not tracked
