@@ -27,6 +27,4 @@ exec $dir/bin/session-env
 
 # WARN: Plain exec, not `bar { swaybar_command }`: that one runs without a shell, so ~ never expands and waybar
 # silently never started.
-# FIX: 0.15.0 leaves a zombie child when a bar is destroyed (reload, resume, output gone): upstream bug, docs/sway.md
-# "Waybar zombie processes".
 exec waybar -c $dir/apps/waybar.jsonc -s $dir/apps/waybar.css >$XDG_RUNTIME_DIR/sway-waybar.log 2>&1
