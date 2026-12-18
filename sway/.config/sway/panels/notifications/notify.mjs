@@ -195,7 +195,7 @@ export function switchPopup(kind, value) {
       : { icon: "󰾪", title: "Stay awake off", detail: "Screensaver at 5 min, lock at 7", on };
   if (kind === "nightlight" && onOff)
     return on
-      ? { icon: "󰖔", title: "Night light on", detail: "Warm screen at 4000 K", on }
+      ? { icon: "󰖔", title: "Night light on", detail: "Warm screen at 5500 K", on }
       : { icon: "󰖙", title: "Night light off", detail: "Screen colours back to normal", on };
   if (kind === "dnd" && onOff)
     return on

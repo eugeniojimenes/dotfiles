@@ -33,7 +33,8 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | Spec screen-recording | Criteria 11 to 13. Capture › Record area with microphone: speak, stop, play the file: the voice is there and in sync. |
 | Spec screensaver | Criteria 8 to 10. Leave the machine idle for 5 minutes with two images or more in `~/Pictures/Wallpapers`; with an external monitor, both outputs show different images. Press a key in a terminal: the screensaver ends and nothing is typed. Play a video fullscreen for 8 minutes: no screensaver, no lock. |
 | Spec stay-awake | Criterion 6. |
-| Spec night-light | Criterion 5. |
+| Spec night-light | Criterion 8. |
+| Spec night-light schedule | Criterion 9. `systemctl --user list-timers nightlight` shows the next 07:00 or 19:00 run; after 19:00 (or after a resume past it) the screen is warm with the moon icon. |
 | Spec focus-or-run | Criterion 5. With Spotify and Slack open on another workspace, `Super + M` and `Super + Shift + S` jump to them; with them closed, the same keys start them. |
 | Spec screenshot | Criterion 6. `Print`, then Edit in the notification: draw an arrow, press Enter, paste somewhere: the arrow is there and the file in `~/Pictures/Screenshots` has it too. |
 | Spec colorpick | Criterion 4. `Super + Ctrl + Print` with the mouse still: the lens shows at once. Over the blue workspace highlight in the bar it copies `#89b4fa`. |

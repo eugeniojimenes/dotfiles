@@ -494,6 +494,32 @@ in
     # Once every share has ended: notifications back.
     exec_after = "/home/${user}/.config/sway/bin/dnd share-off";
   };
-  # The unit's PATH holds coreutils, grim and slurp only: the picker needs quickshell, jq and swaymsg, dnd needs pkill.
-  systemd.user.services.xdg-desktop-portal-wlr.path = [ "/run/current-system/sw" ];
+  systemd.user = {
+    services = {
+      # Night light at 19:00 and 07:00 (sway/.config/sway/bin/nightlight auto, the hours live there too). `auto`, not
+      # on/off: after a suspend through both times, the catch-up runs give the right state in any order.
+      # KillMode=process: the gammastep it starts outlives the oneshot. PATH: gammastep, pkill, quickshell.
+      nightlight = {
+        path = [ "/run/current-system/sw" ];
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "%h/.config/sway/bin/nightlight auto";
+          KillMode = "process";
+        };
+      };
+      # The unit's PATH holds coreutils, grim and slurp only: the picker needs quickshell, jq and swaymsg, dnd needs
+      # pkill.
+      xdg-desktop-portal-wlr.path = [ "/run/current-system/sw" ];
+    };
+    timers.nightlight = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnCalendar = [
+          "*-*-* 07:00:00"
+          "*-*-* 19:00:00"
+        ];
+        Persistent = true;
+      };
+    };
+  };
 }

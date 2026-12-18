@@ -1,33 +1,51 @@
 #!/usr/bin/env bash
-# Night light by hand, nothing automatic: warm screen at 4000 K. Spec: docs/specs/night-light.md.
+# Night light: warm screen at 5500 K, on from 19:00 to 07:00 and by hand. Spec: docs/specs/night-light.md.
+#   nightlight on|off   that state; already there = nothing happens
 #   nightlight toggle   on <-> off (Super+Ctrl+N, menu Toggle, bar icon click)
+#   nightlight auto     state for the hour: login (config.d/90-autostart) and the timer at 19:00 and 07:00
 #   nightlight status   JSON for the waybar module (signal 11): icon only while on
 # gammastep -O holds the gamma ramps while it runs; when it ends, the screen goes back to normal.
 
 match='(^|/)gammastep -m wayland -O'
+# Night = from 19:00 to 07:00. Timer times in nixos/common.nix (systemd.user.timers.nightlight) match these.
+night_from=19 night_to=7
+
+running() { pgrep -f "$match" >/dev/null; }
+
+# $1 = on|off. Popup on every change, by hand or by the timer.
+switch() {
+  if [[ $1 == on ]]; then
+    running && return 0
+    setsid -f gammastep -m wayland -O 5500 >/dev/null 2>&1
+  else
+    running || return 0
+    pkill -f "$match"
+  fi
+  # HACK: -f: NixOS runs waybar as .waybar-wrapped, see bin/dnd.
+  pkill -RTMIN+11 -f '^waybar '
+  "${0%/*}/osd" switch nightlight "$1"
+}
 
 case ${1-} in
-  toggle)
-    if pgrep -f "$match" >/dev/null; then
-      pkill -f "$match"
-      now=off
-    else
-      setsid -f gammastep -m wayland -O 4000 >/dev/null 2>&1
-      now=on
-    fi
-    # HACK: -f: NixOS runs waybar as .waybar-wrapped, see bin/dnd.
-    pkill -RTMIN+11 -f '^waybar '
-    "${0%/*}/osd" switch nightlight "$now"
+  on | off) switch "$1" ;;
+  toggle) if running; then switch off; else switch on; fi ;;
+  auto)
+    # Timer firing with no Sway (before login, after logout): the login runs `auto` again.
+    [[ -n ${WAYLAND_DISPLAY-} ]] || exit 0
+    # NIGHTLIGHT_HOUR: tests only. 10#: "08" is no octal.
+    printf -v hour '%(%H)T' -1
+    hour=$((10#${NIGHTLIGHT_HOUR:-$hour}))
+    if ((hour >= night_from || hour < night_to)); then switch on; else switch off; fi
     ;;
   status)
-    if pgrep -f "$match" >/dev/null; then
+    if running; then
       echo '{"text": "󰖔", "tooltip": "Night light (click to turn off)", "class": "on"}'
     else
       echo '{"text": ""}'
     fi
     ;;
   *)
-    sed -n '3,4p' "$0" | sed 's/^# \?//'
+    sed -n '3,6p' "$0" | sed 's/^# \?//'
     exit 2
     ;;
 esac

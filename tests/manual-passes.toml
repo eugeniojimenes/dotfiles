@@ -101,10 +101,10 @@ nvidia = "595.71.05"
 displays = ["Chimei Innolux Corporation 0x1552"]
 
 [loc-nixos.items."Spec night-light"]
-date = "2026-11-18"
-nixos = "26.05.20261113.f1e5c35"
-kernel = "6.18.63"
-nvidia = "595.71.05"
+date = "2026-12-18"
+nixos = "26.11.20261215.1a16474"
+kernel = "6.18.68"
+nvidia = "620.73.04"
 displays = ["Chimei Innolux Corporation 0x1552"]
 
 [loc-nixos.items."Spec focus-or-run"]
