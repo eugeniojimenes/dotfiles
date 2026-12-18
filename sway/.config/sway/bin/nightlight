@@ -21,8 +21,7 @@ switch() {
     running || return 0
     pkill -f "$match"
   fi
-  # HACK: -f: NixOS runs waybar as .waybar-wrapped, see bin/dnd.
-  pkill -RTMIN+11 -f '^waybar '
+  "${0%/*}/bar-poke" 11
   "${0%/*}/osd" switch nightlight "$1"
 }
 

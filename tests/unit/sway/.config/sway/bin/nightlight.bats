@@ -5,12 +5,13 @@ setup() { load "${BATS_TEST_DIRNAME%/tests/unit/*}/tests/helpers/common"; }
 popup() { echo "quickshell ipc -p $HOME/.config/sway/panels/notifications.qml call osd switched nightlight $1"; }
 
 @test "toggle when off: gammastep holds 5500 K, waybar signal 11, popup" {
+  waybar_up
   stub pgrep --rc 1
   run "$SWAY/bin/nightlight" toggle
   assert_success
   run calls
   assert_output "$(printf '%s\n' 'pgrep -f (^|/)gammastep -m wayland -O' 'pgrep -f (^|/)gammastep -m wayland -O' \
-    'setsid -f gammastep -m wayland -O 5500' 'pkill -RTMIN+11 -f ^waybar ' "$(popup on)")"
+    'setsid -f gammastep -m wayland -O 5500' 'pgrep -f ^waybar ' 'kill -s RTMIN+11 4242' "$(popup on)")"
 }
 
 @test "toggle when on: gammastep ended, nothing new starts, popup" {

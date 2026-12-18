@@ -18,8 +18,7 @@ case ${1-} in
     # Explicit on/off, not Sway's `hdr toggle`: outputs that drifted apart end up the same.
     [[ $on == true ]] && want=off || want=on
     for name in "${capable[@]}"; do swaymsg -q output "$name" hdr "$want"; done
-    # HACK: -f: NixOS runs waybar as .waybar-wrapped, see bin/dnd.
-    pkill -RTMIN+12 -f '^waybar '
+    "${0%/*}/bar-poke" 12
     ;;
   status)
     if [[ $on == true ]]; then

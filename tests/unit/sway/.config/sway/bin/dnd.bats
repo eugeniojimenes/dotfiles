@@ -18,18 +18,19 @@ setup() {
   stub quickshell dnd
   run "$SWAY/bin/dnd" status
   run calls
-  refute_output --partial pkill
+  refute_output --partial waybar
 }
 
 @test "toggle, share-on, share-off, record-on, record-off: mode change over IPC, then waybar signal 8" {
+  waybar_up
   for arg in toggle share-on share-off record-on record-off; do run "$SWAY/bin/dnd" "$arg"; done
   run calls
   assert_output "$(printf '%s\n' \
-    "$QS modeToggle dnd" 'pkill -RTMIN+8 -f ^waybar ' \
-    "$QS modeOn screenshare" 'pkill -RTMIN+8 -f ^waybar ' \
-    "$QS modeOff screenshare" 'pkill -RTMIN+8 -f ^waybar ' \
-    "$QS modeOn recording" 'pkill -RTMIN+8 -f ^waybar ' \
-    "$QS modeOff recording" 'pkill -RTMIN+8 -f ^waybar ')"
+    "$QS modeToggle dnd" 'pgrep -f ^waybar ' 'kill -s RTMIN+8 4242' \
+    "$QS modeOn screenshare" 'pgrep -f ^waybar ' 'kill -s RTMIN+8 4242' \
+    "$QS modeOff screenshare" 'pgrep -f ^waybar ' 'kill -s RTMIN+8 4242' \
+    "$QS modeOn recording" 'pgrep -f ^waybar ' 'kill -s RTMIN+8 4242' \
+    "$QS modeOff recording" 'pgrep -f ^waybar ' 'kill -s RTMIN+8 4242')"
 }
 
 @test "status: daemon down gives empty text" {

@@ -31,6 +31,7 @@ fake_recording() {
 }
 
 @test "area: slurp region, MP4 in the XDG videos dir, saved notification" {
+  waybar_up
   stub slurp '10,10 20x20'
   run "$SWAY/bin/record" area
   assert_success
@@ -40,7 +41,7 @@ fake_recording() {
   assert_line --regexp "^wf-recorder -g 10,10 20x20 -f $BATS_TEST_TMPDIR/videos/Screenrecords/recording-[0-9_-]+\.mp4$"
   assert_line --regexp "^notify-send -a Recording Recording saved $BATS_TEST_TMPDIR/videos/Screenrecords/recording-"
   # Waybar poked once when it starts and once when it ends.
-  [[ $(grep -c '^pkill -RTMIN+9 -f ^waybar $' "$STUBS/calls") == 2 ]]
+  [[ $(grep -c '^kill -s RTMIN+9 4242$' "$STUBS/calls") == 2 ]]
 }
 
 @test "while recording: notifications hidden and floating box, both undone at the end" {

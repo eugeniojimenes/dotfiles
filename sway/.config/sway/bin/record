@@ -11,8 +11,7 @@
 pidfile=${XDG_RUNTIME_DIR:-/tmp}/sway-record.pid
 bin=${0%/*}
 
-# HACK: -f: NixOS runs waybar as .waybar-wrapped, see bin/dnd.
-poke() { pkill -RTMIN+9 -f '^waybar '; }
+poke() { "$bin/bar-poke" 9; }
 
 # PID file alone is not enough: after a crash the PID may belong to another process by now.
 running() {

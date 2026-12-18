@@ -50,9 +50,11 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | Spec update | Criteria 11 and 12. `mise upgrade --dry-run` offers only releases at least 7 days old (`MISE_MINIMUM_RELEASE_AGE=0s mise upgrade --dry-run` shows newer ones). System › Update opens a floating terminal that stays open until Enter. |
 | Spec bar-indicators | Criterion 7. |
 | Spec polkit-agent | Criteria 5 to 7. For 5: kill the agent's `quickshell` by PID, it is back within 2 seconds. |
+| Spec bar-poke | Criterion 5. Log out and back in after 19:00 (or reboot). |
 
 ## desk-nixos (desktop, AMD RX 5500)
 
 | Item | How to check |
 | --- | --- |
 | Spec hdr | Criterion 7. `swaymsg -t get_outputs` shows `"hdr": true` under `features` for the ASUS (Vulkan renderer). Toggle › HDR in the menu, play an HDR video in fullscreen, then turn it off again. |
+| Spec bar-poke | Criterion 5. Log out and back in after 19:00 (or reboot). |

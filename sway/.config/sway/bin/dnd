@@ -26,5 +26,4 @@ case $1 in
     exit 0
     ;;
 esac
-# HACK: -f on the command line: the NixOS wrapper renames the process to .waybar-wrapped, so -x waybar never matched.
-pkill -RTMIN+8 -f '^waybar '
+"${0%/*}/bar-poke" 8

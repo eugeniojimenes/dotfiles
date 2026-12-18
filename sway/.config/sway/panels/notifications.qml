@@ -37,8 +37,8 @@ ShellRoot {
     if (Notify.screenHidden(modes)) for (const n of popups.slice()) hidePopup(n)
   }
 
-  // Waybar bell, signal 8 (see bin/dnd).
-  function poke() { Quickshell.execDetached(["pkill", "-RTMIN+8", "-f", "^waybar "]) }
+  // Waybar bell, signal 8 (see bin/dnd, bin/bar-poke).
+  function poke() { Quickshell.execDetached([Quickshell.env("HOME") + "/.config/sway/bin/bar-poke", "8"]) }
 
   function openCenter() {
     seenAt = Date.now()

@@ -32,3 +32,13 @@ stub() {
 
 # Every stub call so far, one per line: "name arg...".
 calls() { cat "$STUBS/calls" 2>/dev/null; }
+
+# A running waybar, pid 4242, that catches every signal: bin/bar-poke reaches it, so calls show `kill -s RTMIN+N 4242`.
+# Other pgrep calls keep their canned stub behaviour.
+waybar_up() {
+  export PROCFS=$BATS_TEST_TMPDIR/proc
+  mkdir -p "$PROCFS/4242"
+  printf 'SigCgt:\tffffffffffffffff\n' >"$PROCFS/4242/status"
+  # shellcheck disable=SC2016 # expanded by the stub, not here
+  echo '[[ $* == "-f ^waybar " ]] && echo 4242 && exit 0' >"$STUBS/pgrep.sh"
+}

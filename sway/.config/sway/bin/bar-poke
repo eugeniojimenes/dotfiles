@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Tell waybar a state changed: SIGRTMIN+N reruns the modules with `"signal": N`. Spec: docs/specs/bar-poke.md.
+#   bar-poke N   N = 1 to 30 (dnd 8, record 9, idle 10, nightlight 11, hdr 12)
+# WARN: Only to a waybar that already catches the signal. Handlers come ~70 ms after start; before that a real-time
+# signal ends waybar silently (empty log, no core): nightlight auto and the notifications daemon poked it at login and
+# the bar never showed. A bar still starting runs every module once anyway, so skipping it loses nothing.
+
+n=${1-}
+if [[ ! $n =~ ^[0-9]+$ ]] || ((n < 1 || n > 30)); then
+  sed -n '3p' "$0" | sed 's/^# \?//'
+  exit 2
+fi
+sig=$(($(kill -l RTMIN) + n))
+# PROCFS: tests point it at a fake /proc. Unset (always, in a session) = the real one.
+proc=${PROCFS:-/proc}
+
+# HACK: -f on the command line: the NixOS wrapper renames the process to .waybar-wrapped, so -x waybar never matches.
+for pid in $(pgrep -f '^waybar '); do
+  caught=$(sed -n 's/^SigCgt:\s*//p' "$proc/$pid/status" 2>/dev/null)
+  [[ $caught =~ ^[0-9a-f]+$ ]] || continue
+  # Bit sig-1 of the SigCgt mask = a handler for signal sig.
+  (((16#$caught >> (sig - 1)) & 1)) || continue
+  # External kill, not the builtin: tests stub it.
+  env kill -s "RTMIN+$n" "$pid" 2>/dev/null
+done
+exit 0
