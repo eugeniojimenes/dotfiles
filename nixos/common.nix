@@ -233,9 +233,6 @@ in
         ffmpeg-headless
         wl-clipboard
         libnotify
-        # Password dialog for polkit (gnome-disks, Thunar admin:///, pkexec), started by Sway from
-        # /run/current-system/sw/libexec (pathsToLink below).
-        polkit_gnome
         poweralertd
         gammastep # bin/nightlight
         cliphist # bin/clipboard
@@ -378,12 +375,8 @@ in
       '';
     };
 
-    # Not linked into /run/current-system/sw by default: libexec/ = polkit_gnome's agent, share/unicode = the emoji
-    # list for bin/emoji.
-    pathsToLink = [
-      "/libexec"
-      "/share/unicode"
-    ];
+    # Not linked into /run/current-system/sw by default: the emoji list for bin/emoji.
+    pathsToLink = [ "/share/unicode" ];
 
     systemPackages = with pkgs; [
       # Apps

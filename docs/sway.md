@@ -54,7 +54,7 @@ UPower (`nixos/common.nix`) tracks the battery. On the notebook it hibernates at
 
 ## Polkit agent
 
-`polkit-gnome-authentication-agent-1`, started in `config.d/90-autostart`, shows the password dialog when an app asks polkit for an admin action, such as formatting a disk in GNOME Disks or opening `admin:///` in Thunar. Without an agent in the session those actions fail at once. NixOS keeps the agent in the package's `libexec/` directory, so `nixos/common.nix` adds `/libexec` to `environment.pathsToLink` and Sway starts it from `/run/current-system/sw/libexec`.
+`panels/polkit.qml` shows the password card when an app asks polkit for an admin action, such as running `pkexec`, formatting a disk in GNOME Disks or opening `admin:///` in Thunar. It uses Quickshell's polkit agent and looks like the other panels. Without an agent in the session those actions fail at once, so it runs in its own process, never inside another panel, and `panels/polkit/run` starts it again if it crashes. Esc, Cancel, a click outside the card or a workspace switch cancel the request, and a wrong password shows an error and asks again. It replaced polkit-gnome, whose GTK window did not follow the theme. The spec is [docs/specs/polkit-agent.md](specs/polkit-agent.md).
 
 ## Screensaver and lock timing
 

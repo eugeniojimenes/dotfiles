@@ -49,6 +49,7 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | Spec pre-commit | Criterion 5: with no `gitleaks` on `PATH`, commit a scratch change and reset it. The hook passes and takes about a second warm. |
 | Spec update | Criteria 11 and 12. `mise upgrade --dry-run` offers only releases at least 7 days old (`MISE_MINIMUM_RELEASE_AGE=0s mise upgrade --dry-run` shows newer ones). System › Update opens a floating terminal that stays open until Enter. |
 | Spec bar-indicators | Criterion 7. |
+| Spec polkit-agent | Criteria 5 to 7. For 5: kill the agent's `quickshell` by PID, it is back within 2 seconds. |
 
 ## desk-nixos (desktop, AMD RX 5500)
 

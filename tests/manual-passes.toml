@@ -227,3 +227,10 @@ nixos = "26.11.20261215.1a16474"
 kernel = "6.18.68"
 nvidia = "620.73.04"
 displays = ["Chimei Innolux Corporation 0x1552"]
+
+[loc-nixos.items."Spec polkit-agent"]
+date = "2026-12-18"
+nixos = "26.11.20261215.1a16474"
+kernel = "6.18.68"
+nvidia = "620.73.04"
+displays = ["Chimei Innolux Corporation 0x1552"]

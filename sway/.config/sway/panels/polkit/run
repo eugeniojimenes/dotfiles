@@ -1,0 +1,7 @@
+#!/bin/sh
+# polkit agent (sway autostart): ../polkit.qml registers with polkit and shows the password card. Started again when it
+# crashes: with no agent, every admin action (pkexec, Thunar admin:///, GNOME Disks) fails at once. A clean exit (0)
+# ends the loop. One instance only: polkit takes one agent per session.
+qml=$HOME/.config/sway/panels/polkit.qml
+pgrep -fx "quickshell -p $qml" >/dev/null && exit 0
+until quickshell -p "$qml"; do sleep 2; done

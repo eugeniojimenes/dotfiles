@@ -54,7 +54,7 @@ O UPower (`nixos/common.nix`) acompanha a bateria. No notebook ele hiberna em 4%
 
 ## Agente polkit
 
-O `polkit-gnome-authentication-agent-1`, iniciado em `config.d/90-autostart`, mostra a janela de senha quando um app pede ao polkit uma ação de administrador, como formatar um disco no GNOME Disks ou abrir `admin:///` no Thunar. Sem um agente na sessão essas ações falham na hora. O NixOS guarda o agente no diretório `libexec/` do pacote, então o `nixos/common.nix` adiciona `/libexec` em `environment.pathsToLink` e o Sway o inicia a partir de `/run/current-system/sw/libexec`.
+O `panels/polkit.qml` mostra o cartão de senha quando um app pede ao polkit uma ação de administrador, como rodar `pkexec`, formatar um disco no GNOME Disks ou abrir `admin:///` no Thunar. Ele usa o agente polkit do Quickshell e tem a cara dos outros painéis. Sem um agente na sessão essas ações falham na hora, então ele roda em processo próprio, nunca dentro de outro painel, e o `panels/polkit/run` o inicia de novo se ele cair. Esc, Cancel, um clique fora do cartão ou uma troca de workspace cancelam o pedido, e uma senha errada mostra um erro e pede de novo. Ele substituiu o polkit-gnome, cuja janela GTK não seguia o tema. A spec é [docs/specs/polkit-agent.md](specs/polkit-agent.md).
 
 ## Proteção de tela e tempo do bloqueio
 
