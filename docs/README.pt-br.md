@@ -13,6 +13,7 @@ Como as partes deste repo funcionam e por que estão configuradas assim. Instala
 - [mpv.pt-br.md](mpv.pt-br.md): a uosc do nixpkgs, e por que não o instalador dela.
 - [specs/](specs/README.md): specs das funcionalidades e os testes que as cobrem (só em inglês).
 - [plans/](plans/README.md): mudanças planejadas para depois, com o porquê e a ordem do trabalho (só em inglês).
+- [bugs/](bugs/README.md): bugs ainda em investigação ou esperando uma correção upstream, com a evidência e o workaround (só em inglês).
 
 Screenshots e GIFs ficam no repo separado [dotfiles-media](https://github.com/eugeniojimenes/dotfiles-media), assim versões antigas nunca aumentam o tamanho deste repo. O `docs/media.json` lista cada um com o texto alternativo e os arquivos que ele mostra.
 

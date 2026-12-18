@@ -13,7 +13,7 @@ Applies to every `.md` except `claude-code/.claude/**` (prompt text, em-dash = l
 Audience decides style:
 
 - Agent text (`AGENTS.md`, `CLAUDE.md`, `harness/rules/**`, `harness/skills/**`): compressed, caveman `full`. Drop articles, filler, hedging, pleasantries. Fragments fine. Short synonyms. `=` and `:` over spelled-out copulas. All technical substance stays. Never touch code blocks, command lines, API names, error strings, option names.
-- Human docs (`README*`, `docs/**`, `docs/specs/**`, `docs/plans/**`, `harness/README*`, `tests/manual.md`), owner's rule verbatim: "Plain English, full sentences, no AI tell language. Avoid em dashes, "not just X but Y", bold labels on every bullet, filler openers, and words like "durable", "seam", "artifact" where a normal word works. Do not append a clause that vouches for a fact instead of explaining it, asserting that something is intentional, earned or no accident ("and not by luck", "by design"). State the fact, and give the reason in its own sentence when the reason matters. Do not hard wrap. One paragraph or bullet is one line, however long. Only code blocks keep their own line breaks." Owner exception: README module list keeps bold module names (main doc, scanned by eye).
+- Human docs (`README*`, `docs/**`, `docs/specs/**`, `docs/plans/**`, `docs/bugs/**`, `harness/README*`, `tests/manual.md`), owner's rule verbatim: "Plain English, full sentences, no AI tell language. Avoid em dashes, "not just X but Y", bold labels on every bullet, filler openers, and words like "durable", "seam", "artifact" where a normal word works. Do not append a clause that vouches for a fact instead of explaining it, asserting that something is intentional, earned or no accident ("and not by luck", "by design"). State the fact, and give the reason in its own sentence when the reason matters. Do not hard wrap. One paragraph or bullet is one line, however long. Only code blocks keep their own line breaks." Owner exception: README module list keeps bold module names (main doc, scanned by eye).
 - Code comments: compressed like agent text. Wrap at ~120 (`colorcolumn = "120"` in `lazyvim/.config/nvim/lua/config/options.lua`).
 
 Everywhere:
@@ -26,6 +26,6 @@ Pairs:
 
 - `README.md` + `README-pt-br.md`, `docs/<x>.md` + `docs/<x>.pt-br.md`, `harness/README.md` + `harness/README.pt-br.md`. Edit one = edit other in same commit. New page = both files + line in `docs/README.md` and `docs/README.pt-br.md`.
 - pt-br: Brazilian Portuguese, same structure, technical terms, code, commands untranslated. Links point at pt-br pairs; `docs/specs/` links stay (English only).
-- English only: `docs/specs/`, `docs/plans/`, agent text, code comments.
+- English only: `docs/specs/`, `docs/plans/`, `docs/bugs/`, agent text, code comments.
 - Pair = same count of non-empty lines. `bin/check static` step `doc-pairs` fails on a mismatch, warns on a missing pair. Pre-commit warns on one side staged alone.
 - Public repo: no secret, no employer detail in any example.
