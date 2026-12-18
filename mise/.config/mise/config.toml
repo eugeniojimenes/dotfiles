@@ -15,8 +15,8 @@ minimum_release_age = "7d"
 CFLAGS = "-std=gnu17"
 
 [tools]
-# Agent CLIs auto_update daily, held back by minimum_release_age above. Option from mise 2026.10.4 on (mise comes from
-# nixpkgs-unstable, see flake.nix): older ones ignore it, then only `mise upgrade` moves them.
+# Agent CLIs auto_update daily, held back by minimum_release_age above. Option from mise 2026.10.4 on (nixos-26.11 ships
+# 2026.10.17): older ones ignore it, then only `mise upgrade` moves them.
 claude = { version = "latest", auto_update = true }
 # Search past Claude Code sessions (not in nixpkgs; prebuilt release binary).
 "github:raine/claude-history" = "latest"
