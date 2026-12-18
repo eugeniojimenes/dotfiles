@@ -12,7 +12,7 @@ Personal dotfiles, NixOS + Sway, managed with GNU Stow. **Public**: GitHub `orig
 - `flake.nix` = one `nixosConfigurations.<hostname>` per machine, nixpkgs pinned in `flake.lock`. `nixos/common.nix` = every machine. `nixos/hosts/<hostname>/default.nix` = one machine, imports `../../common.nix` + `./hardware.nix`. `/etc/nixos` unused. No home-manager: system packages and services in `nixos/`, user config through stow.
 - `claude-code/.claude/` = owner's **global** Claude Code config (stow module into `~/.claude/`). Not this project's harness. Do not edit unless asked.
 - `THIRD-PARTY.md` = files copied from other projects + licenses (Catppuccin themes, MIT). Copy something in = add it there with license text.
-- Human docs: `README.md` (install, use), `docs/` (how and why), `docs/specs/` (feature specs), `tests/manual.md` (hardware checklist).
+- Human docs: `README.md` (install, use), `docs/` (how and why), `docs/specs/` (feature specs), `docs/plans/` (planned changes, not started), `tests/manual.md` (hardware checklist).
 - Screenshots and GIFs: files in public repo `eugeniojimenes/dotfiles-media`, never committed here (binary history). Here: manifest `docs/media.json` + image lines. Skill `update-media`.
 
 ## Commands
@@ -65,11 +65,11 @@ Task skills (steps for recurring tasks): `harness/skills/<name>/SKILL.md`.
 
 ## Writing style
 
-- Agent text (`AGENTS.md`, `CLAUDE.md`, `harness/rules/**`, `harness/skills/**`) and code comments: compressed, caveman `full`; comments wrap ~120. Human docs (`README*`, `docs/**`, `docs/specs/**`, `harness/README*`, `tests/manual.md`): plain English, full sentences, owner's rule in `harness/rules/writing.md`.
+- Agent text (`AGENTS.md`, `CLAUDE.md`, `harness/rules/**`, `harness/skills/**`) and code comments: compressed, caveman `full`; comments wrap ~120. Human docs (`README*`, `docs/**`, `docs/specs/**`, `docs/plans/**`, `harness/README*`, `tests/manual.md`): plain English, full sentences, owner's rule in `harness/rules/writing.md`.
 - No em-dash anywhere: docs, comments, commit messages (static step `em-dash`), except `claude-code/.claude/` (prompt text, left as is). Colon, period, comma or parentheses instead. Same for ` -- ` as a pause in a comment. Literal `--` in a command = argument syntax, keep: `mise exec -- bundle exec rubocop`.
 - Comment markers = todo-comments.nvim keywords (default config), right after comment leader, once per block on its first line: `HACK:` workaround for someone else's bug or limit, `WARN:` gotcha / dead end / "never X", `TODO:` action tied to future event ("drop when X >= 1.2"), `FIX:` known bug still present, `PERF:` perf trade-off, `NOTE:` sparingly. Plain why-comment = no keyword. Never `ponytail:` / `shortcut:`.
 - No AI tells anywhere, commit messages included: "moreover", "furthermore", "additionally", "however", "it is worth noting", one-line dramatic pauses, filler adjectives ("crucial", "robust", "seamless", "comprehensive"), "leverage" where "use" works.
-- Human docs come in en + pt-br pairs, changed in the same commit (static step `doc-pairs`). English only: `docs/specs/`, agent text, code comments.
+- Human docs come in en + pt-br pairs, changed in the same commit (static step `doc-pairs`). English only: `docs/specs/`, `docs/plans/`, agent text, code comments.
 - **Code format**: `nix fmt` (treefmt.nix): nixfmt, shfmt (style from `.editorconfig`: 2 spaces, `case` indented, `&&`/`||` end the line), stylua (`lazyvim/.config/nvim/stylua.toml`), taplo, prettier (CSS/JSON/YAML/mjs/tsx; `.jsonc` without trailing commas). Not formatted: `hardware.nix`, `lazy-lock.json`, `lazyvim.json`. Run before commit; never hand-align code the formatter undoes.
 - Bash script = `#!/usr/bin/env bash` (NixOS has no `/bin/bash`). POSIX script = `#!/bin/sh`.
 

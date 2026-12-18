@@ -12,6 +12,7 @@ How the parts of this repo work and why they are set up the way they are. Instal
 - [dotfiles-doctor.md](dotfiles-doctor.md): what the health check looks at and how it reads stow.
 - [mpv.md](mpv.md): uosc from nixpkgs, and why not its installer.
 - [specs/](specs/README.md): feature specs and the tests that cover them (English only).
+- [plans/](plans/README.md): changes planned for later, with why and the order of the work (English only).
 
 Screenshots and GIFs live in the separate repo [dotfiles-media](https://github.com/eugeniojimenes/dotfiles-media), so old versions never add to this repo's size. `docs/media.json` lists each one with its alt text and the files it shows.
 
