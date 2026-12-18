@@ -78,11 +78,9 @@ in
 
   time.timeZone = "America/Sao_Paulo";
   i18n.defaultLocale = "en_US.UTF-8";
-  # The initrd LUKS prompt uses this keymap too, only with earlySetup. Sway sets its own layout per keyboard.
-  console = {
-    keyMap = "br-abnt2";
-    earlySetup = true;
-  };
+  # The initrd LUKS prompt uses the console keymap (per host) too, only with earlySetup. Sway sets its own layout per
+  # keyboard.
+  console.earlySetup = true;
 
   users.users.${user} = {
     isNormalUser = true;
@@ -114,6 +112,9 @@ in
   };
 
   hardware = {
+    # GPU, Wi-Fi and Bluetooth blobs (linux-firmware): the desktop's RX 5500 has no display without them. Already true
+    # through hardware.nix (not-detected.nix, mkDefault); set here so a regenerated hardware.nix cannot drop it.
+    enableRedistributableFirmware = true;
     graphics.enable = true;
     bluetooth = {
       enable = true;
@@ -480,7 +481,4 @@ in
   };
   # The unit's PATH holds coreutils, grim and slurp only: the picker needs quickshell, jq and swaymsg, dnd needs pkill.
   systemd.user.services.xdg-desktop-portal-wlr.path = [ "/run/current-system/sw" ];
-
-  # WARN: Release of the first install. Never bump on upgrades: pins state formats (databases, paths), not versions.
-  system.stateVersion = "26.05";
 }

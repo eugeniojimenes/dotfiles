@@ -15,6 +15,9 @@
 
   networking.hostName = "loc-nixos";
 
+  # Built-in ABNT2 keyboard: the LUKS prompt reads the passphrase with this map (common.nix sets earlySetup).
+  console.keyMap = "br-abnt2";
+
   boot = {
     # HACK: i915 in the initrd loads before nvidia, every boot. Connector names (eDP-1, DP-1..4 Intel, DP-5 and HDMI-A-1
     # NVIDIA) come from one counter across GPUs in load order, so a race renamed the panel. Bonus: native-res LUKS
@@ -98,4 +101,8 @@
     HibernateDelaySec = "2h";
     HibernateOnACPower = false;
   };
+
+  # WARN: Release of this machine's first install. Never bump on upgrades: pins state formats (databases, paths), not
+  # versions.
+  system.stateVersion = "26.05";
 }

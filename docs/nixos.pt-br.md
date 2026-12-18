@@ -95,7 +95,7 @@ Cada rebuild cria uma nova geração e uma nova entrada de boot, e é isso que t
 
 Gerações antigas mantêm toda a closure delas no disco. O `nix.gc` roda toda semana e apaga gerações com mais de 30 dias. A deduplicação do store usa `nix.optimise.automatic`, que cria hard links entre arquivos idênticos num timer. O `auto-optimise-store` faria o mesmo durante cada build e deixaria cada build mais lento.
 
-`system.stateVersion` fica na versão da primeira instalação. Ele fixa formatos de estado, como estrutura de banco de dados e caminhos, não versões de pacotes, então nunca é atualizado em upgrades.
+`system.stateVersion` fica na versão da primeira instalação, por isso cada host define o seu no `nixos/hosts/<hostname>/default.nix`. Ele fixa formatos de estado, como estrutura de banco de dados e caminhos, não versões de pacotes, então nunca é atualizado em upgrades.
 
 ## Atualizando
 

@@ -95,7 +95,7 @@ Every rebuild creates a new generation and a new boot entry, which is what makes
 
 Old generations keep their whole closure on disk. `nix.gc` runs weekly and deletes generations older than 30 days. Store deduplication uses `nix.optimise.automatic`, which hard-links identical files on a timer. `auto-optimise-store` would do the same during every build and make each build slower.
 
-`system.stateVersion` stays at the release of the first install. It pins state formats such as database layouts and paths, not package versions, so it is never bumped on upgrades.
+`system.stateVersion` stays at the release of the first install, so each host sets its own in `nixos/hosts/<hostname>/default.nix`. It pins state formats such as database layouts and paths, not package versions, so it is never bumped on upgrades.
 
 ## Updating
 
