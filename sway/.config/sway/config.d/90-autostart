@@ -24,6 +24,8 @@ exec nautilus --gapplication-service
 exec xdg-user-dirs-update
 
 exec $dir/bin/session-env
+# Graphical session ends with Sway (started in bin/session-env), so the portals stop too.
+exec swaymsg -t subscribe '["shutdown"]' && systemctl --user stop sway-session.target
 
 # WARN: Plain exec, not `bar { swaybar_command }`: that one runs without a shell, so ~ never expands and waybar
 # silently never started.

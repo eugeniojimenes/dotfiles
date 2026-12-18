@@ -3,5 +3,9 @@
 systemctl --user set-environment XDG_CURRENT_DESKTOP=sway
 systemctl --user import-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK
 dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway
+# sway-session.target (NixOS sway module) binds graphical-session.target, which portal units require since
+# xdg-desktop-portal in nixos-26.11: without it no portal starts (no screen sharing, GTK4 apps light). Stopped on exit
+# in config.d/90-autostart.
+systemctl --user start sway-session.target
 # Restart so the portal re-reads XDG_CURRENT_DESKTOP and picks sway-portals.conf (ScreenCast = wlr).
 systemctl --user restart xdg-desktop-portal
