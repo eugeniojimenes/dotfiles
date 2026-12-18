@@ -380,6 +380,7 @@ in
 
     systemPackages = with pkgs; [
       # Apps
+      baobab # folder sizes as rings (Disk Usage Analyzer): +2 MiB, GTK4 and libadwaita already in
       brave
       google-chrome
       slack
