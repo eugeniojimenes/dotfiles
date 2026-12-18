@@ -276,8 +276,16 @@ in
     # File manager (Super+Shift+F). Module: D-Bus services (FileManager1 for "show in folder") + xfconf for settings.
     thunar = {
       enable = true;
-      # Compress / extract in the context menu: the plugin hands the job to xarchiver (systemPackages).
-      plugins = [ pkgs.thunar-archive-plugin ];
+      # Compress / extract in the context menu, handed to xarchiver (systemPackages).
+      # HACK: the plugin reads .tap wrappers only from its own libexec, and xarchiver ships its .tap in its own: without
+      # the link, "No suitable archive manager found". file-roller has a .tap there but pulls Nautilus back in.
+      plugins = [
+        (pkgs.thunar-archive-plugin.overrideAttrs (old: {
+          postInstall = (old.postInstall or "") + ''
+            ln -s ${pkgs.xarchiver}/libexec/thunar-archive-plugin/xarchiver.tap $out/libexec/thunar-archive-plugin/
+          '';
+        }))
+      ];
     };
     # fzf key bindings (Ctrl-R, Ctrl-T, Alt-C) from /etc/bashrc; bash/.config/bash/init relies on it.
     fzf.keybindings = true;
