@@ -2,7 +2,6 @@
 {
   pkgs,
   self,
-  quickshell,
 }:
 let
   check =
@@ -20,7 +19,7 @@ in
     sway
     tmux
     qt6.qtdeclarative
-    quickshell # flake.nix argument, same build as the system
+    quickshell
     grim # step lock-reload
     jq
     yq-go

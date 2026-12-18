@@ -47,7 +47,7 @@ grep -qwE 'screenshare|recording' "$XDG_RUNTIME_DIR/sway-notification-modes" 2>/
 
 # Each monitor as it is now (the share dialog included, the picker opens after).
 n=0
-while ((!live)) && IFS= read -r line; do
+while ((! live)) && IFS= read -r line; do
   [[ $line == Monitor:* ]] || continue
   name=${line#Monitor: } name=${name%% *} n=$((n + 1))
   grim -o "$name" -s 0.2 "$dir/m$n.png" 2>/dev/null &
@@ -65,7 +65,7 @@ if grep -q '^Window:' <<<"$lines"; then
     | "\(.foreign_toplevel_identifier)\t\($ws)\t\(.app_id // .window_properties.class // "")"')
   # Thumbnail of each window, in parallel: grim -T captures the window itself, also on another workspace or covered.
   n=0
-  while ((!live)) && IFS= read -r line; do
+  while ((! live)) && IFS= read -r line; do
     [[ $line == Window:* ]] || continue
     id=${line##*(} id=${id%)} n=$((n + 1))
     grim -T "$id" -s 0.2 "$dir/$n.png" 2>/dev/null &

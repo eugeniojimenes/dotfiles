@@ -4,7 +4,7 @@ A configuração do sistema fica em `nixos/` e no `flake.nix` na raiz do repo. `
 
 ## Estrutura
 
-O `flake.nix` define um `nixosConfigurations.<hostname>` por máquina. O nome do atributo é o hostname, então `sudo nixos-rebuild switch --flake ~/dotfiles` escolhe o sistema certo sozinho. O flake segue o branch `nixos-26.05`, e o `flake.lock` fixa a revisão exata do nixpkgs. O `bin/update` move o lock (veja [Atualizando](#atualizando)). Um segundo input, `nixpkgs-unstable`, fornece os poucos pacotes que o branch estável tem velhos demais, por enquanto o mise e o Quickshell. O mise 2026.5.12 do 26.05 quebra o `mise install` com uma entrada do `.tool-versions` listada em `disable_tools`, corrigido na 2026.6.4. O Quickshell 0.3.0 do 26.05 derruba o painel de rede quando some o último ponto de acesso de uma rede Wi-Fi sem perfil salvo (um use-after-free corrigido na 0.3.1). O flake compila o Quickshell uma vez e entrega o mesmo pacote ao sistema e ao check estático, então o `panels-load` testa a mesma versão que o desktop roda. O `bin/update` não move esse input; quem move é `nix flake update nixpkgs-unstable`. Ele sai na mudança para o 26.11.
+O `flake.nix` define um `nixosConfigurations.<hostname>` por máquina. O nome do atributo é o hostname, então `sudo nixos-rebuild switch --flake ~/dotfiles` escolhe o sistema certo sozinho. O flake segue o branch `nixos-26.11`, e o `flake.lock` fixa a revisão exata do nixpkgs. O `bin/update` move o lock (veja [Atualizando](#atualizando)).
 
 `nixos/common.nix` tem tudo o que todas as máquinas compartilham: pacotes, serviços, Sway, login. `nixos/hosts/<hostname>/default.nix` tem o que uma máquina precisa e importa `../../common.nix` e `./hardware.nix`. `/etc/nixos` não é usado.
 
@@ -73,7 +73,7 @@ Portas publicadas funcionam ao contrário: o Docker as reescreve em PREROUTING, 
 
 O driver de log é o `json-file`, o padrão do próprio Docker, em vez do journald que o NixOS escolhe: arquivos compose que definem `logging.options.max-size` sem driver falham no journald com "unknown log opt". Um pequeno wrapper `docker-compose` roda `docker compose`, para scripts que ainda chamam o nome antigo. O binário `docker-compose` avulso não é usado, porque ele não encontra o buildx e volta para o builder clássico.
 
-O setup do trabalho depende desta seção, do envfs, do dev shell `ruby-native` e do mise do `nixpkgs-unstable`. Mudar qualquer um deles pode quebrar os containers do trabalho, então confirme com o dono antes.
+O setup do trabalho depende desta seção, do envfs, do dev shell `ruby-native` e do mise. Mudar qualquer um deles pode quebrar os containers do trabalho, então confirme com o dono antes.
 
 ## Hibernação
 

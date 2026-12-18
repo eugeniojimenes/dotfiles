@@ -127,8 +127,15 @@ sway_config() {
 qml_lint() {
   local qt qs
   qt=$(dirname "$(readlink -f "$(command -v qmllint)")")/../lib/qt-6/qml
-  qs=$(dirname "$(readlink -f "$(command -v quickshell)")")/../lib/qt-6/qml
-  find sway/.config/sway -name '*.qml' -print0 | xargs -0 qmllint -I "$qt" -I "$qs" -W 0 \
+  # HACK: Qt 6.12 qmltyperegistrar writes a one-line opaque stub into each Quickshell module for a type it borrows from
+  # another (UntypedObjectModel, QuickshellScreenInfo), and qmllint takes the stub: `.values`, `screen.name` and
+  # `margins.top` read as missing. Lint against a copy without the stubs, so the real types resolve.
+  qs=$tmp/qs-qml
+  cp -rL "$(dirname "$(readlink -f "$(command -v quickshell)")")/../lib/qt-6/qml" "$qs"
+  chmod -R u+w "$qs"
+  find "$qs" -name '*.qmltypes' -exec sed -i '/isTypeOpaque: true; name: "[A-Za-z]*"; accessSemantics: "value" }/d' {} +
+  # Absolute paths: given relative ones, qmllint 6.12 misses the qmldir beside the file (singleton Theme).
+  find "$PWD/sway/.config/sway" -name '*.qml' -print0 | xargs -0 qmllint -I "$qt" -I "$qs" -W 0 \
     --unqualified disable --comma disable --uncreatable-type disable --signal-handler-parameters disable
 }
 
@@ -206,7 +213,7 @@ lock_reload() {
   pixel=$(in_sway grim -o HEADLESS-1 -t ppm - | tail -c 3 | od -An -tu1 | tr -s ' ')
   kill "$q" "$sp" 2>/dev/null
   wait "$q" "$sp" 2>/dev/null
-  if [[ ! -e $tmp/locked ]] || ((!alive)) || [[ $pixel == ' 255 0 0' ]]; then
+  if [[ ! -e $tmp/locked ]] || ((! alive)) || [[ $pixel == ' 255 0 0' ]]; then
     echo "locked: $([[ -e $tmp/locked ]] && echo yes || echo no), alive after the edit: $alive, pixel:$pixel"
     grep -E 'ERROR|error [0-9]+:|Protocol error' "$tmp/lock.log"
     return 1

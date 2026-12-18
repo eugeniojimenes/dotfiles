@@ -4,7 +4,7 @@ The system configuration lives in `nixos/` and in `flake.nix` at the repo root. 
 
 ## Layout
 
-`flake.nix` defines one `nixosConfigurations.<hostname>` per machine. The attribute name is the hostname, so `sudo nixos-rebuild switch --flake ~/dotfiles` picks the right system by itself. The flake follows the `nixos-26.05` branch, and `flake.lock` pins the exact nixpkgs revision. `bin/update` moves the lock (see [Updating](#updating)). A second input, `nixpkgs-unstable`, supplies the few packages the stable branch has too old, mise and Quickshell for now. The mise 2026.5.12 in 26.05 fails `mise install` on a `.tool-versions` entry listed in `disable_tools`, which 2026.6.4 fixed. The Quickshell 0.3.0 in 26.05 crashes the network panel when the last access point of a Wi-Fi network without a saved profile goes away (a use-after-free that 0.3.1 fixed). The flake builds Quickshell once and hands it to both the system and the static check, so `panels-load` tests the same version the desktop runs. `bin/update` does not move that input; `nix flake update nixpkgs-unstable` does. It goes away with the move to 26.11.
+`flake.nix` defines one `nixosConfigurations.<hostname>` per machine. The attribute name is the hostname, so `sudo nixos-rebuild switch --flake ~/dotfiles` picks the right system by itself. The flake follows the `nixos-26.11` branch, and `flake.lock` pins the exact nixpkgs revision. `bin/update` moves the lock (see [Updating](#updating)).
 
 `nixos/common.nix` holds everything every machine shares: packages, services, Sway, login. `nixos/hosts/<hostname>/default.nix` holds what one machine needs and imports `../../common.nix` and `./hardware.nix`. `/etc/nixos` is not used.
 
@@ -73,7 +73,7 @@ Published ports work the other way round: Docker rewrites them in PREROUTING, so
 
 The log driver is `json-file`, Docker's own default, instead of the journald that NixOS picks: compose files that set `logging.options.max-size` without a driver fail under journald with "unknown log opt". A small `docker-compose` wrapper runs `docker compose`, for scripts that still call the old name. The standalone `docker-compose` binary is not used, because it does not find buildx and falls back to the classic builder.
 
-The work setup depends on this section and on envfs, the `ruby-native` dev shell and the mise from `nixpkgs-unstable`. Changing any of them can break the work containers, so check with the owner first.
+The work setup depends on this section and on envfs, the `ruby-native` dev shell and mise. Changing any of them can break the work containers, so check with the owner first.
 
 ## Hibernation
 

@@ -6,8 +6,6 @@
 # Formatted with nixfmt (official style, RFC 166); one block per top-level option.
 {
   pkgs,
-  nixpkgs-unstable,
-  quickshell,
   ...
 }:
 
@@ -125,7 +123,11 @@ in
     i2c.enable = true;
   };
 
-  security.rtkit.enable = true;
+  security = {
+    rtkit.enable = true;
+    # setuid pkexec, opt-in since 26.11: Nautilus admin mode (gvfsd-admin) runs through it.
+    polkit.enablePkexecWrapper = true;
+  };
   zramSwap.enable = true;
   virtualisation.docker = {
     enable = true;
@@ -215,7 +217,7 @@ in
         swaylock
         waybar
         fuzzel
-        quickshell # flake.nix argument (unstable recipe), wins over `with pkgs`
+        quickshell
         wiremix
         alacritty
         grim
@@ -404,12 +406,7 @@ in
       stow
       age
       gitleaks # ~/.private snapshot scans for secrets before archiving
-      # TODO: Unstable recipe on stable packages, flake.nix says why. Tests off: built locally, no binary cache hit.
-      # rust-bindgen: openssl-sys in this recipe fails without the bindgen CLI.
-      ((pkgs.callPackage "${nixpkgs-unstable}/pkgs/by-name/mi/mise/package.nix" { }).overrideAttrs (old: {
-        doCheck = false;
-        nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.rust-bindgen ];
-      }))
+      mise
       curl
       wget
       unzip
