@@ -5,7 +5,7 @@ How the parts of this repo work and why they are set up the way they are. Instal
 - [nixos.md](nixos.md): flake layout, the notebook host, login, portals, Bluetooth pairing, theme, generations and garbage collection.
 - [machines.md](machines.md): what is configured per machine and how to add a new one.
 - [sway.md](sway.md): the Sway directory layout, binding titles, GPU order, resume, Quickshell panels.
-- [tmux.md](tmux.md): plugins from nixpkgs, binding descriptions, manual snapshots, extra servers, what to change when tmux 3.8 arrives.
+- [tmux.md](tmux.md): plugins from nixpkgs, binding descriptions, manual snapshots, extra servers, what tmux 3.8 changed.
 - [git.md](git.md): conditional work identity.
 - [public-repo.md](public-repo.md): no secrets, no employer details, leak scans, the 2026 history rewrite.
 - [claude-code.md](claude-code.md): the global Claude Code module and why `settings.json` is not tracked.

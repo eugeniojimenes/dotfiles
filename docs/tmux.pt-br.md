@@ -31,12 +31,8 @@ Dois scripts iniciam servidores tmux próprios, e nenhum deles precisa de coorde
 - `sway/.config/sway/bin/tmux-launch` (`Super + Alt + Return`) se conecta ao servidor principal quando nenhum cliente está conectado a ele. Senão, abre um servidor independente no socket `iso-<pid>`.
 - `sway/.config/sway/bin/sys-tools` (`Super + Shift + T`) roda o btop e o lazydocker no socket `sys-tools`. É um visualizador. Um hook `pane-exited` mata o servidor quando qualquer um dos dois programas sai, e `C-s` e `C-r` ficam sem atalho lá, então ele nunca salva por cima do snapshot principal.
 
-## Quando o tmux 3.8 chegar
+## tmux 3.8
 
-O nixpkgs travado traz o tmux 3.7b. Quando o `bin/update` passar para um nixpkgs com tmux 3.8 ou mais novo, o `nvd diff` mostra a versão nova, e o step estático `tmux-config`, que carrega o `tmux.conf` num servidor isolado, falha na hora se algum comando ou opção sumiu. O que mudar ou testar então:
+O nixpkgs travado traz o tmux 3.8. O `display-popup` continua existindo, então o atalho `?` que mostra a lista de teclas funciona como antes. O 3.8 também deixa de mover o cursor durante uma atualização sincronizada (commit `57a13664cc`), então o Neovim mantém o `termsync` ligado dentro do tmux e o cursor não pisca mais linhas abaixo no explorer.
 
-- O `display-popup` não existe mais no 3.8, então o atalho `?` que mostra a lista de atalhos quebra. Painéis flutuantes e modais substituem os popups: `new-pane -O` abre um painel modal, e `-C` fecha com um clique fora.
-- O `lazyvim/.config/nvim/lua/config/options.lua` desliga o `termsync` do Neovim dentro do tmux, porque o tmux 3.7 move o cursor durante uma atualização sincronizada e ele pisca linhas abaixo no explorer do Neovim. O tmux 3.8 corrige isso (commit `57a13664cc`), então o bloco pode sair.
-- O 3.8 traz atalhos padrão que podem colidir com este config: `C-b g` para mover e redimensionar painéis flutuantes, `C-b T` para o título do painel, `C-b r` para um refresh, e `Tab` e `S-Tab` para o `switch-mode`.
-- O 3.8 tem temas claro e escuro embutidos com cores padrão novas, o que pode mudar o visual da barra de status.
-- O `switch-mode` é um seletor rápido de janelas e sessões que pode substituir os atalhos `choose-tree` em `w` e `s`.
+O 3.8 traz atalhos padrão novos: `C-b g` move e redimensiona painéis flutuantes, `C-b T` define o título do painel, e `C-b Tab` e `C-b S-Tab` abrem o `switch-mode`, um seletor rápido de janelas e sessões. Esta config mantém `C-b r` para renomear a janela, o que substitui o novo padrão `refresh-client`. Ainda não adotados: os temas claro e escuro embutidos, os painéis flutuantes e modais, e o `switch-mode` no lugar dos atalhos `choose-tree` em `w` e `s`.
