@@ -76,6 +76,10 @@ Os três ficam no menu Toggle, e cada um aparece na barra. O `bin/idle` (`Super 
 
 O `bin/hdr` liga ou desliga o HDR em todo monitor que consegue mostrá-lo, pelo Toggle › HDR no menu ou por um clique no ícone da barra, que só aparece com o HDR ligado. O Sway só faz HDR com o renderer Vulkan, que o host do desktop escolhe, então a entrada só existe lá. O Sway não liga o HDR sozinho para vídeo HDR: ligue antes de um filme HDR, e o mpv manda o vídeo como HDR. A spec é [docs/specs/hdr.md](specs/hdr.md).
 
+## Indicadores ao lado do relógio
+
+Não perturbe, ficar acordado, luz noturna e gravação de tela aparecem como ícones à esquerda do relógio enquanto estão ligados, e o HDR entra junto no desktop. Com o ponteiro sobre o relógio ou os ícones, os que estão desligados deslizam para a esquerda, apagados, e um clique liga ou desliga qualquer um. A dica diz o que o clique faz. Gravar por ali pede uma área antes. O grupo drawer da waybar faz o deslize: o relógio e os ícones ligados formam o primeiro módulo, que sempre aparece, e cada opção tem um segundo módulo para o estado desligado dentro do drawer. A waybar centraliza o grupo inteiro, então cada ícone à esquerda do relógio tem uma cópia invisível à direita dele: as cópias dos ícones ligados sempre aparecem, e um segundo drawer em volta do grupo revela as cópias dos desligados junto com os ícones. O relógio nunca anda. A spec é [docs/specs/bar-indicators.md](specs/bar-indicators.md).
+
 ## Focar ou abrir
 
 O `bin/focus-or-run NAME COMMAND` traz para a frente a janela aberta de um app, e só abre o app quando não há nenhuma janela dele. `Super + M` (Spotify), `Super + Shift + S` (Slack) e `Super + Shift + T` (ferramentas do sistema) usam o script, então apertar a tecla de novo leva ao app em vez de abrir uma segunda cópia. O nome é comparado com o app_id da janela, ou com a classe dela quando o app roda no XWayland, sem diferenciar maiúsculas. Os navegadores mantêm uma tecla simples que abre uma janela nova a cada vez. A spec é [docs/specs/focus-or-run.md](specs/focus-or-run.md).

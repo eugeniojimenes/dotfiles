@@ -81,14 +81,51 @@ window#waybar {
   color: @green;
 }
 
+/* Indicators left of the clock: on = coloured, off = dimmed (shown only while hovered). */
+#custom-record,
+#custom-idle,
+#custom-nightlight,
+#custom-dnd,
+#custom-hdr,
+#custom-record-off,
+#custom-idle-off,
+#custom-nightlight-off,
+#custom-dnd-off,
+#custom-record-pad,
+#custom-idle-pad,
+#custom-nightlight-pad,
+#custom-dnd-pad,
+#custom-record-on-pad,
+#custom-idle-on-pad,
+#custom-nightlight-on-pad,
+#custom-dnd-on-pad,
+#custom-hdr-on-pad {
+  padding: 0 8px;
+  color: @overlay0;
+}
+
+/* Invisible twins right of the clock, same width as the icons left of it (on ones always, off ones while revealed):
+   waybar centres the whole group, so the clock stays put. */
+#custom-record-pad,
+#custom-idle-pad,
+#custom-nightlight-pad,
+#custom-dnd-pad,
+#custom-record-on-pad,
+#custom-idle-on-pad,
+#custom-nightlight-on-pad,
+#custom-dnd-on-pad,
+#custom-hdr-on-pad {
+  opacity: 0;
+}
+
 #custom-record {
-  padding: 0 10px;
   color: @red;
 }
 
 #custom-idle,
-#custom-nightlight {
-  padding: 0 10px;
+#custom-nightlight,
+#custom-dnd,
+#custom-hdr {
   color: @yellow;
 }
 

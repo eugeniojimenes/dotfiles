@@ -76,6 +76,10 @@ These three are in the Toggle menu, and each one shows in the bar. `bin/idle` (`
 
 `bin/hdr` turns HDR on or off on every monitor that can show it, from Toggle › HDR in the menu or a click on the bar icon, which only shows while HDR is on. Sway can do HDR only with its Vulkan renderer, which the desktop host selects, so the entry exists only there. Sway has no automatic switch for HDR video: turn it on before an HDR film, and mpv sends the video as HDR. The spec is [docs/specs/hdr.md](specs/hdr.md).
 
+## Indicators next to the clock
+
+Do not disturb, stay awake, night light and screen recording show as icons left of the clock while they are on, and HDR joins them on the desktop. With the pointer over the clock or the icons, the ones that are off slide out to the left, dimmed, and a click turns any of them on or off. The tooltip says what the click does. Recording from there asks for an area first. Waybar's drawer group does the sliding: the clock and the icons that are on form its first module, which always shows, and each toggle has a second module for its off state inside the drawer. Waybar centres the whole group, so every icon left of the clock has an invisible copy right of it: the copies of the icons that are on always show, and a second drawer around the group reveals the copies of the off icons at the same time as the icons. The clock never moves. The spec is [docs/specs/bar-indicators.md](specs/bar-indicators.md).
+
 ## Focus or run
 
 `bin/focus-or-run NAME COMMAND` brings the open window of an app forward, and starts the app only when no window of it is open. `Super + M` (Spotify), `Super + Shift + S` (Slack) and `Super + Shift + T` (system tools) use it, so pressing the key again jumps to the app instead of opening a second copy. The name is matched against the window's app_id, or its class for an app running under XWayland, ignoring case. Browsers keep a plain key that opens a new window every time. The spec is [docs/specs/focus-or-run.md](specs/focus-or-run.md).

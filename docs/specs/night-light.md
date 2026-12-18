@@ -1,6 +1,6 @@
 # Night light
 
-Files: `sway/.config/sway/bin/nightlight`, bound in `sway/.config/sway/config.d/60-media`, run at login by `sway/.config/sway/config.d/90-autostart`, listed under Toggle in `sway/.config/sway/panels/menu/menu.mjs`, shown by the `custom/nightlight` module in `sway/.config/sway/apps/waybar.jsonc`. `gammastep` and the `nightlight` user timer come from `nixos/common.nix`.
+Files: `sway/.config/sway/bin/nightlight`, bound in `sway/.config/sway/config.d/60-media`, run at login by `sway/.config/sway/config.d/90-autostart`, listed under Toggle in `sway/.config/sway/panels/menu/menu.mjs`, shown through `bin/indicator` by the `custom/nightlight` module in `sway/.config/sway/apps/waybar.jsonc`. `gammastep` and the `nightlight` user timer come from `nixos/common.nix`.
 
 ## Purpose
 

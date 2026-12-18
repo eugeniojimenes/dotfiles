@@ -3,13 +3,9 @@
   "position": "top",
   "height": 26,
   "modules-left": ["custom/menu", "sway/workspaces", "sway/mode"],
-  "modules-center": ["clock"],
+  "modules-center": ["group/indicators-pad"],
   "modules-right": [
     "custom/media",
-    "custom/record",
-    "custom/idle",
-    "custom/nightlight",
-    "custom/hdr",
     "tray",
     "custom/notifications",
     "network",
@@ -27,6 +23,177 @@
   },
 
   "sway/workspaces": { "disable-scroll": true },
+
+  "group/indicators-pad": {
+    "orientation": "inherit",
+    "drawer": { "transition-duration": 250, "transition-left-to-right": true },
+    "modules": ["group/indicators", "custom/record-pad", "custom/idle-pad", "custom/nightlight-pad", "custom/dnd-pad"]
+  },
+
+  "custom/record-on-pad": {
+    "exec": "~/.config/sway/bin/indicator record on",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 9,
+    "tooltip": false
+  },
+
+  "custom/idle-on-pad": {
+    "exec": "~/.config/sway/bin/indicator idle on",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 10,
+    "tooltip": false
+  },
+
+  "custom/nightlight-on-pad": {
+    "exec": "~/.config/sway/bin/indicator nightlight on",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 11,
+    "tooltip": false
+  },
+
+  "custom/dnd-on-pad": {
+    "exec": "~/.config/sway/bin/indicator dnd on",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 8,
+    "tooltip": false
+  },
+
+  "custom/hdr-on-pad": {
+    "exec": "~/.config/sway/bin/hdr status",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 12,
+    "tooltip": false
+  },
+
+  "custom/record-pad": {
+    "exec": "~/.config/sway/bin/indicator record off",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 9,
+    "tooltip": false
+  },
+
+  "custom/idle-pad": {
+    "exec": "~/.config/sway/bin/indicator idle off",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 10,
+    "tooltip": false
+  },
+
+  "custom/nightlight-pad": {
+    "exec": "~/.config/sway/bin/indicator nightlight off",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 11,
+    "tooltip": false
+  },
+
+  "custom/dnd-pad": {
+    "exec": "~/.config/sway/bin/indicator dnd off",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 8,
+    "tooltip": false
+  },
+
+  "group/indicators": {
+    "orientation": "inherit",
+    "drawer": { "transition-duration": 250, "transition-left-to-right": false },
+    "modules": [
+      "group/indicators-on",
+      "custom/record-off",
+      "custom/idle-off",
+      "custom/nightlight-off",
+      "custom/dnd-off"
+    ]
+  },
+
+  "group/indicators-on": {
+    "orientation": "inherit",
+    "modules": [
+      "custom/record",
+      "custom/idle",
+      "custom/nightlight",
+      "custom/dnd",
+      "custom/hdr",
+      "clock",
+      "custom/record-on-pad",
+      "custom/idle-on-pad",
+      "custom/nightlight-on-pad",
+      "custom/dnd-on-pad",
+      "custom/hdr-on-pad"
+    ]
+  },
+
+  "custom/record": {
+    "exec": "~/.config/sway/bin/indicator record on",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 9,
+    "on-click": "~/.config/sway/bin/record stop"
+  },
+
+  "custom/record-off": {
+    "exec": "~/.config/sway/bin/indicator record off",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 9,
+    "on-click": "~/.config/sway/bin/record area"
+  },
+
+  "custom/idle": {
+    "exec": "~/.config/sway/bin/indicator idle on",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 10,
+    "on-click": "~/.config/sway/bin/idle toggle"
+  },
+
+  "custom/idle-off": {
+    "exec": "~/.config/sway/bin/indicator idle off",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 10,
+    "on-click": "~/.config/sway/bin/idle toggle"
+  },
+
+  "custom/nightlight": {
+    "exec": "~/.config/sway/bin/indicator nightlight on",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 11,
+    "on-click": "~/.config/sway/bin/nightlight toggle"
+  },
+
+  "custom/nightlight-off": {
+    "exec": "~/.config/sway/bin/indicator nightlight off",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 11,
+    "on-click": "~/.config/sway/bin/nightlight toggle"
+  },
+
+  "custom/dnd": {
+    "exec": "~/.config/sway/bin/indicator dnd on",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 8,
+    "on-click": "~/.config/sway/bin/dnd toggle"
+  },
+
+  "custom/dnd-off": {
+    "exec": "~/.config/sway/bin/indicator dnd off",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 8,
+    "on-click": "~/.config/sway/bin/dnd toggle"
+  },
 
   "clock": {
     "format": "{:L%a %d %b  %H:%M}",
@@ -88,22 +255,6 @@
     "on-click-middle": "~/.config/sway/bin/dnd toggle"
   },
 
-  "custom/idle": {
-    "exec": "~/.config/sway/bin/idle status",
-    "return-type": "json",
-    "interval": "once",
-    "signal": 10,
-    "on-click": "~/.config/sway/bin/idle toggle"
-  },
-
-  "custom/nightlight": {
-    "exec": "~/.config/sway/bin/nightlight status",
-    "return-type": "json",
-    "interval": "once",
-    "signal": 11,
-    "on-click": "~/.config/sway/bin/nightlight toggle"
-  },
-
   "custom/hdr": {
     "exec": "~/.config/sway/bin/hdr status",
     "return-type": "json",
@@ -120,14 +271,6 @@
       "balanced": "󰗶",
       "performance": "󱐋"
     }
-  },
-
-  "custom/record": {
-    "exec": "~/.config/sway/bin/record status",
-    "return-type": "json",
-    "interval": "once",
-    "signal": 9,
-    "on-click": "~/.config/sway/bin/record stop"
   },
 
   "custom/display": {

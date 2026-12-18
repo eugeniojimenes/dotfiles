@@ -47,3 +47,12 @@ setup() {
   run jq -e '.text == ""' <<<"$output"
   assert_success
 }
+
+@test "modes: the daemon's mode list, never pokes waybar" {
+  stub quickshell 'dnd recording'
+  run "$SWAY/bin/dnd" modes
+  assert_success
+  assert_output 'dnd recording'
+  run calls
+  assert_output "$QS modes"
+}

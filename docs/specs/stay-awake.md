@@ -1,6 +1,6 @@
 # Stay awake
 
-Files: `sway/.config/sway/bin/idle`, started by `sway/.config/sway/config.d/90-autostart`, bound in `sway/.config/sway/config.d/70-session`, listed under Toggle in `sway/.config/sway/panels/menu/menu.mjs`, shown by the `custom/idle` module in `sway/.config/sway/apps/waybar.jsonc`.
+Files: `sway/.config/sway/bin/idle`, started by `sway/.config/sway/config.d/90-autostart`, bound in `sway/.config/sway/config.d/70-session`, listed under Toggle in `sway/.config/sway/panels/menu/menu.mjs`, shown through `bin/indicator` by the `custom/idle` module in `sway/.config/sway/apps/waybar.jsonc`.
 
 ## Purpose
 

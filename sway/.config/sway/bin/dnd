@@ -1,7 +1,8 @@
 #!/bin/sh
 # Do not disturb for the notification daemon (panels/notifications.qml). `dnd toggle` from the menu/bar,
 # `dnd share-on|share-off` from the screen-share hooks, `dnd record-on|record-off` from bin/record, `dnd status` for the
-# waybar bell. Modes go over Quickshell IPC. Every change pokes waybar (signal 8) instead of waybar polling.
+# waybar bell, `dnd modes` for bin/indicator. Modes go over Quickshell IPC. Every change pokes waybar (signal 8)
+# instead of waybar polling.
 qs() { quickshell ipc -p ~/.config/sway/panels/notifications.qml call notifications "$@"; }
 case $1 in
   toggle) qs modeToggle dnd >/dev/null ;;
@@ -9,6 +10,10 @@ case $1 in
   share-off) qs modeOff screenshare >/dev/null ;;
   record-on) qs modeOn recording >/dev/null ;;
   record-off) qs modeOff recording >/dev/null ;;
+  modes)
+    qs modes
+    exit 0
+    ;;
   # HACK: The bell's JSON comes from the daemon (notify.mjs `bell`): mode, unread count. Daemon down: nothing to show.
   # Mid-reload the handler is not registered yet and `quickshell ipc` prints "Target not found." with exit 0: only
   # JSON goes through, waybar fails to parse anything else.

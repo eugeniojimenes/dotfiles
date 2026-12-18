@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Toggle icons left of the clock (waybar group/indicators). Spec: docs/specs/bar-indicators.md.
+#   indicator NAME on|off   JSON for one waybar module: the icon while NAME is in that state, empty text otherwise
+#   NAME = dnd | idle | nightlight | record
+# `on` modules always show; `off` ones sit in the drawer, shown dimmed while the pointer is over the group.
+# Tooltip = what a click does, not the state.
+
+bin=~/.config/sway/bin
+name=${1-}
+want=${2-}
+
+usage() {
+  sed -n '3,4p' "$0" | sed 's/^# \?//'
+  exit 2
+}
+
+case $name in
+  dnd) icon=󰂛 on_tip="Allow notifications" off_tip="Silence notifications" ;;
+  idle) icon=󰅶 on_tip="Allow idle lock and screensaver" off_tip="Stay awake" ;;
+  nightlight) icon=󰖔 on_tip="Day light" off_tip="Night light" ;;
+  record) icon=󰑋 on_tip="Stop recording" off_tip="Record an area" ;;
+  *) usage ;;
+esac
+[[ $want == on || $want == off ]] || usage
+
+state=off
+if [[ $name == dnd ]]; then
+  # Daemon's mode list, not the bell's class: recording or sharing wins the bell over dnd.
+  [[ " $("$bin/dnd" modes 2>/dev/null) " == *" dnd "* ]] && state=on
+else
+  [[ -n $("$bin/$name" status 2>/dev/null | jq -r '.text // empty' 2>/dev/null) ]] && state=on
+fi
+
+if [[ $state != "$want" ]]; then
+  echo '{"text": ""}'
+  exit 0
+fi
+[[ $state == on ]] && tip=$on_tip || tip=$off_tip
+printf '{"text": "%s", "tooltip": "%s", "class": "%s"}\n' "$icon" "$tip" "$state"
