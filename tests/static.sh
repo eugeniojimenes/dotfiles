@@ -136,26 +136,34 @@ qml_lint() {
 # no GPU, no seat). qmllint follows plain QML import rules; Quickshell does not (it refuses imports outside the entry
 # file's dir), so only a real load proves the panel starts. Pass = "Configuration Loaded" in its log; D-Bus and PipeWire
 # errors on the way are expected here.
-panels_load() {
-  local run=$tmp/qsrun qml q sock='' rc=0 sp _
-  mkdir -p "$run" && chmod 700 "$run"
+# Headless Sway (pixman, no GPU, no seat) for the panel steps. Sets `run`, `sock` (IPC) and `sp` (its PID); clients
+# go through `in_sway`.
+sway_up() {
+  local _
+  run=$(mktemp -d "$tmp/run.XXXX") sock='' # own dir per Sway: a dead one's wayland-1 would push the next to wayland-2
   printf 'output HEADLESS-1 resolution 1920x1080\n' >"$tmp/sway.cfg"
   env -i PATH="$PATH" HOME="$tmp/home" XDG_RUNTIME_DIR="$run" WLR_BACKENDS=headless WLR_RENDERER=pixman \
     WLR_LIBINPUT_NO_DEVICES=1 DBUS_SESSION_BUS_ADDRESS=disabled: sway -c "$tmp/sway.cfg" >"$tmp/sway.log" 2>&1 &
   sp=$!
   for _ in $(seq 100); do
-    for sock in "$run"/sway-ipc.*; do [[ -S $sock ]] && break 2; done
+    for sock in "$run"/sway-ipc.*; do [[ -S $sock ]] && return 0; done
     sock=''
     sleep 0.1
   done
-  [[ -n $sock ]] || {
-    cat "$tmp/sway.log"
-    kill "$sp"
-    return 1
-  }
+  cat "$tmp/sway.log"
+  kill "$sp"
+  return 1
+}
+in_sway() {
+  env -i PATH="$PATH" HOME="$tmp/home" XDG_RUNTIME_DIR="$run" WAYLAND_DISPLAY=wayland-1 SWAYSOCK="$sock" \
+    QT_QPA_PLATFORM=wayland "$@"
+}
+
+panels_load() {
+  local run sock sp qml q rc=0 _
+  sway_up || return 1
   for qml in sway/.config/sway/panels/*.qml; do
-    env -i PATH="$PATH" HOME="$tmp/home" XDG_RUNTIME_DIR="$run" WAYLAND_DISPLAY=wayland-1 SWAYSOCK="$sock" \
-      QT_QPA_PLATFORM=wayland SWAY_LOCK_DRY=1 quickshell -p "$PWD/$qml" >"$tmp/qs.log" 2>&1 &
+    in_sway SWAY_LOCK_DRY=1 quickshell -p "$PWD/$qml" >"$tmp/qs.log" 2>&1 &
     q=$!
     for _ in $(seq 100); do
       grep -q 'Configuration Loaded' "$tmp/qs.log" && break
@@ -175,6 +183,34 @@ panels_load() {
   kill "$sp"
   wait "$sp" 2>/dev/null
   return $rc
+}
+
+# The lock screen locks for real in headless Sway, a copy of its file is edited, and the session must stay locked.
+# Quickshell reloads a config when its files change (default): a reload recreates the lock surfaces on outputs that
+# have them, Sway kills the client for it and paints the abandoned lock red. Pass = Quickshell alive and the output not
+# red (the last pixel of a grim capture).
+lock_reload() {
+  local run sock sp dir=$tmp/lock-panels q pixel alive=0 _
+  sway_up || return 1
+  cp -r sway/.config/sway/panels "$dir" && chmod -R u+w "$dir"
+  # Software scene graph: the sandbox has no GL driver, and a lock surface renders (the dry load in panels-load does not).
+  in_sway QT_QUICK_BACKEND=software SWAY_LOCK_MARKER="$tmp/locked" quickshell -p "$dir/lock.qml" >"$tmp/lock.log" 2>&1 &
+  q=$!
+  for _ in $(seq 100); do
+    [[ -e $tmp/locked ]] && break
+    sleep 0.1
+  done
+  echo '// edited while locked' >>"$dir/lock.qml"
+  sleep 4
+  kill -0 "$q" 2>/dev/null && alive=1
+  pixel=$(in_sway grim -o HEADLESS-1 -t ppm - | tail -c 3 | od -An -tu1 | tr -s ' ')
+  kill "$q" "$sp" 2>/dev/null
+  wait "$q" "$sp" 2>/dev/null
+  if [[ ! -e $tmp/locked ]] || ((!alive)) || [[ $pixel == ' 255 0 0' ]]; then
+    echo "locked: $([[ -e $tmp/locked ]] && echo yes || echo no), alive after the edit: $alive, pixel:$pixel"
+    grep -E 'ERROR|error [0-9]+:|Protocol error' "$tmp/lock.log"
+    return 1
+  fi
 }
 
 # TODO: waybar config is plain JSON today. Comments added later: strip the `//` lines first.
@@ -316,6 +352,7 @@ step sway-config sway_config
 step tmux-config tmux_config
 step qmllint qml_lint
 step panels-load panels_load
+step lock-reload lock_reload
 step json json
 step sway-paths sway_paths
 step palette palette

@@ -12,6 +12,9 @@ import "common"
 // covered until another locker unlocks it. Unlock only happens on PAM success.
 ShellRoot {
   id: root
+  // WARN: no reload on file change (Quickshell's default): reloading while locked recreates the lock surfaces on
+  // outputs that have them, Sway drops the client for it and the screen turns red. Static step lock-reload.
+  settings.watchFiles: false
 
   readonly property string shots: Quickshell.env("SWAY_LOCK_SHOTS")
   readonly property string marker: Quickshell.env("SWAY_LOCK_MARKER")

@@ -21,6 +21,7 @@ in
     tmux
     qt6.qtdeclarative
     quickshell # flake.nix argument, same build as the system
+    grim # step lock-reload
     jq
     yq-go
     stow
