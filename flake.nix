@@ -17,6 +17,9 @@
       nixosConfigurations.loc-nixos = nixpkgs.lib.nixosSystem {
         modules = [ ./nixos/hosts/loc-nixos ];
       };
+      nixosConfigurations.desk-nixos = nixpkgs.lib.nixosSystem {
+        modules = [ ./nixos/hosts/desk-nixos ];
+      };
 
       # Test layers, run by bin/check and CI. `nix flake check` also evaluates every nixosConfigurations toplevel
       # (unknown options, failed assertions) without building it: that is the eval layer, no check of its own.
