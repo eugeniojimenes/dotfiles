@@ -54,7 +54,7 @@ UPower (`nixos/common.nix`) tracks the battery. On the notebook it hibernates at
 
 ## Polkit agent
 
-`polkit-gnome-authentication-agent-1`, started in `config.d/90-autostart`, shows the password dialog when an app asks polkit for an admin action, such as formatting a disk in GNOME Disks or opening a folder as administrator in Nautilus. Without an agent in the session those actions fail at once. NixOS keeps the agent in the package's `libexec/` directory, so `nixos/common.nix` adds `/libexec` to `environment.pathsToLink` and Sway starts it from `/run/current-system/sw/libexec`.
+`polkit-gnome-authentication-agent-1`, started in `config.d/90-autostart`, shows the password dialog when an app asks polkit for an admin action, such as formatting a disk in GNOME Disks or opening `admin:///` in Thunar. Without an agent in the session those actions fail at once. NixOS keeps the agent in the package's `libexec/` directory, so `nixos/common.nix` adds `/libexec` to `environment.pathsToLink` and Sway starts it from `/run/current-system/sw/libexec`.
 
 ## Screensaver and lock timing
 
@@ -89,10 +89,6 @@ The keys with `Print` follow one rule: the modifier picks the action and `Shift`
 ## Clipboard history and emoji
 
 `bin/clipboard`, started in `config.d/90-autostart`, stores every copy with cliphist. `Super + V` lists them in fuzzel, newest first, and the chosen one goes back on the clipboard. The history is kept in `$XDG_RUNTIME_DIR`, which is in memory, so it disappears at logout and never reaches the disk. System › Clear clipboard history empties it earlier, for example after copying a password by hand. Copies that a password manager marks as sensitive are never stored. `Super + .` opens `bin/emoji`, a fuzzel list of Unicode's emoji searched by English name. The pick is typed into the focused window with wtype and also left on the clipboard. The list is `emoji-test.txt` from the `unicode-emoji` package, which `nixos/common.nix` links into `/run/current-system/sw/share/unicode`. The specs are [docs/specs/clipboard-history.md](specs/clipboard-history.md) and [docs/specs/emoji-picker.md](specs/emoji-picker.md).
-
-## Nautilus warm-up
-
-`config.d/90-autostart` runs `nautilus --gapplication-service` at login. It opens no window and exits on its own after a few seconds, but on the way it starts the gvfs services (trash, network, phones, recent files) over D-Bus and loads Nautilus's libraries into the disk cache. Nautilus does not stay running after its last window closes, so every open starts it again; this makes the first open of a session as quick as the later ones.
 
 ## Panels
 

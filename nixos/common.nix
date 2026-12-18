@@ -126,7 +126,7 @@ in
 
   security = {
     rtkit.enable = true;
-    # setuid pkexec, opt-in since 26.11: Nautilus admin mode (gvfsd-admin) runs through it.
+    # setuid pkexec, opt-in since 26.11: Thunar's admin:/// (gvfsd-admin) runs through it.
     polkit.enablePkexecWrapper = true;
     # No gnome-keyring in PAM (greetd includes login): a console login (`rescue`) made a `login` keyring locked with
     # the password, which autologin never has, so every boot asked for it. Daemon still starts on D-Bus demand.
@@ -199,9 +199,9 @@ in
     gnome = {
       # Brave/Slack secrets. Autologin never unlocks it: empty password at the first prompt, the disk is LUKS anyway.
       gnome-keyring.enable = true;
-      sushi.enable = true;
     };
-    gvfs.enable = true; # Nautilus: trash, phones, network shares
+    gvfs.enable = true; # Thunar: trash, phones, network shares, admin:///
+    tumbler.enable = true; # Thunar thumbnails (D-Bus service)
     locate.enable = true; # plocate
     # HACK: FUSE /usr/bin and /bin that resolve from the caller's PATH: scripts outside this repo (work repos, a work
     # CLI's helpers) hardcode `#!/bin/bash`, and a CLI that execs them directly fails with ENOENT. nix-ld's twin for
@@ -233,7 +233,7 @@ in
         ffmpeg-headless
         wl-clipboard
         libnotify
-        # Password dialog for polkit (gnome-disks, Nautilus admin, pkexec), started by Sway from
+        # Password dialog for polkit (gnome-disks, Thunar admin:///, pkexec), started by Sway from
         # /run/current-system/sw/libexec (pathsToLink below).
         polkit_gnome
         poweralertd
@@ -273,6 +273,12 @@ in
     steam.enable = true;
     localsend.enable = true; # opens 53317
     gnome-disks.enable = true;
+    # File manager (Super+Shift+F). Module: D-Bus services (FileManager1 for "show in folder") + xfconf for settings.
+    thunar = {
+      enable = true;
+      # Compress / extract in the context menu: the plugin hands the job to xarchiver (systemPackages).
+      plugins = [ pkgs.thunar-archive-plugin ];
+    };
     # fzf key bindings (Ctrl-R, Ctrl-T, Alt-C) from /etc/bashrc; bash/.config/bash/init relies on it.
     fzf.keybindings = true;
     # Prebuilt binaries mise and Mason download (Node, Python, Ruby, rustup, LSPs) expect /lib64/ld-linux-x86-64.so.2.
@@ -396,8 +402,8 @@ in
       xournalpp
       imv
       pinta
-      nautilus
       transmission_4-gtk
+      xarchiver # archives for Thunar, see programs.thunar
       yaru-theme
       adw-gtk3 # GTK3 theme, see dconf above
       # Cursors (and the icon fallback GTK4 apps expect). Already in the closure as a GTK dependency, this only exposes

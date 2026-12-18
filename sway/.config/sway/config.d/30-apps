@@ -18,7 +18,7 @@ bindsym $mod+b exec brave
 #: Browser (private)
 bindsym $mod+Shift+b exec brave --incognito
 #: File manager
-bindsym $mod+Shift+f exec nautilus
+bindsym $mod+Shift+f exec thunar
 #: Editor
 bindsym $mod+n exec $term -e nvim
 # Single-window apps: focus the open window, else start it (bin/focus-or-run). Browsers open a new window each press.

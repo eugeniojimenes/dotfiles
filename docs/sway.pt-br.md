@@ -54,7 +54,7 @@ O UPower (`nixos/common.nix`) acompanha a bateria. No notebook ele hiberna em 4%
 
 ## Agente polkit
 
-O `polkit-gnome-authentication-agent-1`, iniciado em `config.d/90-autostart`, mostra a janela de senha quando um app pede ao polkit uma ação de administrador, como formatar um disco no GNOME Disks ou abrir uma pasta como administrador no Nautilus. Sem um agente na sessão essas ações falham na hora. O NixOS guarda o agente no diretório `libexec/` do pacote, então o `nixos/common.nix` adiciona `/libexec` em `environment.pathsToLink` e o Sway o inicia a partir de `/run/current-system/sw/libexec`.
+O `polkit-gnome-authentication-agent-1`, iniciado em `config.d/90-autostart`, mostra a janela de senha quando um app pede ao polkit uma ação de administrador, como formatar um disco no GNOME Disks ou abrir `admin:///` no Thunar. Sem um agente na sessão essas ações falham na hora. O NixOS guarda o agente no diretório `libexec/` do pacote, então o `nixos/common.nix` adiciona `/libexec` em `environment.pathsToLink` e o Sway o inicia a partir de `/run/current-system/sw/libexec`.
 
 ## Proteção de tela e tempo do bloqueio
 
@@ -89,10 +89,6 @@ O `bin/ocr` (`Super + Print`, ou Capture › Text from area no menu) deixa você
 ## Histórico do clipboard e emoji
 
 O `bin/clipboard`, iniciado em `config.d/90-autostart`, guarda cada cópia com o cliphist. `Super + V` lista as cópias no fuzzel, da mais nova para a mais antiga, e a escolhida volta para o clipboard. O histórico fica em `$XDG_RUNTIME_DIR`, que está na memória, então some ao sair da sessão e nunca vai para o disco. System › Clear clipboard history esvazia antes disso, por exemplo depois de copiar uma senha à mão. Cópias que um gerenciador de senhas marca como sensíveis nunca são guardadas. `Super + .` abre o `bin/emoji`, uma lista no fuzzel com os emojis do Unicode, buscados pelo nome em inglês. O escolhido é digitado na janela em foco com o wtype e também fica no clipboard. A lista é o `emoji-test.txt` do pacote `unicode-emoji`, que o `nixos/common.nix` linka em `/run/current-system/sw/share/unicode`. As specs são [docs/specs/clipboard-history.md](specs/clipboard-history.md) e [docs/specs/emoji-picker.md](specs/emoji-picker.md).
-
-## Aquecimento do Nautilus
-
-O `config.d/90-autostart` roda `nautilus --gapplication-service` no login. Ele não abre janela e sai sozinho depois de alguns segundos, mas no caminho sobe os serviços do gvfs (lixeira, rede, celulares, arquivos recentes) pelo D-Bus e carrega as bibliotecas do Nautilus no cache de disco. O Nautilus não continua rodando depois que a última janela fecha, então cada abertura o inicia de novo; isso deixa a primeira abertura da sessão tão rápida quanto as seguintes.
 
 ## Painéis
 
