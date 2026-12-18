@@ -1,6 +1,7 @@
 # Desktop only (Ryzen + AMD RX 5500, two monitors on DP). Loaded by config after config.d/*, so it can override anything
 # there. Outputs matched by "make model serial" (`swaymsg -t get_outputs -p`): recheck the names on the first boot.
-# Positions in logical pixels: LG in portrait = 1080x2560 on the left, ASUS at scale 1.25 = 2752x1152, centred
-# vertically against the LG: y = (2560 - 1152) / 2 = 704. LG at transform 270: 90 showed it upside down.
+# Positions in logical pixels: LG in portrait = 1080x2560 on the left, ASUS at scale 1 = 3440x1440, centred
+# vertically against the LG: y = (2560 - 1440) / 2 = 560. LG at transform 270: 90 showed it upside down. Scale 1, not
+# 1.25: Chromium apps turn hinting off at fractional scales and their text went soft (~110 PPI is fine at 1).
 output "LG Electronics LG HDR WFHD 0x01010101" mode 2560x1080@74.991Hz position 0 0 scale 1 transform 270
-output "ASUSTek COMPUTER INC VG34WQML5A W7LMDW010959" mode 3440x1440@239.999Hz position 1080 704 scale 1.25
+output "ASUSTek COMPUTER INC VG34WQML5A W7LMDW010959" mode 3440x1440@239.999Hz position 1080 560 scale 1
