@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# HDR by hand on every output that can do it with the running renderer (Sway has no automatic HDR). Spec:
+# docs/specs/hdr.md.
+#   hdr toggle   on <-> off on all of them together (menu Toggle, bar icon click)
+#   hdr status   JSON for the waybar module (signal 12): icon only while on
+# Capable = `features.hdr` in Sway's IPC: an HDR monitor and the Vulkan renderer (WLR_RENDERER=vulkan, desktop host).
+
+outputs=$(swaymsg -t get_outputs) || exit 1
+mapfile -t capable < <(jq -r '.[] | select(.features.hdr) | .name' <<<"$outputs")
+on=$(jq '[.[] | select(.features.hdr and .hdr)] | length > 0' <<<"$outputs")
+
+case ${1-} in
+  toggle)
+    if ((${#capable[@]} == 0)); then
+      echo "hdr: no output can do HDR" >&2
+      exit 1
+    fi
+    # Explicit on/off, not Sway's `hdr toggle`: outputs that drifted apart end up the same.
+    [[ $on == true ]] && want=off || want=on
+    for name in "${capable[@]}"; do swaymsg -q output "$name" hdr "$want"; done
+    # HACK: -f: NixOS runs waybar as .waybar-wrapped, see bin/dnd.
+    pkill -RTMIN+12 -f '^waybar '
+    ;;
+  status)
+    if [[ $on == true ]]; then
+      echo '{"text": "󰵽", "tooltip": "HDR (click to turn off)", "class": "on"}'
+    else
+      echo '{"text": ""}'
+    fi
+    ;;
+  *)
+    sed -n '4,5p' "$0" | sed 's/^# \?//'
+    exit 2
+    ;;
+esac

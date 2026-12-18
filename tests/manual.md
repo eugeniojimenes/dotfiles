@@ -48,3 +48,9 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | Spec dotfiles-doctor | Criterion 12: `dotfiles-doctor` exits 0. |
 | Spec pre-commit | Criterion 5: with no `gitleaks` on `PATH`, commit a scratch change and reset it. The hook passes and takes about a second warm. |
 | Spec update | Criteria 11 and 12. `mise upgrade --dry-run` offers only releases at least 7 days old (`MISE_MINIMUM_RELEASE_AGE=0s mise upgrade --dry-run` shows newer ones). System › Update opens a floating terminal that stays open until Enter. |
+
+## desk-nixos (desktop, AMD RX 5500)
+
+| Item | How to check |
+| --- | --- |
+| Spec hdr | Criterion 7. `swaymsg -t get_outputs` shows `"hdr": true` under `features` for the ASUS (Vulkan renderer). Toggle › HDR in the menu, play an HDR video in fullscreen, then turn it off again. |

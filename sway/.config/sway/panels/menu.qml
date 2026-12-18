@@ -17,6 +17,7 @@ ShellRoot {
 
     property string menu: "" // submenu shown, "" = root
     property int cursor: 0
+    property string outputsJson: "" // swaymsg -t get_outputs, once per open (Toggle › HDR)
     readonly property string profile: PowerProfiles.profile === PowerProfile.PowerSaver ? "power-saver"
       : PowerProfiles.profile === PowerProfile.Performance ? "performance" : "balanced"
     readonly property var apps: DesktopEntries.applications.values.filter(entry => !entry.noDisplay).map(entry => ({
@@ -25,7 +26,8 @@ ShellRoot {
     readonly property var list: Menu.items({
       opacity: opacityFile.text().trim() || "0.98",
       profile: profile,
-      hibernates: Menu.hibernates(resumeFile.text())
+      hibernates: Menu.hibernates(resumeFile.text()),
+      hdr: Menu.hdrCapable(outputsJson)
     }, apps)
     readonly property var rows: Menu.rows(list, menu, search.text)
 
@@ -55,6 +57,15 @@ ShellRoot {
       path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/sway/terminal-opacity"
       blockLoading: true
       printErrors: false
+    }
+
+    Process {
+      running: true
+      command: ["swaymsg", "-t", "get_outputs"]
+      stdout: StdioCollector {
+        waitForEnd: true
+        onStreamFinished: win.outputsJson = text
+      }
     }
 
     // Resume device: "0:0" without hibernation. SYS_POWER = tests' stand-in for /sys/power.

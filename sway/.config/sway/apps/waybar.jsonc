@@ -9,6 +9,7 @@
     "custom/record",
     "custom/idle",
     "custom/nightlight",
+    "custom/hdr",
     "tray",
     "custom/notifications",
     "network",
@@ -101,6 +102,14 @@
     "interval": "once",
     "signal": 11,
     "on-click": "~/.config/sway/bin/nightlight toggle"
+  },
+
+  "custom/hdr": {
+    "exec": "~/.config/sway/bin/hdr status",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 12,
+    "on-click": "~/.config/sway/bin/hdr toggle"
   },
 
   "power-profiles-daemon": {

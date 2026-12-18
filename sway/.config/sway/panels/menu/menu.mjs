@@ -3,7 +3,7 @@
 //   { id, parent, icon, label, run }      action: `run` = argv for Quickshell.execDetached
 //   { id, parent, icon, label, submenu }  submenu: true, its children name it as parent
 //   app items also carry appIcon (icon name for the image) and generic (generic name, searched too)
-// `state` = what the menu shows live: { opacity: "0.92", profile: "balanced", hibernates: bool }.
+// `state` = what the menu shows live: { opacity: "0.92", profile: "balanced", hibernates: bool, hdr: bool }.
 // `apps` = [{ id, name, icon, generic }], desktop id and fields of each DesktopEntry to list.
 // Commands spell out ~/.config/sway/...: sh expands it, and tests/static.sh sway-paths checks every path here exists.
 
@@ -172,6 +172,10 @@ export function items(state, apps) {
       label: "Night light",
       run: sh("~/.config/sway/bin/nightlight toggle"),
     },
+    // An output that can do HDR now (bin/hdr): the desktop's monitors with the Vulkan renderer, never the notebook.
+    ...(state.hdr
+      ? [{ id: "toggle.hdr", parent: "toggle", icon: "󰵽", label: "HDR", run: sh("~/.config/sway/bin/hdr toggle") }]
+      : []),
     { id: "toggle.profile", parent: "toggle", icon: "󰾅", label: "Power profile", submenu: true },
     // power-profiles-daemon; the waybar module follows the change over D-Bus by itself, bin/osd shows the popup.
     ...PROFILES.map((name) => ({
@@ -230,6 +234,15 @@ export function items(state, apps) {
       run: ["gtk-launch", app.id],
     });
   return list;
+}
+
+// `swaymsg -t get_outputs` JSON: true when some output reports features.hdr (HDR monitor + Vulkan renderer).
+export function hdrCapable(outputs) {
+  try {
+    return JSON.parse(outputs || "[]").some((output) => output.features && output.features.hdr === true);
+  } catch (error) {
+    return false;
+  }
 }
 
 // /sys/power/resume reads "0:0" without a resume device (the desktop has no swapfile).

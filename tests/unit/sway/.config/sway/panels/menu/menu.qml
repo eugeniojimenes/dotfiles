@@ -85,6 +85,17 @@ TestCase {
     compare(item(sleeps, "system.hibernate").run, ["systemctl", "hibernate"])
   }
 
+  function test_hdr() {
+    const capable = '[{"name":"DP-1","hdr":false,"features":{"hdr":true}}]'
+    compare(Menu.hdrCapable(capable), true)
+    compare(Menu.hdrCapable('[{"name":"eDP-1","hdr":false,"features":{"hdr":false}}]'), false)
+    compare(Menu.hdrCapable(""), false)
+    compare(Menu.hdrCapable("not json"), false)
+    compare(item(Menu.rows(Menu.items(state, apps), "toggle", ""), "toggle.hdr"), undefined)
+    const rows = Menu.rows(Menu.items({ opacity: "0.92", profile: "balanced", hibernates: false, hdr: true }, apps), "toggle", "")
+    compare(item(rows, "toggle.hdr").run, ["sh", "-c", "~/.config/sway/bin/hdr toggle"])
+  }
+
   function test_search() {
     const list = Menu.items(state, apps)
     // From the root: deeper hits only, each with its path; apps found by name and by generic name.

@@ -19,6 +19,7 @@ qt() {
 @test "power profile: current one checked, a pick sets it and shows the popup" { qt test_power_profile; }
 @test "terminal opacity: ten steps, the saved one checked" { qt test_opacity; }
 @test "hibernation set up: Suspend hibernates later and Hibernate is listed; without it, plain Suspend" { qt test_hibernation; }
+@test "hdr: Toggle › HDR only when some output can do HDR, runs hdr toggle" { qt test_hdr; }
 @test "search: every level below, own entries first, deeper ones with their path, apps by name or generic name" { qt test_search; }
 @test "back: parent of a submenu, path of an entry" { qt test_back; }
 @test "cursor: held at both ends, -1 without rows" { qt test_step; }
