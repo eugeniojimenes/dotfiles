@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Get a stuck Sway session back from a text console: Ctrl+Alt+F2, log in, run this, back with Ctrl+Alt+F1.
+# Spec: docs/specs/rescue.md.
+#   rescue           the steps, least to most destructive
+#   rescue lock      red screen (the lock screen died while locked): a new lock screen takes over
+#   rescue panels    screen fine, keyboard dead: ends the open Quickshell panels
+#   rescue display   external monitor black after a resume: panels/display/reinit
+
+panels=~/.config/sway/panels
+lock_cmd="quickshell -p $panels/lock.qml" # as panels/lock/lock starts it
+
+steps() {
+  cat <<EOF
+From a text console (Ctrl+Alt+F2, log in), least to most destructive:
+  rescue lock       red screen: lock again, then Ctrl+Alt+F1 and the password
+  rescue panels     screen fine, keyboard dead: end the stuck panel
+  rescue display    external monitor black after a resume
+  loginctl terminate-user $USER    end the session: every window closes, unsaved work is lost
+  systemctl reboot                 clean reboot
+Only when Ctrl+Alt+F2 does not answer: Alt+PrintScreen+S (writes the disk caches), then hold the power button.
+EOF
+}
+
+# The running Sway of this user, found from a console where none of its variables are set.
+session() {
+  local sock pid wl
+  export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+  unset SWAYSOCK WAYLAND_DISPLAY
+  for sock in "$XDG_RUNTIME_DIR"/sway-ipc."$(id -u)".*.sock; do
+    pid=${sock%.sock} pid=${pid##*.}
+    if [[ -e $sock ]] && kill -0 "$pid" 2>/dev/null; then
+      export SWAYSOCK=$sock
+      break
+    fi
+  done
+  if [[ -z ${SWAYSOCK-} ]]; then
+    echo "rescue: no running Sway session for $USER" >&2
+    exit 1
+  fi
+  for wl in "$XDG_RUNTIME_DIR"/wayland-[0-9]*; do
+    [[ $wl == *.lock ]] && continue
+    export WAYLAND_DISPLAY=${wl##*/}
+    return 0
+  done
+  echo "rescue: no Wayland socket in $XDG_RUNTIME_DIR" >&2
+  exit 1
+}
+
+lock() {
+  local run=$XDG_RUNTIME_DIR/sway-lock _
+  # A lock screen still up but hung: end it, and give Sway a moment to mark its lock abandoned (a new lock replaces
+  # only an abandoned one). -x: the whole command line, never this script's own.
+  pkill -fx "$lock_cmd"
+  for _ in $(seq 20); do
+    pgrep -fx "$lock_cmd" >/dev/null || break
+    sleep 0.1
+  done
+  pkill -9 -fx "$lock_cmd"
+  rm -rf "$run" && mkdir -m 700 "$run"
+  # No screenshots: the outputs only show the red of the dead lock. setsid: the lock outlives this console login.
+  SWAY_LOCK_MARKER=$run/locked setsid -f quickshell -p "$panels/lock.qml" >/dev/null 2>&1
+  for _ in $(seq 50); do
+    if [[ -e $run/locked ]]; then
+      echo "Locked again: Ctrl+Alt+F1, then your password."
+      return 0
+    fi
+    sleep 0.1
+  done
+  # Same fallback as panels/lock/lock.
+  swaylock -f -C ~/.config/sway/apps/swaylock && echo "Locked with swaylock: Ctrl+Alt+F1, then your password."
+}
+
+# The panels a toggle opens take the whole keyboard (WlrKeyboardFocus.Exclusive). Lock screen and notification daemon
+# stay: ending the lock opens the red screen, and the daemon's supervisor may take a kill for a clean exit.
+panels() {
+  local pid cmd n=0
+  while read -r pid cmd; do
+    case $cmd in
+      "$lock_cmd" | "quickshell -p $panels/notifications.qml") continue ;;
+    esac
+    kill "$pid" && n=$((n + 1))
+  done < <(pgrep -af "^quickshell -p $panels/")
+  echo "rescue: $n panel(s) ended"
+}
+
+display() { "$panels/display/reinit"; }
+
+case ${1-} in
+  lock | panels | display)
+    session
+    "$1"
+    ;;
+  '') steps ;;
+  *)
+    steps >&2
+    exit 2
+    ;;
+esac

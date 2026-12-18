@@ -110,7 +110,7 @@ In Sway, `Super + Space` opens the menu and `Super + K` lists every key binding.
 
 - **Neovim** (`lazyvim/`): a LazyVim setup with Catppuccin Mocha and a transparent background. Inside tmux or over SSH, every yank also goes to the system clipboard through OSC 52. For a clean start, remove `~/.local/share/nvim` and `~/.local/state/nvim`.
 
-- **local-bin** (`local-bin/.local/bin/`): personal scripts on `PATH`. `dotfiles-doctor` is the [health check](#health-check). `asdf` is a small shim that forwards to mise, because a work CLI calls `asdf` directly. Stow links this module file by file, since `~/.local/bin` also holds files that do not belong in the repo, such as the mise shims.
+- **local-bin** (`local-bin/.local/bin/`): personal scripts on `PATH`. `dotfiles-doctor` is the [health check](#health-check). `rescue` gets a stuck Sway session back from a text console (red screen, keyboard held by a panel, black monitor). `asdf` is a small shim that forwards to mise, because a work CLI calls `asdf` directly. Stow links this module file by file, since `~/.local/bin` also holds files that do not belong in the repo, such as the mise shims.
 
 - **mise** (`mise/.config/mise/`): the version manager for Node, Python, Ruby, Rust, Go, uv and the agent CLIs. Their prebuilt binaries run on NixOS through `programs.nix-ld`.
 

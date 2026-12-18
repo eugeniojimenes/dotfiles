@@ -110,7 +110,7 @@ No Sway, `Super + Space` abre o menu e `Super + K` lista todos os atalhos. No tm
 
 - **Neovim** (`lazyvim/`): uma configuração LazyVim com Catppuccin Mocha e fundo transparente. Dentro do tmux ou por SSH, todo yank também vai para a área de transferência do sistema por OSC 52. Para começar do zero, apague `~/.local/share/nvim` e `~/.local/state/nvim`.
 
-- **local-bin** (`local-bin/.local/bin/`): scripts pessoais no `PATH`. O `dotfiles-doctor` é a [verificação](#verificação). O `asdf` é um shim pequeno que repassa para o mise, porque uma CLI do trabalho chama `asdf` direto. O stow liga esse módulo arquivo por arquivo, porque `~/.local/bin` também guarda arquivos que não pertencem ao repo, como os shims do mise.
+- **local-bin** (`local-bin/.local/bin/`): scripts pessoais no `PATH`. O `dotfiles-doctor` é a [verificação](#verificação). O `rescue` recupera uma sessão do Sway travada a partir de um console de texto (tela vermelha, teclado preso num painel, monitor preto). O `asdf` é um shim pequeno que repassa para o mise, porque uma CLI do trabalho chama `asdf` direto. O stow liga esse módulo arquivo por arquivo, porque `~/.local/bin` também guarda arquivos que não pertencem ao repo, como os shims do mise.
 
 - **mise** (`mise/.config/mise/`): o gerenciador de versões de Node, Python, Ruby, Rust, Go, uv e das CLIs de agentes. Os binários pré-compilados deles rodam no NixOS pelo `programs.nix-ld`.
 

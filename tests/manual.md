@@ -29,6 +29,7 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | Spec sound-panel | Criteria 2 to 7 and 9 to 13. For 12, play Spotify and a video in Brave at the same time. |
 | Spec bluetooth-panel | Criteria 2 to 11. Pair a device that needs no code (headphones), then one that asks for a code through Advanced. |
 | Spec lock | Criteria 7 to 10. Criterion 9: lock, switch to a TTY, kill the Quickshell lock process, and check that the outputs stay covered. |
+| Spec rescue | Criterion 8. Lock with `Super + Shift + L`, press `Ctrl+Alt+F2` and log in, run `pkill -9 -fx "quickshell -p $HOME/.config/sway/panels/lock.qml"`, and check with `Ctrl+Alt+F1` that the screen is red. Back in the console, run `rescue lock`, return with `Ctrl+Alt+F1` and unlock with the password: the windows are as they were. |
 | Spec screen-recording | Criteria 11 to 13. Capture › Record area with microphone: speak, stop, play the file: the voice is there and in sync. |
 | Spec screensaver | Criteria 8 to 10. Leave the machine idle for 5 minutes with two images or more in `~/Pictures/Wallpapers`; with an external monitor, both outputs show different images. Press a key in a terminal: the screensaver ends and nothing is typed. Play a video fullscreen for 8 minutes: no screensaver, no lock. |
 | Spec stay-awake | Criterion 6. |
