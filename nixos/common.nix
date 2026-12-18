@@ -5,6 +5,7 @@
 # A flake only sees files git tracks: `git add` a new file before rebuilding.
 # Formatted with nixfmt (official style, RFC 166); one block per top-level option.
 {
+  lib,
   pkgs,
   ...
 }:
@@ -127,6 +128,9 @@ in
     rtkit.enable = true;
     # setuid pkexec, opt-in since 26.11: Nautilus admin mode (gvfsd-admin) runs through it.
     polkit.enablePkexecWrapper = true;
+    # No gnome-keyring in PAM (greetd includes login): a console login (`rescue`) made a `login` keyring locked with
+    # the password, which autologin never has, so every boot asked for it. Daemon still starts on D-Bus demand.
+    pam.services.login.enableGnomeKeyring = lib.mkForce false;
   };
   zramSwap.enable = true;
   virtualisation.docker = {
