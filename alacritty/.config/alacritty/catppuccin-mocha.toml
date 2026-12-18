@@ -59,10 +59,5 @@ magenta = "#f5c2e7"
 cyan = "#94e2d5"
 white = "#a6adc8"
 
-[[colors.indexed_colors]]
-index = 16
-color = "#fab387"
-
-[[colors.indexed_colors]]
-index = 17
-color = "#f5e0dc"
+# Upstream also remaps 256-colour indexes 16 (peach) and 17 (rosewater). Dropped: 16 is black in the xterm palette,
+# and apps that ask for it as black (Claude Code's session colour label) drew peach on yellow.

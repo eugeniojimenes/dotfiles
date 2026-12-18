@@ -1,10 +1,10 @@
 # Third-party files
 
-Files copied unmodified from other projects, with their licenses.
+Files copied from other projects, with their licenses. Unmodified unless noted.
 
 ## Catppuccin
 
-- `alacritty/.config/alacritty/catppuccin-mocha.toml` from [catppuccin/alacritty](https://github.com/catppuccin/alacritty)
+- `alacritty/.config/alacritty/catppuccin-mocha.toml` from [catppuccin/alacritty](https://github.com/catppuccin/alacritty), without its remap of 256-colour indexes 16 and 17 (the file says why)
 - `btop/.config/btop/themes/catppuccin-mocha.theme` from [catppuccin/btop](https://github.com/catppuccin/btop)
 
 ```
