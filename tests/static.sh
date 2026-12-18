@@ -257,8 +257,9 @@ spec_tests() {
   cited=$(grep -ohP '`tests/unit/[^`]+\.bats: "[^"]+"`' docs/specs/*.md | tr -d '`' | sort -u)
   while IFS= read -r ref; do
     file=${ref%%: *} name=${ref#*: \"} name=${name%\"}
-    # sed: a name holding `$` is written `\$` in the bats source.
-    [[ -f $file ]] && sed 's/\\\$/$/g' "$file" | grep -qF "@test \"$name\"" || { echo "missing: $ref" && rc=1; }
+    # sed: a name holding `$` is written `\$` in the bats source. grep reads to the end (no -q): quitting at the first
+    # match can break sed's pipe, sed then fails and pipefail reports "missing" (flaky).
+    [[ -f $file ]] && sed 's/\\\$/$/g' "$file" | grep -F "@test \"$name\"" >/dev/null || { echo "missing: $ref" && rc=1; }
   done <<<"$cited"
   # Reverse: a bats file some spec cites = every test in it cited, so a new test gets its criterion. Files no spec
   # cites yet (script not specced) skipped.
