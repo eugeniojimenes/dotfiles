@@ -251,6 +251,7 @@ in
         ddcutil
         jq
         gtk3 # gtk-launch, menu app entries
+        glib.bin # gsettings: GTK text scaling in panels/display/ctl
       ];
     };
     # GTK dark + icons. Defaults only, `gsettings set` still overrides. color-scheme = GTK4/libadwaita, Chromium; GTK3
