@@ -52,3 +52,7 @@ for_window [all] inhibit_idle fullscreen
 
 # TUIs opened from the bar or the menu (float script): floating, centered.
 for_window [app_id="sway-float"] floating enable, resize set 900 600, move position center
+
+# Open/save dialogs from the portal (Brave, Slack since the portal runs): a separate window with no parent Sway sees, so
+# it tiled at half or full screen. Floating, centered, sized like an in-app dialog.
+for_window [app_id="xdg-desktop-portal-gtk"] floating enable, resize set width 60 ppt height 70 ppt, move position center
