@@ -115,7 +115,7 @@ cache() { echo "$XDG_RUNTIME_DIR/sway-ddc-$1"; }
   assert_output $'swaymsg -q output eDP-1 scale 1.5\nswaymsg -q output eDP-1 toggle'
 }
 
-@test "text: machine's size file written, dotfiles files untouched but alacritty.toml touched, GTK factor quantized" {
+@test "text: machine's size file written, dotfiles files untouched but alacritty.toml touched, GTK factor left alone" {
   before=$(cat "$toml" "$default")
   touch -d '2000-01-01' "$toml"
   run "$SWAY/panels/display/ctl" text 14
@@ -126,13 +126,34 @@ cache() { echo "$XDG_RUNTIME_DIR/sway-ddc-$1"; }
   # Running Alacritty reloads on the main file's mtime.
   [[ $(stat -c %Y "$toml") -gt $(date -d '2001-01-01' +%s) ]]
   run calls
-  assert_output 'gsettings set org.gnome.desktop.interface text-scaling-factor 1.1818'
+  assert_output ''
 }
 
-@test "text: 12 = factor 1.0, the anchor" {
-  run "$SWAY/panels/display/ctl" text 12
+@test "apps: GTK text scaling factor set as given, terminal size untouched" {
+  run "$SWAY/panels/display/ctl" apps 1.25
+  assert_success
   run calls
-  assert_output 'gsettings set org.gnome.desktop.interface text-scaling-factor 1.0000'
+  assert_output 'gsettings set org.gnome.desktop.interface text-scaling-factor 1.25'
+  [[ ! -e $mine ]]
+}
+
+@test "apps: outside 0.75..2 or not a number: exit 2, nothing set" {
+  for f in 2.5 0.5 big '1;x' ''; do
+    run "$SWAY/panels/display/ctl" apps "$f"
+    assert_failure 2
+  done
+  run calls
+  assert_output ''
+}
+
+@test "state: GTK factor from gsettings, 1 when it gives no number" {
+  stub swaymsg '[]'
+  stub gsettings '1.25'
+  run "$SWAY/panels/display/ctl" state
+  [[ $(jq .apps <<<"$output") == 1.25 ]]
+  stub gsettings --rc 1 ''
+  run "$SWAY/panels/display/ctl" state
+  [[ $(jq .apps <<<"$output") == 1 ]]
 }
 
 @test "brightness without get or set: usage, exit 2" {

@@ -4,8 +4,8 @@ import Quickshell.Io
 import Quickshell.Wayland
 import "common"
 
-// Display panel for the waybar monitor icon: brightness, scale, laptop screen on/off and
-// text size, per monitor (chevrons switch between them). Drawing only; all reads and writes go through ./ctl.
+// Display panel for the waybar monitor icon: brightness, scale, laptop screen on/off and text size (terminal and apps
+// apart), per monitor (chevrons switch between them). Drawing only; all reads and writes go through ./ctl.
 // Esc or a click outside closes it. One process per open, like the calendar.
 ShellRoot {
   PanelShell {
@@ -15,10 +15,12 @@ ShellRoot {
 
     readonly property list<real> scales: [1, 1.25, 1.6, 2]
     readonly property list<int> textStops: [9, 10, 11, 12, 14, 16, 20]
+    readonly property list<real> appStops: [1, 1.1, 1.25, 1.5]
 
     property var outputs: []
     property int current: -1
     property int textPx: 12
+    property real appsFactor: 1
     property int brightness: -1          // -1 = unknown/unavailable
     property bool loadingBrightness: false
     readonly property var out: current >= 0 && current < outputs.length ? outputs[current] : null
@@ -55,6 +57,7 @@ ShellRoot {
           var keep = win.out ? win.out.name : ""
           win.outputs = s.outputs
           win.textPx = s.text
+          win.appsFactor = s.apps
           var idx = s.outputs.findIndex(o => keep ? o.name === keep : o.focused)
           if (keep === "" || idx !== win.current) win.select(idx >= 0 ? idx : 0)
         }
@@ -251,11 +254,11 @@ ShellRoot {
           }
         }
 
-        // Text size: one knob for every monitor (terminal + GTK).
+        // Text sizes: for every monitor, terminal and GTK apps apart.
         Column {
           width: parent.width
           spacing: 8
-          SectionLabel { text: "󰛖  Text size" }
+          SectionLabel { text: "󰛖  Terminal text" }
           Flow {
             width: parent.width
             spacing: 6
@@ -265,6 +268,24 @@ ShellRoot {
                 label: String(modelData)
                 active: win.textPx === modelData
                 onPressed: { win.textPx = modelData; win.run(["text", String(modelData)]) }
+              }
+            }
+          }
+        }
+
+        Column {
+          width: parent.width
+          spacing: 8
+          SectionLabel { text: "󰛖  App text" }
+          Flow {
+            width: parent.width
+            spacing: 6
+            Repeater {
+              model: win.appStops
+              Chip {
+                label: Math.round(modelData * 100) + "%"
+                active: Math.abs(win.appsFactor - modelData) < 0.005
+                onPressed: { win.appsFactor = modelData; win.run(["apps", String(modelData)]) }
               }
             }
           }

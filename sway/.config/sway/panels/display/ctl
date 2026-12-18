@@ -6,11 +6,11 @@
 #   ctl brightness get|set OUT [PCT]
 #   ctl scale OUT S               runtime only, like a swaymsg command (gone on Sway restart)
 #   ctl toggle OUT                laptop screen on/off
-#   ctl text PX                   9..20, terminal font + GTK text scaling
+#   ctl text PX                   9..20, terminal font size
+#   ctl apps F                    0.75..2, GTK text scaling factor
 #
-# Text size anchor: 12px = GTK factor 1.0 = the default in the dotfiles font-size.toml, so the default stop changes
-# nothing. The pick goes to a machine-local file that alacritty.toml imports after the default: each machine keeps
-# its own size and the repo stays clean.
+# Two knobs apart: the terminal and the apps often want different sizes. Both stay on the machine: the terminal pick in
+# a file that alacritty.toml imports after the dotfiles default (12), the GTK factor in dconf.
 
 set -uo pipefail
 
@@ -82,9 +82,20 @@ text_set() {
   # HACK: Running Alacritty never sees a change to this import (missing at its start, never watched). A touch on the
   # main file reloads it, imports included; mtime only, so git sees no change.
   touch "$ALACRITTY"
-  # Quantized: GTK's 11pt interface font lands on a whole point size.
-  gsettings set org.gnome.desktop.interface text-scaling-factor \
-    "$(awk -v px="$px" 'BEGIN { printf "%.4f", int(11 * px / 12 + 0.5) / 11 }')"
+}
+
+apps_factor() {
+  local f
+  f=$(gsettings get org.gnome.desktop.interface text-scaling-factor 2>/dev/null)
+  [[ $f =~ ^[0-9]+(\.[0-9]+)?$ ]] && echo "$f" || echo 1
+}
+
+apps_set() {
+  [[ ${1-} =~ ^[0-9]+(\.[0-9]+)?$ ]] && awk -v f="$1" 'BEGIN { exit !(f >= 0.75 && f <= 2) }' || {
+    echo "factor 0.75..2" >&2
+    exit 2
+  }
+  gsettings set org.gnome.desktop.interface text-scaling-factor "$1"
 }
 
 # Arguments end up in bash arithmetic and in swaymsg commands, where `;` chains a second command: accept only
@@ -102,8 +113,9 @@ valid_int() {
 
 case ${1-} in
   state)
-    swaymsg -t get_outputs | jq -c --argjson text "$(text_px)" '{
+    swaymsg -t get_outputs | jq -c --argjson text "$(text_px)" --argjson apps "$(apps_factor)" '{
       text: $text,
+      apps: $apps,
       outputs: [.[] | { name, make, model, active, focused, scale,
                         internal: (.name | test("^(eDP|LVDS|DSI)-")) }]
     }'
@@ -120,7 +132,7 @@ case ${1-} in
         brightness_set "$3" "$4"
         ;;
       *)
-        sed -n '2,10p' "$0" | sed 's/^# \?//'
+        sed -n '2,11p' "$0" | sed 's/^# \?//'
         exit 2
         ;;
     esac
@@ -141,8 +153,11 @@ case ${1-} in
     valid_int "${2-}"
     text_set "$2"
     ;;
+  apps)
+    apps_set "${2-}"
+    ;;
   *)
-    sed -n '2,10p' "$0" | sed 's/^# \?//'
+    sed -n '2,11p' "$0" | sed 's/^# \?//'
     exit 2
     ;;
 esac
