@@ -44,6 +44,8 @@ in
         # Hook tests: real git and gitleaks in a temp repo.
         pkgs.git
         pkgs.gitleaks
+        # lazyvim ruby/parser_load_path.rb (RUBYOPT file for ruby-lsp).
+        pkgs.ruby
       ]
       ''
         cp -r ${self} src && chmod -R u+w src && cd src

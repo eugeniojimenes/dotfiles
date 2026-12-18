@@ -111,7 +111,12 @@ return {
           -- ruby-lsp composes its own `.ruby-lsp/` bundle from the project Gemfile, so it must run
           -- under the correct Ruby. Install per-Ruby with `mise exec -- gem install ruby-lsp`
           -- (it is intentionally not added to the project Gemfile).
-          cmd = mise_cmd(nix_ld_libs({ "ruby-lsp" })),
+          -- RUBYOPT: ruby/parser_load_path.rb, a gem shadowing the parser gem would kill ruby-lsp at start.
+          cmd = mise_cmd(nix_ld_libs({
+            "env",
+            "RUBYOPT=-r" .. vim.fn.stdpath("config") .. "/ruby/parser_load_path.rb",
+            "ruby-lsp",
+          })),
           root_dir = project_root_dir,
         },
         solargraph = {
