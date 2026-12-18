@@ -1,4 +1,10 @@
-general.import = ["~/.config/alacritty/catppuccin-mocha.toml"]
+# WARN: Text size only in the imports: this file loads after them, so a `size` here would beat the machine's pick.
+# The machine-local file (written by the Display panel) may be missing: Alacritty skips it and the default stays.
+general.import = [
+  "~/.config/alacritty/catppuccin-mocha.toml",
+  "~/.config/alacritty/font-size.toml",
+  "~/.local/state/alacritty/font-size.toml",
+]
 
 [env]
 TERM = "xterm-256color"
@@ -7,7 +13,6 @@ TERM = "xterm-256color"
 normal = { family = "JetBrainsMono Nerd Font" }
 bold = { family = "JetBrainsMono Nerd Font" }
 italic = { family = "JetBrainsMono Nerd Font" }
-size = 12
 
 [window]
 padding.x = 14

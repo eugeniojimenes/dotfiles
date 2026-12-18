@@ -3,8 +3,11 @@
 setup() {
   load "${BATS_TEST_DIRNAME%/tests/unit/*}/tests/helpers/common"
   toml=$HOME/.config/alacritty/alacritty.toml
+  default=$HOME/.config/alacritty/font-size.toml
+  mine=$HOME/.local/state/alacritty/font-size.toml
   mkdir -p "${toml%/*}"
-  printf '%s\n' '[window]' 'size = 99' '[font]' 'normal = { family = "Mono" }' 'size = 12' '[colors]' 'size = 7' >"$toml"
+  printf '%s\n' '[font]' 'normal = { family = "Mono" }' >"$toml"
+  printf '%s\n' '[window]' 'size = 99' '[font]' 'size = 12' '[colors]' 'size = 7' >"$default"
   # ddcutil: one monitor on bus 7 (HDMI-A-1), brightness 30 of max 60. Any other bus fails like a moved monitor.
   cat >"$STUBS/ddcutil.sh" <<'SH'
 case "$1 $3" in
@@ -22,7 +25,7 @@ cache() { echo "$XDG_RUNTIME_DIR/sway-ddc-$1"; }
   assert_line --partial 'ctl brightness get|set OUT [PCT]'
 }
 
-@test "state: outputs with the internal flag, text size from alacritty.toml [font]" {
+@test "state: outputs with the internal flag, text size from the default font-size.toml [font]" {
   stub swaymsg '[{"name":"eDP-1","make":"BOE","model":"X","active":true,"focused":true,"scale":1.25,"rect":{}},
                  {"name":"HDMI-A-1","make":"LG","model":"Y","active":true,"focused":false,"scale":1}]'
   run "$SWAY/panels/display/ctl" state
@@ -30,11 +33,26 @@ cache() { echo "$XDG_RUNTIME_DIR/sway-ddc-$1"; }
   [[ $(jq -c '[.text, [.outputs[] | [.name, .internal, .scale]]]' <<<"$output") == '[12,[["eDP-1",true,1.25],["HDMI-A-1",false,1]]]' ]]
 }
 
-@test "state: no size in [font] means 12" {
-  sed -i '/^size = 12/d' "$toml"
+@test "state: the machine's size file wins over the default" {
+  mkdir -p "${mine%/*}"
+  printf '%s\n' '[font]' 'size = 16' >"$mine"
+  stub swaymsg '[]'
+  run "$SWAY/panels/display/ctl" state
+  [[ $(jq .text <<<"$output") == 16 ]]
+}
+
+@test "state: no size in either file means 12" {
+  sed -i '/^size = 12/d' "$default"
   stub swaymsg '[]'
   run "$SWAY/panels/display/ctl" state
   [[ $(jq .text <<<"$output") == 12 ]]
+}
+
+@test "the dotfiles alacritty.toml sets no font size and imports the machine's file last" {
+  run awk '/^\[font\]/ { f = 1; next } /^\[/ { f = 0 } f && /^size *=/' "$REPO/alacritty/.config/alacritty/alacritty.toml"
+  assert_output ''
+  run grep -o '"~/[^"]*font-size.toml"' "$REPO/alacritty/.config/alacritty/alacritty.toml"
+  assert_output "$(printf '%s\n' '"~/.config/alacritty/font-size.toml"' '"~/.local/state/alacritty/font-size.toml"')"
 }
 
 @test "brightness get, built-in panel: backlight percent" {
@@ -97,11 +115,16 @@ cache() { echo "$XDG_RUNTIME_DIR/sway-ddc-$1"; }
   assert_output $'swaymsg -q output eDP-1 scale 1.5\nswaymsg -q output eDP-1 toggle'
 }
 
-@test "text: size inside [font] only, GTK factor quantized to whole points" {
+@test "text: machine's size file written, dotfiles files untouched but alacritty.toml touched, GTK factor quantized" {
+  before=$(cat "$toml" "$default")
+  touch -d '2000-01-01' "$toml"
   run "$SWAY/panels/display/ctl" text 14
   assert_success
-  run cat "$toml"
-  assert_output "$(printf '%s\n' '[window]' 'size = 99' '[font]' 'normal = { family = "Mono" }' 'size = 14' '[colors]' 'size = 7')"
+  run cat "$mine"
+  assert_output "$(printf '%s\n' '[font]' 'size = 14')"
+  [[ $(cat "$toml" "$default") == "$before" ]]
+  # Running Alacritty reloads on the main file's mtime.
+  [[ $(stat -c %Y "$toml") -gt $(date -d '2001-01-01' +%s) ]]
   run calls
   assert_output 'gsettings set org.gnome.desktop.interface text-scaling-factor 1.1818'
 }
@@ -127,5 +150,6 @@ cache() { echo "$XDG_RUNTIME_DIR/sway-ddc-$1"; }
   assert_failure 2
   run "$SWAY/panels/display/ctl" text big
   assert_failure 2
-  grep -qx 'size = 12' "$toml"
+  [[ ! -e $mine ]]
+  grep -qx 'size = 12' "$default"
 }

@@ -118,4 +118,4 @@ Todo `Text` dos painéis que mostra um valor declara o seu formato, e o step est
 
 ## Opacidade e tamanho do texto do terminal
 
-A opacidade do Alacritty é definida na hora pelo `bin/opacity`, via `alacritty msg config`. O tamanho do texto é definido pelo `display/ctl`, que edita `alacritty/.config/alacritty/alacritty.toml` no lugar. A edição aparece no `git status`. Faça commit para manter o novo tamanho como padrão, ou faça checkout do arquivo para descartar.
+A opacidade do Alacritty é definida na hora pelo `bin/opacity`, via `alacritty msg config`. O tamanho do texto é definido pelo `display/ctl`, que grava em `~/.local/state/alacritty/font-size.toml`, um arquivo da máquina fora do repo. O `alacritty.toml` importa o `font-size.toml` do repo (12) e depois esse arquivo, então cada máquina mantém o próprio tamanho e o `git status` fica limpo: o notebook em 12, o desktop em 16. O próprio `alacritty.toml` não tem `size`, porque o Alacritty carrega ele depois dos imports e ele ganharia. Um Alacritty aberto não percebe mudança nesse arquivo, então o `display/ctl` também faz `touch` no `alacritty.toml`, o que faz ele recarregar tudo.

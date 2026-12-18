@@ -1,0 +1,4 @@
+# Default terminal text size. A machine's own pick (Display panel, sway/.config/sway/panels/display/ctl) lives in
+# ~/.local/state/alacritty/font-size.toml, imported after this one in alacritty.toml.
+[font]
+size = 12

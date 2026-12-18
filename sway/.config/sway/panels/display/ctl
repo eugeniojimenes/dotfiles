@@ -8,12 +8,15 @@
 #   ctl toggle OUT                laptop screen on/off
 #   ctl text PX                   9..20, terminal font + GTK text scaling
 #
-# Text size anchor: 12px = GTK factor 1.0 = the terminal size already in alacritty.toml, so the default stop changes
-# nothing. Edits the dotfiles alacritty.toml in place.
+# Text size anchor: 12px = GTK factor 1.0 = the default in the dotfiles font-size.toml, so the default stop changes
+# nothing. The pick goes to a machine-local file that alacritty.toml imports after the default: each machine keeps
+# its own size and the repo stays clean.
 
 set -uo pipefail
 
 ALACRITTY=~/.config/alacritty/alacritty.toml
+FONT_DEFAULT=~/.config/alacritty/font-size.toml
+FONT_LOCAL=~/.local/state/alacritty/font-size.toml
 
 # PERF: Built-in panel = kernel backlight; anything else = DDC/CI. The NVIDIA connectors expose no `ddc` link in sysfs,
 # so the bus comes from `ddcutil detect` (~1.5s), matched on the DRM connector name and cached per output for the
@@ -58,8 +61,12 @@ brightness_set() {
 }
 
 text_px() {
-  local pt
-  pt=$(awk '/^\[font\]/ { f = 1; next } /^\[/ { f = 0 } f && /^size *=/ { print $3; exit }' "$ALACRITTY")
+  local file pt=''
+  # Machine's pick first, as Alacritty applies it; a missing or sizeless file falls through.
+  for file in "$FONT_LOCAL" "$FONT_DEFAULT"; do
+    pt=$(awk '/^\[font\]/ { f = 1; next } /^\[/ { f = 0 } f && /^size *=/ { print $3; exit }' "$file" 2>/dev/null)
+    [[ -n $pt ]] && break
+  done
   echo "${pt:-12}"
 }
 
@@ -69,8 +76,12 @@ text_set() {
     echo "size 9..20" >&2
     exit 2
   }
-  # Only the size line inside [font]; the rest of the file is untouched.
-  sed -i -E "/^\[font\]/,/^\[/ s/^size *=.*/size = $px/" "$ALACRITTY"
+  # Whole file through a rename: Alacritty reloads on change and never reads it half written.
+  mkdir -p "${FONT_LOCAL%/*}"
+  printf '[font]\nsize = %s\n' "$px" >"$FONT_LOCAL.tmp" && mv "$FONT_LOCAL.tmp" "$FONT_LOCAL"
+  # HACK: Running Alacritty never sees a change to this import (missing at its start, never watched). A touch on the
+  # main file reloads it, imports included; mtime only, so git sees no change.
+  touch "$ALACRITTY"
   # Quantized: GTK's 11pt interface font lands on a whole point size.
   gsettings set org.gnome.desktop.interface text-scaling-factor \
     "$(awk -v px="$px" 'BEGIN { printf "%.4f", int(11 * px / 12 + 0.5) / 11 }')"
