@@ -34,6 +34,9 @@
   };
 
   hardware = {
+    # VA-API for the Intel iGPU (iHD): mpv's hwdec=vaapi decodes H.264, HEVC 10-bit and AV1 here, the NVIDIA card stays
+    # asleep. Not in the default driver set, which only covers Mesa (AMD and others).
+    graphics.extraPackages = [ pkgs.intel-media-driver ];
     # NVIDIA: open kernel module (Ampere), PRIME offload. Intel renders the desktop (sway/bin/start orders the GPUs),
     # the dGPU runs `prime-run <app>` and drives the outputs wired to it (HDMI-A-1, DP-5).
     nvidia = {

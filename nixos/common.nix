@@ -401,6 +401,7 @@ in
         scripts = [
           mpvScripts.uosc
           mpvScripts.mpris
+          mpvScripts.autocrop # C crops burned-in black bars, see mpv.conf
         ];
       })
       obsidian
