@@ -65,3 +65,12 @@ setup() {
   run calls
   refute_line --partial satty
 }
+
+@test "area: screen frozen with wayfreeze before slurp, so an open menu is still in the capture" {
+  stub xdg-user-dir --rc 1
+  stub slurp '0,0 5x5'
+  run "$SWAY/bin/screenshot" area
+  assert_success
+  run calls
+  [[ $output =~ wayfreeze.*slurp.*grim\ -g\ 0,0\ 5x5 ]]
+}

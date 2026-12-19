@@ -226,6 +226,7 @@ in
         alacritty
         grim
         slurp
+        wayfreeze # bin/screenshot: frozen screen under slurp
         satty # bin/screenshot: Edit button of the notification
         hyprpicker # bin/colorpick
         # Screen recording: bin/record, and README media (harness skill update-media: wf-recorder, then ffmpeg to GIF).

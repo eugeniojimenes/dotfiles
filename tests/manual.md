@@ -37,6 +37,8 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | Spec night-light schedule | Criterion 9. `systemctl --user list-timers nightlight` shows the next 07:00 or 19:00 run; after 19:00 (or after a resume past it) the screen is warm with the moon icon. |
 | Spec focus-or-run | Criterion 5. With Spotify and Slack open on another workspace, `Super + M` and `Super + Shift + S` jump to them; with them closed, the same keys start them. |
 | Spec screenshot | Criterion 6. `Print`, then Edit in the notification: draw an arrow, press Enter, paste somewhere: the arrow is there and the file in `~/Pictures/Screenshots` has it too. |
+| Spec screenshot menu | Criterion 7. Open Brave's app menu, press `Print` and drag over it: the menu is in the capture. |
+\|\ Spec\ screenshot\ menu\ \|\ Criterion\ 7\.\ Open\ Brave\'s\ app\ menu\,\ press\ \`Print\`\ and\ drag\ over\ it\:\ the\ menu\ is\ in\ the\ capture\.\ \|
 | Spec colorpick | Criterion 4. `Super + Ctrl + Print` with the mouse still: the lens shows at once. Over the blue workspace highlight in the bar it copies `#89b4fa`. |
 | Spec hibernation | Criteria 3 to 6. Save your work first. System › Hibernate: the notebook powers off; after the LUKS passphrase the lock screen shows and the session is as it was (with the external monitor plugged in too). `cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status` returns to `suspended`. On battery, close the lid: it suspends. Criterion 6: on battery, close the lid and leave it for more than 2 hours; opening it asks for the LUKS passphrase, since it hibernated, and the session comes back. |
 | Spec ocr | Criterion 4. `Super + Print` over a paragraph of a web page in Portuguese, paste it: accents and punctuation come out right. |
@@ -58,3 +60,4 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | --- | --- |
 | Spec hdr | Criterion 7. `swaymsg -t get_outputs` shows `"hdr": true` under `features` for the ASUS (Vulkan renderer). Toggle › HDR in the menu, play an HDR video in fullscreen, then turn it off again. |
 | Spec bar-poke | Criterion 5. Log out and back in after 19:00 (or reboot). |
+| Spec screenshot menu | Criterion 7. Open Brave's app menu, press `Print` and drag over it: the menu is in the capture. On both monitors: the LG is rotated. |

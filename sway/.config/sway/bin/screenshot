@@ -1,6 +1,6 @@
 #!/bin/sh
 # Screenshot to ~/Pictures/Screenshots/screenshot-<date>.png and to the clipboard. Spec: docs/specs/screenshot.md.
-# area = drag a region with slurp (Esc cancels), screen = the focused output.
+# area = drag a region with slurp (Esc cancels) over a frozen screen, screen = the focused output.
 # The notification's Edit button opens it in satty: Enter or Copy saves over the same file and copies the result. notify-send
 # waits for the button; after 10 min it stops waiting and the button does nothing.
 dir=$(xdg-user-dir PICTURES 2>/dev/null) || dir=$HOME/Pictures
@@ -9,8 +9,19 @@ mkdir -p "$dir"
 file=$dir/screenshot-$(date +%Y-%m-%d_%H-%M-%S).png
 case ${1:-area} in
   area)
-    geom=$(slurp) || exit 0
+    # Screen frozen first: slurp's overlay takes the keyboard and Chromium closes an open menu at once. wayfreeze
+    # shows the frame from before and grim captures that. Not hyprpicker -r: it draws a rotated output sideways.
+    wayfreeze >/dev/null 2>&1 &
+    freeze=$!
+    sleep 0.2
+    geom=$(slurp) || {
+      kill "$freeze" 2>/dev/null
+      exit 0
+    }
     grim -g "$geom" "$file"
+    status=$?
+    kill "$freeze" 2>/dev/null
+    [ $status -eq 0 ]
     ;;
   screen) grim -o "$(swaymsg -t get_outputs | jq -r '.[] | select(.focused) | .name')" "$file" ;;
 esac || exit 1
