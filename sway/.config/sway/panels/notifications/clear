@@ -1,8 +1,8 @@
 #!/bin/sh
-# Clear notifications over the daemon's IPC (../notifications.qml):
+# Clear notifications over the daemon's IPC (Notifications.qml):
 #   clear popups   the popups on screen go away, the notification centre keeps them (Super+Ctrl+period)
 #   clear all      every notification, popups and centre, as Clear in the centre (Super+Ctrl+Shift+comma)
-qs() { exec quickshell ipc -p ~/.config/sway/panels/notifications.qml call notifications "$1"; }
+qs() { exec quickshell ipc -p ~/.config/sway/panels/shell.qml call notifications "$1"; }
 case ${1-} in
   popups) qs dismissPopups ;;
   all) qs clearAll ;;

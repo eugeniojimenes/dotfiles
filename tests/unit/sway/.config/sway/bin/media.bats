@@ -119,7 +119,7 @@ players() {
   players 'Playing|brave.instance1|brave|B|Video'
   run "$SWAY/bin/media" next
   run grep '^quickshell' "$STUBS/calls"
-  assert_output "quickshell ipc -p $HOME/.config/sway/panels/notifications.qml call osd track brave.instance1 next"
+  assert_output "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call osd track brave.instance1 next"
   : >"$STUBS/calls"
   players 'Stopped|spotify|spotify||'
   run "$SWAY/bin/media" toggle

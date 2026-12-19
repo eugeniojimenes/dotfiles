@@ -76,7 +76,7 @@ panels() {
   local pid cmd n=0
   while read -r pid cmd; do
     case $cmd in
-      "$lock_cmd" | "quickshell -p $panels/notifications.qml") continue ;;
+      "$lock_cmd" | "quickshell -p $panels/shell.qml") continue ;;
     esac
     kill "$pid" && n=$((n + 1))
   done < <(pgrep -af "^quickshell -p $panels/")

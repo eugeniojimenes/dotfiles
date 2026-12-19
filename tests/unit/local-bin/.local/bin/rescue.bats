@@ -74,7 +74,7 @@ SH
   saver=$!
   stub pgrep "$menu quickshell -p $panels/menu.qml
 $lock quickshell -p $panels/lock.qml
-$notif quickshell -p $panels/notifications.qml
+$notif quickshell -p $panels/shell.qml
 $saver quickshell -p $panels/screensaver.qml"
   run "$rescue" panels
   assert_success

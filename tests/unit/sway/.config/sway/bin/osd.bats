@@ -3,7 +3,7 @@
 
 setup() {
   load "${BATS_TEST_DIRNAME%/tests/unit/*}/tests/helpers/common"
-  ipc="quickshell ipc -p $HOME/.config/sway/panels/notifications.qml call osd popup"
+  ipc="quickshell ipc -p $HOME/.config/sway/panels/shell.qml call osd popup"
 }
 
 @test "volume up: unmuted, +5% capped at 100%, popup with the new value" {

@@ -22,7 +22,7 @@ setup() {
   run calls
   assert_output "$(printf '%s\n' "pgrep -f ^swayidle -w before-sleep" 'pkill -x swayidle' \
     "setsid -f swayidle -w $ALWAYS" 'pgrep -f ^waybar ' 'kill -s RTMIN+10 4242' \
-    "quickshell ipc -p $HOME/.config/sway/panels/notifications.qml call osd switched awake on")"
+    "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call osd switched awake on")"
 }
 
 @test "toggle from awake: back to the timeouts, popup" {
@@ -31,7 +31,7 @@ setup() {
   assert_success
   run calls
   assert_line --regexp "^setsid -f swayidle -w timeout 300 .* $ALWAYS\$"
-  assert_line "quickshell ipc -p $HOME/.config/sway/panels/notifications.qml call osd switched awake off"
+  assert_line "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call osd switched awake off"
 }
 
 @test "status: icon only while awake" {

@@ -2,7 +2,7 @@
 
 setup() {
   load "${BATS_TEST_DIRNAME%/tests/unit/*}/tests/helpers/common"
-  QS="quickshell ipc -p $HOME/.config/sway/panels/notifications.qml call notifications"
+  QS="quickshell ipc -p $HOME/.config/sway/panels/shell.qml call notifications"
 }
 
 @test "status: the daemon's bell JSON, as it comes" {

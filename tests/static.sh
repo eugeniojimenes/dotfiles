@@ -299,7 +299,8 @@ sway_paths() {
     sort -u)
   for f in "$s"/panels/*/toggle; do
     name=${f%/toggle} name=${name##*/}
-    grep -oP 'panels/\K[a-z-]+(?=\.qml)' "$f" | grep -vqx "$name" && { echo "$f: names another panel" && rc=1; }
+    # shell = the always-on process: a panel living in it (notifications) is reached there over IPC.
+    grep -oP 'panels/\K[a-z-]+(?=\.qml)' "$f" | grep -vqxE "$name|shell" && { echo "$f: names another panel" && rc=1; }
     grep -q 'exec quickshell -p' "$f" || continue
     grep -q 'PanelShell {' "$s/panels/$name.qml" || { echo "$s/panels/$name.qml: no PanelShell" && rc=1; }
     # Close by exact command line: a loose pkill -f pattern kills any process whose command line holds it.
@@ -329,13 +330,17 @@ palette() {
 }
 
 # Always-on panels (a <name>/run supervisor starts them) render in software to save RAM (docs/sway.md). The software
-# backend draws no shader effect, so one in such a panel's files would silently vanish.
+# backend draws no shader effect, so one in such a panel's files, or in a directory it imports, would silently vanish.
 qs_backend() {
-  local p=sway/.config/sway/panels rc=0 run qml
+  local p=sway/.config/sway/panels rc=0 run qml dirs files
   for run in "$p"/*/run; do
     qml=${run%/run}.qml
     grep -qx '//@ pragma Env QT_QUICK_BACKEND=software' "$qml" || { echo "$qml: always on, no software backend pragma" && rc=1; }
-    if grep -snE '\b(MultiEffect|ShaderEffect) *\{' "$qml" "${run%/run}"/*.qml; then
+    mapfile -t dirs < <(grep -oP '^import "\K[^"./]+(?="$)' "$qml")
+    shopt -s nullglob
+    files=("$qml" "${run%/run}"/*.qml "${dirs[@]/#/$p/}"/*.qml)
+    shopt -u nullglob
+    if grep -nE '\b(MultiEffect|ShaderEffect) *\{' "${files[@]}"; then
       echo "shader effect above: the software backend of $qml does not draw it"
       rc=1
     fi

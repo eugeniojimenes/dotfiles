@@ -1,8 +1,8 @@
 ### Autostart
 # swayidle: screensaver at 5 min, lock at 7 min, screens off at 7.5 min, lock before sleep. bin/idle toggle = stay awake.
 exec $dir/bin/idle start
-# Notification daemon and popups (Quickshell, panels/notifications.qml), restarted if it crashes.
-exec $dir/panels/notifications/run
+# Notification daemon and popups (Quickshell, panels/shell.qml), restarted if it crashes.
+exec $dir/panels/shell/run
 # Clipboard history (bin/clipboard pick = Super+V), kept in memory for the session.
 exec $dir/bin/clipboard watch
 # Public Wi-Fi login page: notification with an Open login button (NetworkManager's connectivity check).

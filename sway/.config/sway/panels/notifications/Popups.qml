@@ -4,7 +4,7 @@ import Quickshell.Wayland
 import "notify.mjs" as Notify
 import "../common"
 
-// Popup window of the notification daemon (../notifications.qml): the hidden-notifications card on top, the deck of
+// Popup window of the notification daemon (Notifications.qml): the hidden-notifications card on top, the deck of
 // popups under it. Created only while there is something to show, so each time it maps Sway puts it on the focused
 // output.
 LazyLoader {

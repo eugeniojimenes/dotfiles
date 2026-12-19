@@ -1,6 +1,6 @@
 # Bar poke
 
-Files: `sway/.config/sway/bin/bar-poke`, run by `bin/dnd`, `bin/record`, `bin/idle`, `bin/nightlight`, `bin/hdr` and `panels/notifications.qml` after a state change.
+Files: `sway/.config/sway/bin/bar-poke`, run by `bin/dnd`, `bin/record`, `bin/idle`, `bin/nightlight`, `bin/hdr` and `panels/notifications/Notifications.qml` after a state change.
 
 ## Purpose
 

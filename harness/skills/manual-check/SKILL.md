@@ -16,7 +16,7 @@ Rules: `harness/rules/tests.md` (manual passes). Items: `tests/manual.md`, crite
    - screenshots show open windows (chat, work): owner hides private ones. Reading a shot sends it to the model; shots stay in scratchpad, deleted at end, never committed or published;
    - a test that writes the clipboard: saved and restored, its history entries removed.
 3. Session locked = stop, tell owner, wait. Never type at it (`wtype` lands in the password field), never unlock. Check: `pgrep -af '^[^ ]*quickshell -p .*lock.qml'`. Owner away: Stay awake on (`Super + Ctrl + I`) before leaving, or the 7-min lock comes mid-run.
-4. Note start state to restore: focused workspace (`swaymsg -t get_workspaces`), modes (`quickshell ipc -p ~/.config/sway/panels/notifications.qml call notifications modes`), clipboard (`t=$(wl-paste -l | head -1); wl-paste -n -t "$t" >clip.bak`).
+4. Note start state to restore: focused workspace (`swaymsg -t get_workspaces`), modes (`quickshell ipc -p ~/.config/sway/panels/shell.qml call notifications modes`), clipboard (`t=$(wl-paste -l | head -1); wl-paste -n -t "$t" >clip.bak`).
 5. Every run of input: one tool call with the whole sequence, so the owner's Esc on a prompt cannot cut it midway. Cut anyway = redo the restore step before anything else.
 
 ## Toolbox

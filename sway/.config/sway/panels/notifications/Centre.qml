@@ -4,7 +4,7 @@ import Quickshell.Wayland
 import "notify.mjs" as Notify
 import "../common"
 
-// Notification centre of the daemon (../notifications.qml): every kept notification, newest first, with its time and
+// Notification centre of the daemon (Notifications.qml): every kept notification, newest first, with its time and
 // actions, plus the Do not disturb switch. Built on PanelShell like the popup panels (Esc, outside click and workspace
 // switch close it), with keepAlive: closing hides the window, the daemon keeps running.
 LazyLoader {

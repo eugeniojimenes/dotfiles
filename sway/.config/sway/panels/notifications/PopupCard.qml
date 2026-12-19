@@ -12,7 +12,7 @@ Rectangle {
 
   required property var modelData   // the Notification
   required property int index       // 0 = newest, in front
-  required property var daemon      // ../notifications.qml root
+  required property var daemon      // Notifications.qml root
   required property var deck        // the deck Item: open, heights, setHeight()
 
   readonly property var n: modelData

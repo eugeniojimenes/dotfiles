@@ -1,4 +1,4 @@
-// Notification rules, kept out of notifications.qml so tests/unit can check them with plain values.
+// Notification rules, kept out of Notifications.qml so tests/unit can check them with plain values.
 // `n` = { appName, urgency, expireTimeout }: urgency 0 low, 1 normal, 2 critical (D-Bus values, Quickshell's
 // NotificationUrgency); expireTimeout as sent over D-Bus, in ms: -1 = server default, 0 = never expire.
 

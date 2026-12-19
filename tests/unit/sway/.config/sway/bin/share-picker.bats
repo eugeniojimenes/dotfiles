@@ -46,7 +46,7 @@ SH
   assert_output 'Monitor: HDMI-A-1 Dell U2720Q'
   run cat "$XDG_RUNTIME_DIR/sway-share-target"
   assert_output Monitor
-  run grep -c "^quickshell ipc -p $HOME/.config/sway/panels/notifications.qml call notifications modeOn screenshare\$" "$STUBS/calls"
+  run grep -c "^quickshell ipc -p $HOME/.config/sway/panels/shell.qml call notifications modeOn screenshare\$" "$STUBS/calls"
   assert_output 1
 }
 
@@ -62,7 +62,7 @@ SH
 }
 
 @test "started: a monitor pick or none on record hides notifications, a window pick does not; each pick used once" {
-  on="quickshell ipc -p $HOME/.config/sway/panels/notifications.qml call notifications modeOn screenshare"
+  on="quickshell ipc -p $HOME/.config/sway/panels/shell.qml call notifications modeOn screenshare"
   target=$XDG_RUNTIME_DIR/sway-share-target
   echo Monitor >"$target"
   run "$SWAY/bin/share-picker" started </dev/null

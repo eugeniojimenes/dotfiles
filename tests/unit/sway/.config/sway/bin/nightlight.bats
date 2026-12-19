@@ -9,7 +9,7 @@ setup() {
 # get_tree with one window: $1 = app_id, $2 = fullscreen_mode, $3 = visible.
 tree() { printf '{"nodes": [{"app_id": "%s", "fullscreen_mode": %s, "visible": %s}]}\n' "$@"; }
 
-popup() { echo "quickshell ipc -p $HOME/.config/sway/panels/notifications.qml call osd switched nightlight $1"; }
+popup() { echo "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call osd switched nightlight $1"; }
 
 @test "toggle when off: gammastep holds 5500 K, waybar signal 11, popup" {
   waybar_up

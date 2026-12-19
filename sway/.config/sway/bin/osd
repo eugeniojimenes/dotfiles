@@ -10,7 +10,7 @@ usage() {
 }
 
 # Popup best effort: daemon down = value changed anyway, no error for the key binding.
-ipc() { quickshell ipc -p ~/.config/sway/panels/notifications.qml call osd "$@" >/dev/null 2>&1 || true; }
+ipc() { quickshell ipc -p ~/.config/sway/panels/shell.qml call osd "$@" >/dev/null 2>&1 || true; }
 show() { ipc popup "$@"; }
 
 # `wpctl get-volume` = "Volume: 0.45", "[MUTED]" appended when muted. Popup args: percent, muted.

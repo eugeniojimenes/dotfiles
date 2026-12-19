@@ -1,22 +1,18 @@
-//@ pragma Env QT_QUICK_BACKEND=software
-// Always running, so software rendering: GL loads Mesa, LLVM and NVIDIA EGL at start, ~15 MB private more per process.
-// Draws no shader effect (MultiEffect, ShaderEffect): static step `qs-backend`. Why: docs/sway.md.
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications
-import "notifications"
-import "notifications/notify.mjs" as Notify
+import "notify.mjs" as Notify
 
-// Notification daemon: owns org.freedesktop.Notifications (instead of mako); popups in notifications/Popups.qml, the
-// centre in notifications/Centre.qml, the volume/brightness popup in notifications/Osd.qml. Always running, started by ./notifications/run (sway autostart), unlike the
-// other panels.
-// Rules (what pops up, for how long, modes, history cap) live in notifications/notify.mjs. bin/dnd drives the modes
-// over Quickshell IPC: `quickshell ipc -p <this file> call notifications <function>`.
+// Notification daemon: owns org.freedesktop.Notifications (instead of mako); popups in Popups.qml, the centre in
+// Centre.qml, the volume/brightness popup in Osd.qml. Runs inside the always-on process ../shell.qml (started by
+// ../shell/run, sway autostart), unlike the other panels.
+// Rules (what pops up, for how long, modes, history cap) live in notify.mjs. bin/dnd drives the modes over Quickshell
+// IPC: `quickshell ipc -p ~/.config/sway/panels/shell.qml call notifications <function>`.
 // Every notification stays tracked after its popup is gone, up to Notify.HISTORY_MAX: the notification centre (Centre,
-// toggled by ./notifications/toggle) lists them and can still run their actions. Modes survive a restart of this process
-// through a file in $XDG_RUNTIME_DIR; the waybar bell (`dnd status`) is poked on every change.
-ShellRoot {
+// toggled by ./toggle) lists them and can still run their actions. Modes survive a restart of the process through a
+// file in $XDG_RUNTIME_DIR; the waybar bell (`dnd status`) is poked on every change.
+Scope {
   id: root
 
   property list<string> modes: []

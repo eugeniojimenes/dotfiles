@@ -6,7 +6,7 @@ setup() {
   # wf-recorder writes the file named by its last argument, then exits as if stopped.
   echo 'echo video >"${@: -1}"' >"$STUBS/wf-recorder.sh"
   PIDFILE=$XDG_RUNTIME_DIR/sway-record.pid
-  QS="quickshell ipc -p $HOME/.config/sway/panels/notifications.qml call notifications"
+  QS="quickshell ipc -p $HOME/.config/sway/panels/shell.qml call notifications"
 }
 
 teardown() { [[ -z ${REC-} ]] || kill -9 "$REC" 2>/dev/null || true; }

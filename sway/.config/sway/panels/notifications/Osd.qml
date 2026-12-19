@@ -6,7 +6,7 @@ import Quickshell.Wayland
 import "notify.mjs" as Notify
 import "../common"
 
-// Volume, microphone, brightness, track and switch popup of the notification daemon (../notifications.qml), over IPC:
+// Volume, microphone, brightness, track and switch popup of the notification daemon (Notifications.qml), over IPC:
 // `call osd popup <volume|mic|brightness> <percent> <muted>` from bin/osd (not `show`: the CLI takes that for
 // `ipc show`), `call osd track <instance> <toggle|next|previous>` from bin/media, `call osd switched <kind> <value>`
 // from bin/osd switch (stay awake, night light, power profile; do not disturb from the daemon itself). The track popup reads the player live: the play/pause icon

@@ -75,7 +75,7 @@ case ${1-} in
     playerctl ${instance:+-p "$instance"} "$action"
     # Popup of the notification daemon (panels/notifications/Osd.qml): reads that player live, so the track after
     # next/previous shows once it arrives. Best effort, daemon down = no popup.
-    [[ -n $instance ]] && quickshell ipc -p ~/.config/sway/panels/notifications.qml call osd track "$instance" "$1" >/dev/null 2>&1
+    [[ -n $instance ]] && quickshell ipc -p ~/.config/sway/panels/shell.qml call osd track "$instance" "$1" >/dev/null 2>&1
     exit 0
     ;;
   pick)
