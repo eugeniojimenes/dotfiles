@@ -1,6 +1,6 @@
 # dotfiles-doctor
 
-`local-bin/.local/bin/dotfiles-doctor` is a health check for a machine using this repo. It only reads by default and prints the repair for each problem it finds. `dotfiles-doctor --fix` applies the repairs that are safe to apply automatically. A rebuild is not one of them: when a check needs one, `--fix` shows the `nvd diff` and asks before running `sudo nixos-rebuild switch`, which always asks for the password. It asks only when run from a terminal, so an agent running `--fix` gets the command to hand over and never calls `sudo`. The behaviour and its tests are listed in [specs/dotfiles-doctor.md](specs/dotfiles-doctor.md).
+`local-bin/.local/bin/dotfiles-doctor` is a health check for a machine using this repo. It only reads by default and prints the repair for each problem it finds. `dotfiles-doctor --fix` applies the repairs that are safe to apply automatically. A rebuild is not one of them: when a check needs one, `--fix` shows the `nix store diff-closures` and asks before running `sudo nixos-rebuild switch`, which always asks for the password. It asks only when run from a terminal, so an agent running `--fix` gets the command to hand over and never calls `sudo`. The behaviour and its tests are listed in [specs/dotfiles-doctor.md](specs/dotfiles-doctor.md).
 
 The repo root is found through `readlink -f "$0"`, so the script works both when stowed and when run straight from a fresh clone (`~/dotfiles/local-bin/.local/bin/dotfiles-doctor`).
 
@@ -8,7 +8,7 @@ The repo root is found through `readlink -f "$0"`, so the script works both when
 
 - Stow state of every module. The module list is every top-level directory with dot-prefixed contents, so a new module is covered without editing the script. Shared parents such as `~/.local/share` must be real directories, not links into the repo.
 - Commands that `nixos/common.nix` should provide. A missing one means the system has not been rebuilt since the command was added.
-- The NixOS config applied: the system the flake builds for this hostname must be the running one, `/run/current-system`. The check evaluates the path with `nix eval` and builds nothing, so it takes about 15 seconds and downloads nothing. A difference means a pull or an edit under `nixos/`, `flake.nix` or `flake.lock` has not been applied yet. It prints the `nvd diff` that shows what would change and the rebuild command.
+- The NixOS config applied: the system the flake builds for this hostname must be the running one, `/run/current-system`. The check evaluates the path with `nix eval` and builds nothing, so it takes about 15 seconds and downloads nothing. A difference means a pull or an edit under `nixos/`, `flake.nix` or `flake.lock` has not been applied yet. It prints the `nix store diff-closures` that shows what would change and the rebuild command.
 - The pre-commit hook: `core.hooksPath` must be `.githooks`. `--fix` sets it.
 - The forbidden-terms list. When `~/.private/forbidden-terms` is absent, it prints a warning, because `bin/check terms` and the hook then skip the term scan. It never prints the list's contents.
 - mise tools: every tool the mise config declares is installed.

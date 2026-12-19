@@ -114,7 +114,7 @@ elif [[ $wanted == "$(readlink -f "${CURRENT_SYSTEM:-/run/current-system}")" ]];
 else
   bad "running system differs from the flake, rebuild pending"
   note "what changes: nix build ~/dotfiles#nixosConfigurations.$host.config.system.build.toplevel -o /tmp/next"
-  note "              nvd diff /run/current-system /tmp/next"
+  note "              nix store diff-closures /run/current-system /tmp/next"
   needs_rebuild
 fi
 
@@ -239,7 +239,7 @@ if ((FIX && rebuild)); then
   section "rebuild"
   if [[ -t 0 ]]; then
     next=$(nix build "$REPO#nixosConfigurations.$(uname -n).config.system.build.toplevel" --no-link --print-out-paths) &&
-      nvd diff /run/current-system "$next"
+      nix store diff-closures /run/current-system "$next"
     read -rp "Run sudo nixos-rebuild switch --flake ~/dotfiles? [y/N] " answer
     if [[ $answer == [yY]* ]]; then
       sudo -k nixos-rebuild switch --flake "$REPO" && note "rebuilt, run dotfiles-doctor again"

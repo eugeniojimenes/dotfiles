@@ -48,6 +48,7 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | Spec power-panel | Criteria 2 and 4 to 7. Check the charge limit on AC: with it on, the battery stops charging below 100%. |
 | Spec sys-tools | Criteria 4 to 6. |
 | Spec dotfiles-doctor | Criterion 12: `dotfiles-doctor` exits 0. |
+| Spec dotfiles-doctor rebuild | Criterion 18. With a rebuild pending (after a pull that touches `nixos/`), run `dotfiles-doctor --fix` in a terminal: it shows the closure diff, asks `[y/N]`, asks for the password and rebuilds; then `dotfiles-doctor` passes. |
 | Spec pre-commit | Criterion 5: with no `gitleaks` on `PATH`, commit a scratch change and reset it. The hook passes and takes about a second warm. |
 | Spec update | Criteria 11 and 12. `mise upgrade --dry-run` offers only releases at least 7 days old (`MISE_MINIMUM_RELEASE_AGE=0s mise upgrade --dry-run` shows newer ones). System › Update opens a floating terminal that stays open until Enter. |
 | Spec bar-indicators | Criterion 7. |
@@ -61,3 +62,4 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | Spec hdr | Criterion 7. `swaymsg -t get_outputs` shows `"hdr": true` under `features` for the ASUS (Vulkan renderer). Toggle › HDR in the menu, play an HDR video in fullscreen, then turn it off again. |
 | Spec bar-poke | Criterion 5. Log out and back in after 19:00 (or reboot). |
 | Spec screenshot menu | Criterion 7. Open Brave's app menu, press `Print` and drag over it: the menu is in the capture. On both monitors: the LG is rotated. |
+| Spec dotfiles-doctor rebuild | Criterion 18. With a rebuild pending (after a pull that touches `nixos/`), run `dotfiles-doctor --fix` in a terminal: it shows the closure diff, asks `[y/N]`, asks for the password and rebuilds; then `dotfiles-doctor` passes. |
