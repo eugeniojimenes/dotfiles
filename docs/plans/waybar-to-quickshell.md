@@ -1,6 +1,6 @@
 # Replace waybar with a Quickshell bar
 
-Status: not started. Written 2026-12-18 on loc-nixos, waybar 0.16.0 and Quickshell 0.3.2.
+Status: in progress. Written 2026-12-18 on loc-nixos, waybar 0.16.0 and Quickshell 0.3.2. Decisions taken on 2026-12-19 are under "Decisions", and the preparation steps 0a and 0b are done.
 
 ## Why
 
@@ -26,9 +26,9 @@ The numbers alone do not justify the work. The reason to do it is that the bar k
 ## What it costs
 
 - Rewriting about 460 lines of `waybar.jsonc` and `waybar.css`, plus the indicator logic in `bin/indicator`.
-- The tray menu has to be drawn: Quickshell gives `SystemTray` and `QsMenuAnchor`, waybar draws it for us today.
+- The tray menu: `SystemTrayItem.display()` and `QsMenuAnchor` open a native Qt menu but need `//@ pragma UseQApplication` in the process, and `QsMenuOpener` gives the entries to draw the menu in QML in the theme. Waybar draws it for us today.
 - Two monitors on the desktop: one bar per screen through `Variants` over `Quickshell.screens`, tested on real hardware.
-- If Quickshell crashes, the bar is gone until its supervisor restarts it (the `run` pattern of `panels/polkit/run`).
+- If the always-on Quickshell process crashes, the bar and the notification daemon are both gone until `panels/shell/run` restarts it, and the notification history is lost. A JavaScript loop in the bar freezes the popups too, since both share one UI thread. No crash of the notification or polkit process shows in `coredumpctl` between 2026-11-15 and 2026-12-19.
 - Waybar is mature and used by many people. The new bar is code only this repo maintains.
 
 ## Current bar and where each part would come from
@@ -38,7 +38,7 @@ The numbers alone do not justify the work. The reason to do it is that the bar k
 | `custom/menu` | opens the menu | `panels/menu/toggle`, as now |
 | `sway/workspaces`, `sway/mode` | workspaces, binding mode | `Quickshell.I3` (works with Sway IPC) |
 | `clock` | clock, opens the calendar | `SystemClock` |
-| `custom/record`, `idle`, `nightlight`, `dnd`, `hdr` | indicators next to the clock | state from each script, see "Open decisions" |
+| `custom/record`, `idle`, `nightlight`, `dnd`, `hdr` | indicators next to the clock | each script's `status`, see "Decisions" |
 | `custom/media` | playing track | `Quickshell.Services.Mpris` (already used by the sound panel) |
 | `tray` | tray icons and menus | `Quickshell.Services.SystemTray`, `QsMenuAnchor` |
 | `custom/notifications` | bell, DND state | the notifications daemon |
@@ -48,25 +48,42 @@ The numbers alone do not justify the work. The reason to do it is that the bar k
 | `custom/display` | opens the display panel | static icon |
 | `power-profiles-daemon`, `battery` | profile, charge | `Quickshell.Services.UPower` (already used by the power panel) |
 
+## Decisions
+
+Taken on 2026-12-19, with the reasons in the conversation that led to them:
+
+- The bar runs inside the always-on Quickshell process, next to the notification daemon, to save memory. The polkit agent keeps its own process: merging it would save only about 9 MB more, and `docs/specs/polkit-agent.md` keeps it apart so a broken panel never takes it down.
+- That process renders in software (step 0a), and its entry file is `panels/shell.qml`, started by `panels/shell/run` (step 0b). The bar lives in `panels/bar/` and the root gets one `Bar {}` line.
+- Record, idle and night light: each script replaces its `bar-poke N` line with `quickshell ipc -p ~/.config/sway/panels/shell.qml call bar refresh <name>`, and the bar runs `<script> status` again on that call and once at start. The state stays in the scripts, where the bats tests already cover it, and nothing polls. A script that calls before the bar is up gets `Target not found` and goes on.
+- HDR: the bar listens to Sway's `output` event and runs `hdr status` again on each one, so `bin/hdr` only loses its `bar-poke 12` line. The event also catches HDR changes that do not go through `bin/hdr`, such as a monitor unplugged and plugged back in. Sway 1.12 sends `{"change": "unspecified"}` on every output change it applies, checked on loc-nixos.
+- DND: the bar reads the daemon's modes directly, since both run in the same process.
+- `bin/indicator` goes away in step 4. Its icon and tooltip table moves to `panels/bar/indicators.mjs`, tested with QtTest like `panels/polkit/agent.mjs`, and the bar decides on or off from the script's `status` (text not empty) or from the modes (DND).
+
 ## Open decisions
 
-- Which process runs the bar. Inside `notifications.qml` it costs no extra memory and reads DND directly, but a bar bug would also take notifications down. As its own process it is isolated and costs about 130 MB more. The recommendation is its own process first, and moving it later only if memory matters.
-- How the scripts report state. `bin/record`, `bin/idle`, `bin/nightlight` and `bin/hdr` keep their state outside Quickshell. The simplest replacement for the signals is an `IpcHandler` in the bar and a `quickshell ipc ... call bar refresh <name>` line in each script, in place of the `bar-poke N` line it has now. Reading the state directly (watching a file or a process) can come later.
-- Whether `bin/indicator` stays. Its icon and tooltip table would move into a `.mjs` file next to the bar and be tested with QtTest, like `panels/polkit/agent.mjs`.
+- The tray menu: native Qt menu (`UseQApplication` in the process) or one drawn in QML with `QsMenuOpener`.
 
 ## Steps
 
 Each step ships on its own and leaves a working desktop.
 
-1. Bar skeleton: `panels/bar.qml` with one `PanelWindow` per screen, the menu button, workspaces, mode and the clock, plus a `bar/run` supervisor. Started by hand while waybar keeps running from autostart, to compare both.
+0. Done on 2026-12-19. (a) The always-on panels render in software, about 13 MB less each. (b) `panels/shell.qml` became the always-on root and runs the notification daemon from `panels/notifications/Notifications.qml`.
+1. Bar skeleton: `panels/bar/Bar.qml` with one `PanelWindow` per screen, the menu button, workspaces, mode and the clock, created by `panels/shell.qml`. Both bars show at the top while waybar keeps running from autostart, to compare them.
 2. Indicators: record, idle, night light, DND and HDR with their clicks, the off ones revealed on hover to the left of the clock, and the clock fixed in place. The scripts get the IPC refresh line next to their `bar-poke` line, so both bars keep working.
 3. Right side: media, tray, bell, network, Bluetooth, volume, display, power profile and battery, each opening its panel as now.
-4. Switch: autostart runs the Quickshell bar, waybar leaves `nixos/common.nix`, and `waybar.jsonc`, `waybar.css` and `bin/bar-poke` with its calls are deleted. The `json` static step drops `waybar.jsonc`, and the colour and path scans in `tests/static.sh` stop reading the waybar files.
+4. Switch: waybar leaves autostart and `nixos/common.nix`, and `waybar.jsonc`, `waybar.css` and `bin/bar-poke` with its calls are deleted. The `json` static step drops `waybar.jsonc`, and the colour and path scans in `tests/static.sh` stop reading the waybar files.
 5. Docs and tests: `docs/specs/bar-indicators.md` becomes a bar spec, and every spec and doc that names waybar is updated (`grep -rln waybar docs harness tests README.md` lists them), with the en and pt-br pairs. The manual rows are rechecked on loc-nixos and on the desktop.
+
+## Checks only the desktop can do
+
+The work happens on loc-nixos, which has one screen and no output that can do HDR. These checks need desk-nixos and become rows under its section of `tests/manual.md` when the bar spec is written:
+
+- HDR icon: `bin/hdr toggle` shows and hides it, `swaymsg output <name> hdr on` typed by hand shows it too, and unplugging the HDR monitor and plugging it back in leaves the icon matching the real state.
+- Two monitors: one bar per screen, the ASUS bar sized for about 110 PPI and the LG one for about 96 PPI, and each click opens its panel on the screen it came from.
 
 ## When to do it
 
-After the desktop runs NixOS, so the two-monitor case is tested during the work instead of after it. Earlier only if a bar change comes up that would need another workaround in waybar.
+After the desktop runs NixOS, so the two-monitor case is tested during the work instead of after it. desk-nixos runs NixOS since 2026-12-18, so the work started on 2026-12-19.
 
 ## Done when
 
