@@ -328,6 +328,21 @@ palette() {
   return "$rc"
 }
 
+# Always-on panels (a <name>/run supervisor starts them) render in software to save RAM (docs/sway.md). The software
+# backend draws no shader effect, so one in such a panel's files would silently vanish.
+qs_backend() {
+  local p=sway/.config/sway/panels rc=0 run qml
+  for run in "$p"/*/run; do
+    qml=${run%/run}.qml
+    grep -qx '//@ pragma Env QT_QUICK_BACKEND=software' "$qml" || { echo "$qml: always on, no software backend pragma" && rc=1; }
+    if grep -snE '\b(MultiEffect|ShaderEffect) *\{' "$qml" "${run%/run}"/*.qml; then
+      echo "shader effect above: the software backend of $qml does not draw it"
+      rc=1
+    fi
+  done
+  return "$rc"
+}
+
 # `nix fmt` would change nothing: treefmt (treefmt.nix) on a writable copy, the diff shown when it would.
 format_check() {
   local src=$tmp/fmt d
@@ -361,6 +376,7 @@ step tmux-config tmux_config
 step qmllint qml_lint
 step panels-load panels_load
 step lock-reload lock_reload
+step qs-backend qs_backend
 step json json
 step sway-paths sway_paths
 step palette palette

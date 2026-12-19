@@ -18,7 +18,7 @@ The bar would also share `Theme`, `Chip` and the QtTest setup with the panels.
 Measured on loc-nixos on 2026-12-18:
 
 - Disk: waybar alone pulls 36 MiB (gtkmm, glibmm, cairomm, gpsd, SDL, libmpdclient, spdlog, jsoncpp). That leaves the system.
-- Memory: waybar uses 62 MB resident. A Quickshell process uses 130 to 170 MB, so the bar saves memory only if it runs inside a process that already exists. As its own process it costs about twice what waybar does.
+- Memory (corrected on 2026-12-19 from `/proc/<pid>/smaps_rollup`): resident size counts the Qt libraries again in every process, and about 106 MB of a Quickshell process's 133 MB resident are those shared pages. What a process adds on its own is its private memory: about 30 MB for waybar, about 22 to 30 MB for a Quickshell process with OpenGL, and about 9 to 12 MB for one with the software backend. The always-running panels render in software since then (see `docs/sway.md`), so a bar inside the notifications process adds only its own objects, and a bar in its own process would add about 10 MB more than that.
 - GTK: waybar is one of the two processes that keep GTK loaded at rest (the other is `xdg-desktop-portal-gtk`). GTK itself stays, because the browsers, the Electron apps, Steam and LibreOffice need it.
 
 The numbers alone do not justify the work. The reason to do it is that the bar keeps changing.
