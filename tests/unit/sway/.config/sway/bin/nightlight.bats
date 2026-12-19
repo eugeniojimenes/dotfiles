@@ -11,7 +11,7 @@ popup() { echo "quickshell ipc -p $HOME/.config/sway/panels/notifications.qml ca
   assert_success
   run calls
   assert_output "$(printf '%s\n' 'pgrep -f (^|/)gammastep -m wayland -O' 'pgrep -f (^|/)gammastep -m wayland -O' \
-    'setsid -f gammastep -m wayland -O 5500' 'pgrep -f ^waybar ' 'kill -s RTMIN+11 4242' "$(popup on)")"
+    'setsid -f sh -c gammastep -m wayland -O 5500; rc=$?; echo "$(date +%T) exit $rc"' 'pgrep -f ^waybar ' 'kill -s RTMIN+11 4242' "$(popup on)")"
 }
 
 @test "toggle when on: gammastep ended, nothing new starts, popup" {
@@ -44,7 +44,7 @@ popup() { echo "quickshell ipc -p $HOME/.config/sway/panels/notifications.qml ca
   stub pgrep --rc 0
   for h in 07 08 12 18; do NIGHTLIGHT_HOUR=$h run "$SWAY/bin/nightlight" auto; done
   run calls
-  run grep -c 'setsid -f gammastep' <<<"$output"
+  run grep -c 'setsid -f sh -c gammastep' <<<"$output"
   assert_output 4
   run calls
   run grep -c 'pkill -f (^|/)gammastep' <<<"$output"
@@ -75,4 +75,16 @@ popup() { echo "quickshell ipc -p $HOME/.config/sway/panels/notifications.qml ca
   assert_failure 2
   assert_output --partial 'nightlight toggle'
   assert_output --partial 'nightlight auto'
+}
+
+@test "on: gammastep's error text and exit code logged in the runtime dir" {
+  stub pgrep --rc 1
+  stub gammastep --rc 1 'Failed to set gamma ramps'
+  # setsid runs its command here, in the foreground.
+  echo '[[ $1 == -f ]] && shift; "$@"; exit' >"$STUBS/setsid.sh"
+  run "$SWAY/bin/nightlight" on
+  assert_success
+  run cat "$XDG_RUNTIME_DIR/sway-nightlight.log"
+  assert_line 'Failed to set gamma ramps'
+  assert_line --regexp '^[0-9]{2}:[0-9]{2}:[0-9]{2} exit 1$'
 }

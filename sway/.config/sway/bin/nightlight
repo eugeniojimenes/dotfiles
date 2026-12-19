@@ -16,7 +16,9 @@ running() { pgrep -f "$match" >/dev/null; }
 switch() {
   if [[ $1 == on ]]; then
     running && return 0
-    setsid -f gammastep -m wayland -O 5500 >/dev/null 2>&1
+    # Log of why gammastep ended: its error text, then the exit code (143 = our own pkill on off).
+    setsid -f sh -c 'gammastep -m wayland -O 5500; rc=$?; echo "$(date +%T) exit $rc"' \
+      >>"${XDG_RUNTIME_DIR:-/tmp}/sway-nightlight.log" 2>&1
   else
     running || return 0
     pkill -f "$match"

@@ -8,7 +8,7 @@ Files: `sway/.config/sway/bin/nightlight`, bound in `sway/.config/sway/config.d/
 
 ## Acceptance criteria
 
-1. `nightlight toggle` while off starts `gammastep -m wayland -O 5500` detached, sends waybar signal 11 and asks the daemon for the "Night light on" popup (`osd switch nightlight on`). Test: `tests/unit/sway/.config/sway/bin/nightlight.bats: "toggle when off: gammastep holds 5500 K, waybar signal 11, popup"`
+1. `nightlight toggle` while off starts `gammastep -m wayland -O 5500` detached, sends waybar signal 11 and asks the daemon for the "Night light on" popup (`osd switch nightlight on`). What gammastep prints and its exit code go to `$XDG_RUNTIME_DIR/sway-nightlight.log`, so a gammastep that ends on its own leaves its reason. An exit code of 143 is the script ending it. Test: `tests/unit/sway/.config/sway/bin/nightlight.bats: "toggle when off: gammastep holds 5500 K, waybar signal 11, popup"`, `tests/unit/sway/.config/sway/bin/nightlight.bats: "on: gammastep's error text and exit code logged in the runtime dir"`
 2. `nightlight toggle` while on ends that gammastep, starts nothing and asks for the "Night light off" popup. Test: `tests/unit/sway/.config/sway/bin/nightlight.bats: "toggle when on: gammastep ended, nothing new starts, popup"`
 3. `nightlight on` and `nightlight off` do nothing, popup included, when the night light is already in that state. Test: `tests/unit/sway/.config/sway/bin/nightlight.bats: "on and off: already in that state, nothing runs, no popup"`
 4. `nightlight auto` turns it on from 19:00 to 06:59 and off from 07:00 to 18:59, with the same popup as a switch by hand. Test: `tests/unit/sway/.config/sway/bin/nightlight.bats: "auto: on from 19:00 to 06:59, off from 07:00 to 18:59"`
