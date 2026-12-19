@@ -40,13 +40,22 @@ note() { printf '        %s\n' "$*"; }
 section() { printf "\n${B}%s${N}\n" "$*"; }
 
 # Print the repair, or run it under --fix.
+fixable=0
 repair() {
+  fixable=$((fixable + 1))
   if ((FIX)); then
     note "running: $*"
     eval "$*" 2>&1 | sed 's/^/        /'
   else
     note "fix: $*"
   fi
+}
+
+# Rebuild = sudo: never run by repair. Noted per check, offered once at the end (see "rebuild" below).
+rebuild=0
+needs_rebuild() {
+  rebuild=1
+  note "fix: sudo nixos-rebuild switch --flake ~/dotfiles"
 }
 
 section "stow modules"
@@ -86,14 +95,14 @@ for cmd in git stow tmux tree-sitter lazygit lazydocker mise starship alacritty 
 done
 if ((${#missing[@]})); then
   bad "not on PATH: ${missing[*]}"
-  repair "sudo nixos-rebuild switch --flake ~/dotfiles"
+  needs_rebuild
 else
   ok "all expected commands present"
 fi
 
 section "nixos system"
 # Evaluated, never built: a derivation's outPath comes from evaluation alone (~15 s, nothing downloaded). Same path as
-# the running system = the flake (git-tracked files, committed or not) is applied. Rebuild = sudo, owner's: note only.
+# the running system = the flake (git-tracked files, committed or not) is applied.
 # CURRENT_SYSTEM: tests.
 host=$(uname -n)
 wanted=$(nix eval --raw "$REPO#nixosConfigurations.$host.config.system.build.toplevel.outPath" 2>/dev/null)
@@ -106,7 +115,7 @@ else
   bad "running system differs from the flake, rebuild pending"
   note "what changes: nix build ~/dotfiles#nixosConfigurations.$host.config.system.build.toplevel -o /tmp/next"
   note "              nvd diff /run/current-system /tmp/next"
-  note "fix: sudo nixos-rebuild switch --flake ~/dotfiles"
+  needs_rebuild
 fi
 
 section "leak guard"
@@ -148,7 +157,7 @@ while read -r p; do
 done < <(sed -n 's|^run-shell /etc/tmux/plugins/||p' "$REPO/tmux/.config/tmux/tmux.conf")
 if ((${#absent[@]})); then
   bad "tmux plugins missing: ${absent[*]}"
-  repair "sudo nixos-rebuild switch --flake ~/dotfiles"
+  needs_rebuild
 else
   ok "tmux plugins"
 fi
@@ -160,7 +169,7 @@ if [[ -n $mpv_bin ]] && grep -aq 'share/mpv/scripts/uosc' "$(readlink -f "$mpv_b
   ok "uosc (mpv wrapper)"
 else
   bad "mpv runs without uosc"
-  repair "sudo nixos-rebuild switch --flake ~/dotfiles"
+  needs_rebuild
 fi
 if [[ -e $HOME/.config/mpv/scripts/uosc ]]; then
   bad "second uosc in ~/.config/mpv/scripts, loads on top of the packaged one"
@@ -224,8 +233,26 @@ if grep -qrE '^\s*xkb_(variant\s+intl|layout\s+us\(intl\))' "$REPO/sway/.config/
   fi
 fi
 
+# --fix offers the rebuild only to a person at a terminal: an agent's shell has no tty, so it only gets the command
+# to hand over. sudo -k = password asked every time, a sudo cached minutes ago in this terminal does not count.
+if ((FIX && rebuild)); then
+  section "rebuild"
+  if [[ -t 0 ]]; then
+    next=$(nix build "$REPO#nixosConfigurations.$(uname -n).config.system.build.toplevel" --no-link --print-out-paths) &&
+      nvd diff /run/current-system "$next"
+    read -rp "Run sudo nixos-rebuild switch --flake ~/dotfiles? [y/N] " answer
+    if [[ $answer == [yY]* ]]; then
+      sudo -k nixos-rebuild switch --flake "$REPO" && note "rebuilt, run dotfiles-doctor again"
+    fi
+  else
+    note "not run, no terminal: the owner runs sudo nixos-rebuild switch --flake ~/dotfiles"
+  fi
+fi
+
 if ((problems)); then
-  printf "\n${R}%d problem(s)${N}%s\n" "$problems" "$( ((FIX)) || echo ', re-run with --fix to apply the safe repairs')"
+  hint=
+  ((! FIX && (fixable || rebuild))) && hint=', re-run with --fix to apply the safe repairs'
+  printf "\n${R}%d problem(s)${N}%s\n" "$problems" "$hint"
   exit 1
 fi
 printf '\n%s\n' "${G}all checks passed${N}"

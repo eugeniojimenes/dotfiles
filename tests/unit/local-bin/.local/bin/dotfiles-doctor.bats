@@ -189,3 +189,38 @@ SH
   assert_line --partial '  warn  running system: no nixosConfigurations.'
   refute_line --partial 'rebuild pending'
 }
+
+@test "--fix without a terminal: rebuild never run, the command handed over" {
+  echo -n /nix/store/x-nixos-system-new >"$STUBS/nix.out"
+  run "$doctor" --fix </dev/null
+  assert_line '  FAIL  running system differs from the flake, rebuild pending'
+  assert_line '        not run, no terminal: the owner runs sudo nixos-rebuild switch --flake ~/dotfiles'
+  run calls
+  refute_line --partial 'sudo'
+  refute_line --partial 'nix build'
+}
+
+@test "--fix hint: shown only when a problem has a repair or a rebuild" {
+  # Everything a repair or a rebuild covers passes; settings.json absent = one problem, fixed by hand only.
+  # Commands the host lacks (test sandbox) come from a dir at the end of PATH; its mpv carries uosc.
+  mkdir -p "$BATS_TEST_TMPDIR/fill"
+  for cmd in tree-sitter lazygit lazydocker starship alacritty curl unzip sway waybar fuzzel quickshell age; do
+    printf '#!/bin/sh\n' >"$BATS_TEST_TMPDIR/fill/$cmd"
+  done
+  printf '#!/bin/sh\n# /nix/store/x-uosc/share/mpv/scripts/uosc\n' >"$BATS_TEST_TMPDIR/fill/mpv"
+  chmod +x "$BATS_TEST_TMPDIR"/fill/*
+  PATH=$PATH:$BATS_TEST_TMPDIR/fill
+  echo .githooks >"$STUBS/git.out"
+  echo 'true' >"$STUBS/stow.sh"
+  echo imv-dir.desktop >"$STUBS/xdg-mime.out"
+  for i in $(seq "$(grep -c '": {' "$REPO/lazyvim/.config/nvim/lazy-lock.json")"); do
+    mkdir -p "$HOME/.local/share/nvim/lazy/p$i"
+  done
+  mkdir -p "$BATS_TEST_TMPDIR/plugins/sensible" "$BATS_TEST_TMPDIR/plugins/resurrect"
+  touch "$BATS_TEST_TMPDIR/plugins/sensible/sensible.tmux" "$BATS_TEST_TMPDIR/plugins/resurrect/resurrect.tmux"
+  TMUX_PLUGINS=$BATS_TEST_TMPDIR/plugins run "$doctor"
+  assert_line '1 problem(s)'
+  echo -n /nix/store/x-nixos-system-new >"$STUBS/nix.out"
+  TMUX_PLUGINS=$BATS_TEST_TMPDIR/plugins run "$doctor"
+  assert_line '2 problem(s), re-run with --fix to apply the safe repairs'
+}
