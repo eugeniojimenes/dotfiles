@@ -9,6 +9,7 @@ The panels, the menu, the notifications daemon, the lock screen and the polkit a
 - The clock stays centred only because invisible twin modules (`-pad`, `-on-pad`) mirror the indicators on its right. In QML the clock would be anchored to the centre.
 - Scripts tell the bar about a state change with `bin/bar-poke N` (`SIGRTMIN+N`, signals 8 to 12), and the bar runs a script again to read the new state. A missing `exit 0` in `bin/dnd` once sent `dnd modes` into that signal, and a signal that reached waybar before its handlers were up ended it at login. In QML the bar would read the state from its source.
 - `waybar.jsonc` must stay plain JSON for the `json` static step, so the reasons behind the layout live in `docs/sway.md` instead of next to the config.
+- On desk-nixos the ASUS (about 110 PPI) wants a slightly larger bar than the LG (about 96 PPI). Waybar has one CSS for every output and adds no class per monitor, so a larger bar on one screen needs a second bar config per host. In QML each screen's bar can size itself from its screen.
 
 The bar would also share `Theme`, `Chip` and the QtTest setup with the panels.
 
