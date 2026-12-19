@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Health check for this dotfiles repo: stow state, commands, mise tools, external installs, machine-local files.
+# Health check for this repo: stow state, commands, NixOS config applied, mise tools, external installs, local files.
 # Read-only by default. --fix runs the safe repairs (never resolves a stow conflict, that needs eyes on the file).
 # Runs before stow too: ~/dotfiles/local-bin/.local/bin/dotfiles-doctor
 
@@ -89,6 +89,24 @@ if ((${#missing[@]})); then
   repair "sudo nixos-rebuild switch --flake ~/dotfiles"
 else
   ok "all expected commands present"
+fi
+
+section "nixos system"
+# Evaluated, never built: a derivation's outPath comes from evaluation alone (~15 s, nothing downloaded). Same path as
+# the running system = the flake (git-tracked files, committed or not) is applied. Rebuild = sudo, owner's: note only.
+# CURRENT_SYSTEM: tests.
+host=$(uname -n)
+wanted=$(nix eval --raw "$REPO#nixosConfigurations.$host.config.system.build.toplevel.outPath" 2>/dev/null)
+if [[ -z $wanted ]]; then
+  warn "running system: no nixosConfigurations.$host in flake.nix, or its evaluation failed"
+  note "see: nix eval ~/dotfiles#nixosConfigurations.$host.config.system.build.toplevel.outPath"
+elif [[ $wanted == "$(readlink -f "${CURRENT_SYSTEM:-/run/current-system}")" ]]; then
+  ok "running system = flake ($host)"
+else
+  bad "running system differs from the flake, rebuild pending"
+  note "what changes: nix build ~/dotfiles#nixosConfigurations.$host.config.system.build.toplevel -o /tmp/next"
+  note "              nvd diff /run/current-system /tmp/next"
+  note "fix: sudo nixos-rebuild switch --flake ~/dotfiles"
 fi
 
 section "leak guard"

@@ -8,6 +8,7 @@ A raiz do repo é encontrada com `readlink -f "$0"`, então o script funciona ta
 
 - O estado do stow de cada módulo. A lista de módulos é toda pasta de primeiro nível com conteúdo começando com ponto, então um módulo novo entra na verificação sem editar o script. Pastas pai compartilhadas, como `~/.local/share`, precisam ser pastas reais, não links para dentro do repo.
 - Os comandos que o `nixos/common.nix` deveria fornecer. Se um deles falta, o sistema não foi reconstruído desde que o comando foi adicionado.
+- A config do NixOS aplicada: o sistema que o flake gera para este hostname precisa ser o que está rodando, `/run/current-system`. A verificação calcula o caminho com `nix eval` e não compila nada, então leva uns 15 segundos e não baixa nada. Uma diferença quer dizer que um pull ou uma edição em `nixos/`, `flake.nix` ou `flake.lock` ainda não foi aplicada. Ela mostra o `nvd diff` com o que mudaria e o comando de rebuild, que ela nunca roda.
 - O hook de pre-commit: `core.hooksPath` precisa ser `.githooks`. O `--fix` configura isso.
 - A lista de termos proibidos. Quando `~/.private/forbidden-terms` não existe, ele mostra um aviso, porque `bin/check terms` e o hook pulam a busca de termos nesse caso. Ele nunca mostra o conteúdo da lista.
 - As ferramentas do mise: toda ferramenta declarada na config do mise está instalada.

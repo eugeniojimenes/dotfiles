@@ -167,3 +167,25 @@ SH
   assert_line '  FAIL  tmux plugins missing: resurrect'
   assert_line '        fix: sudo nixos-rebuild switch --flake ~/dotfiles'
 }
+
+@test "nixos system: running system = flake's outPath ok, other path = rebuild pending" {
+  mkdir -p "$BATS_TEST_TMPDIR/sys-a"
+  ln -s "$BATS_TEST_TMPDIR/sys-a" "$BATS_TEST_TMPDIR/current"
+  echo -n "$BATS_TEST_TMPDIR/sys-a" >"$STUBS/nix.out"
+  CURRENT_SYSTEM=$BATS_TEST_TMPDIR/current run "$doctor"
+  assert_line --partial '  ok    running system = flake'
+  run calls
+  assert_line --partial ".config.system.build.toplevel.outPath"
+  echo -n /nix/store/x-nixos-system-new >"$STUBS/nix.out"
+  CURRENT_SYSTEM=$BATS_TEST_TMPDIR/current run "$doctor"
+  assert_line '  FAIL  running system differs from the flake, rebuild pending'
+  assert_line '        fix: sudo nixos-rebuild switch --flake ~/dotfiles'
+  assert_failure 1
+}
+
+@test "nixos system: no flake entry for this host warns, not a problem" {
+  echo 1 >"$STUBS/nix.rc"
+  run "$doctor"
+  assert_line --partial '  warn  running system: no nixosConfigurations.'
+  refute_line --partial 'rebuild pending'
+}
