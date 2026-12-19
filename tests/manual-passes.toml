@@ -234,3 +234,17 @@ nixos = "26.11.20261215.1a16474"
 kernel = "6.18.68"
 nvidia = "620.73.04"
 displays = ["Chimei Innolux Corporation 0x1552"]
+
+[desk-nixos]
+machine = "Gigabyte Technology Co., Ltd. X570 UD"
+board = "Gigabyte Technology Co., Ltd. X570 UD"
+cpu = "AMD Ryzen 5 3600X 6-Core Processor"
+gpus = [
+  "Advanced Micro Devices, Inc. [AMD/ATI] Navi 14 [Radeon RX 5500/5500M / Pro 5300/5300M/5500M]",
+]
+
+[desk-nixos.items."Spec screenshot menu"]
+date = "2026-12-18"
+nixos = "26.11.20261215.1a16474"
+kernel = "6.18.68"
+displays = ["ASUSTek COMPUTER INC VG34WQML5A", "LG Electronics LG HDR WFHD"]
