@@ -57,7 +57,7 @@ Task skills (steps for recurring tasks): `harness/skills/<name>/SKILL.md`.
 
 ## Commits
 
-- Default branch `develop` (not `main`/`master`). Branch `sway` = NixOS + Sway setup, notebook first; merges into `develop` once desktop moves too.
+- Default branch `develop` (not `main`/`master`): NixOS + Sway on every machine. `omarchy-bkp` = old Omarchy setup, frozen, never merged back.
 - Conventional Commits, template `git/.gitmessage`: `<type>(<scope>): <short summary>`. Types: `build|chore|ci|docs|feat|fix|perf|refactor|style|test`. Scope = module or area.
 - Examples: `feat(sway): add sway module`, `feat(lazyvim): rust develop`, `fix(lazyvim): treesitter identation bug in ruby`, `refactor(rubocop): consolidate into stow module and update configs`, `feat(tmux): migrate to XDG config path and add session persistence`, `docs(readme): update tmux install instructions for XDG path`.
 - Bug found on the way = own `fix(...)` commit.
@@ -81,7 +81,7 @@ Task skills (steps for recurring tasks): `harness/skills/<name>/SKILL.md`.
 
 ## Machine-specific config
 
-Notebook `loc-nixos` now, AMD desktop (two monitors, no hostname yet) later. True for one machine only = its host files (`nixos/hosts/<hostname>/`, `sway/.config/sway/hosts/<hostname>`), never shared ones. Notebook-only items in shared files, recheck when desktop arrives: `docs/machines.md`. New host = skill `new-host`.
+Notebook `loc-nixos`, AMD desktop `desk-nixos` (two monitors). True for one machine only = its host files (`nixos/hosts/<hostname>/`, `sway/.config/sway/hosts/<hostname>`), never shared ones. Notebook-only items in shared files, recheck when desktop arrives: `docs/machines.md`. New host = skill `new-host`.
 
 ## Modules
 
