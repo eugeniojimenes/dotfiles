@@ -4,6 +4,7 @@
 #   nightlight toggle   on <-> off (Super+Ctrl+N, menu Toggle, bar icon click)
 #   nightlight auto     state for the hour: login (config.d/90-autostart) and the timer at 19:00 and 07:00
 #   nightlight status   JSON for the waybar module (signal 11): icon only while on
+#   nightlight watch    pause while a video app is fullscreen (config.d/90-autostart, runs until Sway ends)
 # gammastep -O holds the gamma ramps while it runs; when it ends, the screen goes back to normal.
 
 match='(^|/)gammastep -m wayland -O'
@@ -12,16 +13,49 @@ night_from=19 night_to=7
 
 running() { pgrep -f "$match" >/dev/null; }
 
+# Paused = on, gammastep ended while a fullscreen video shows. Holds this session's socket: a file left by an earlier
+# session (runtime dir kept across a relogin) is no pause.
+paused_file=${XDG_RUNTIME_DIR:-/tmp}/sway-nightlight.paused
+paused() { [[ -f $paused_file && $(<"$paused_file") == "${SWAYSOCK-}" ]]; }
+pause() { echo "${SWAYSOCK-}" >"$paused_file"; }
+is_on() { running || paused; }
+
+# gammastep ramps cover every output, the video too. Video app = mpv or a browser: fullscreen there is YouTube or
+# Netflix far more often than reading. Visible = on a workspace some output shows.
+video_fullscreen() {
+  swaymsg -t get_tree 2>/dev/null | jq -e '[.. | objects | select((.fullscreen_mode? // 0) > 0 and .visible == true)
+    | .app_id // .window_properties.class // "" | select(test("^(mpv|brave|firefox|chromium|google-chrome)"; "i"))]
+    | length > 0' >/dev/null
+}
+
+start() {
+  # Log of why gammastep ended: its error text, then the exit code (143 = our own pkill on off).
+  setsid -f sh -c 'gammastep -m wayland -O 5500; rc=$?; echo "$(date +%T) exit $rc"' \
+    >>"${XDG_RUNTIME_DIR:-/tmp}/sway-nightlight.log" 2>&1
+}
+
+# Silent: no popup, bar icon unchanged (still on).
+follow_fullscreen() {
+  if video_fullscreen; then
+    running || return 0
+    pause
+    pkill -f "$match"
+  elif paused; then
+    rm -f "$paused_file"
+    start
+  fi
+}
+
 # $1 = on|off. Popup on every change, by hand or by the timer.
 switch() {
   if [[ $1 == on ]]; then
-    running && return 0
-    # Log of why gammastep ended: its error text, then the exit code (143 = our own pkill on off).
-    setsid -f sh -c 'gammastep -m wayland -O 5500; rc=$?; echo "$(date +%T) exit $rc"' \
-      >>"${XDG_RUNTIME_DIR:-/tmp}/sway-nightlight.log" 2>&1
+    is_on && return 0
+    # 19:00 during a film: on, but paused until the fullscreen ends.
+    if video_fullscreen; then pause; else start; fi
   else
-    running || return 0
-    pkill -f "$match"
+    is_on || return 0
+    rm -f "$paused_file"
+    running && pkill -f "$match"
   fi
   "${0%/*}/bar-poke" 11
   "${0%/*}/osd" switch nightlight "$1"
@@ -29,7 +63,7 @@ switch() {
 
 case ${1-} in
   on | off) switch "$1" ;;
-  toggle) if running; then switch off; else switch on; fi ;;
+  toggle) if is_on; then switch off; else switch on; fi ;;
   auto)
     # Timer firing with no Sway (before login, after logout): the login runs `auto` again.
     [[ -n ${WAYLAND_DISPLAY-} ]] || exit 0
@@ -38,15 +72,23 @@ case ${1-} in
     hour=$((10#${NIGHTLIGHT_HOUR:-$hour}))
     if ((hour >= night_from || hour < night_to)); then switch on; else switch off; fi
     ;;
+  watch)
+    # Window events (fullscreen, close, focus) and workspace switches; title changes skipped (a browser sends many).
+    follow_fullscreen
+    swaymsg -r -m -t subscribe '["window", "workspace"]' | while read -r event; do
+      [[ $event == *'"change": "title"'* ]] && continue
+      follow_fullscreen
+    done
+    ;;
   status)
-    if running; then
+    if is_on; then
       echo '{"text": "󰖔", "tooltip": "Night light (click to turn off)", "class": "on"}'
     else
       echo '{"text": ""}'
     fi
     ;;
   *)
-    sed -n '3,6p' "$0" | sed 's/^# \?//'
+    sed -n '3,7p' "$0" | sed 's/^# \?//'
     exit 2
     ;;
 esac

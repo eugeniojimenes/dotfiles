@@ -1,6 +1,13 @@
 #!/usr/bin/env bats
 
-setup() { load "${BATS_TEST_DIRNAME%/tests/unit/*}/tests/helpers/common"; }
+setup() {
+  load "${BATS_TEST_DIRNAME%/tests/unit/*}/tests/helpers/common"
+  export SWAYSOCK=/run/user/1000/sway-ipc.test.sock
+  paused=$XDG_RUNTIME_DIR/sway-nightlight.paused
+}
+
+# get_tree with one window: $1 = app_id, $2 = fullscreen_mode, $3 = visible.
+tree() { printf '{"nodes": [{"app_id": "%s", "fullscreen_mode": %s, "visible": %s}]}\n' "$@"; }
 
 popup() { echo "quickshell ipc -p $HOME/.config/sway/panels/notifications.qml call osd switched nightlight $1"; }
 
@@ -11,7 +18,7 @@ popup() { echo "quickshell ipc -p $HOME/.config/sway/panels/notifications.qml ca
   assert_success
   run calls
   assert_output "$(printf '%s\n' 'pgrep -f (^|/)gammastep -m wayland -O' 'pgrep -f (^|/)gammastep -m wayland -O' \
-    'setsid -f sh -c gammastep -m wayland -O 5500; rc=$?; echo "$(date +%T) exit $rc"' 'pgrep -f ^waybar ' 'kill -s RTMIN+11 4242' "$(popup on)")"
+    'swaymsg -t get_tree' 'setsid -f sh -c gammastep -m wayland -O 5500; rc=$?; echo "$(date +%T) exit $rc"' 'pgrep -f ^waybar ' 'kill -s RTMIN+11 4242' "$(popup on)")"
 }
 
 @test "toggle when on: gammastep ended, nothing new starts, popup" {
@@ -87,4 +94,87 @@ popup() { echo "quickshell ipc -p $HOME/.config/sway/panels/notifications.qml ca
   run cat "$XDG_RUNTIME_DIR/sway-nightlight.log"
   assert_line 'Failed to set gamma ramps'
   assert_line --regexp '^[0-9]{2}:[0-9]{2}:[0-9]{2} exit 1$'
+}
+
+@test "on with a video app fullscreen and shown: on but paused, gammastep not started, popup" {
+  stub pgrep --rc 1
+  tree mpv 1 true >"$STUBS/swaymsg.out"
+  run "$SWAY/bin/nightlight" on
+  assert_success
+  run cat "$paused"
+  assert_output "$SWAYSOCK"
+  run calls
+  refute_line --partial setsid
+  assert_line "$(popup on)"
+  run "$SWAY/bin/nightlight" status
+  run jq -e '.class == "on"' <<<"$output"
+  assert_success
+}
+
+@test "on with a terminal fullscreen, or a video on a hidden workspace: gammastep starts" {
+  stub pgrep --rc 1
+  tree Alacritty 1 true >"$STUBS/swaymsg.out"
+  run "$SWAY/bin/nightlight" on
+  tree mpv 1 false >"$STUBS/swaymsg.out"
+  run "$SWAY/bin/nightlight" on
+  run calls
+  run grep -c 'setsid -f sh -c gammastep' <<<"$output"
+  assert_output 2
+}
+
+@test "watch: video fullscreen pauses silently, its end resumes, title events skipped" {
+  stub pgrep --rc 0
+  # get_tree answers in turn: start (no fullscreen), fullscreen_mode event (mpv), close event (nothing).
+  {
+    tree mpv 0 true
+    tree mpv 1 true
+    tree mpv 0 true
+  } >"$BATS_TEST_TMPDIR/trees"
+  cat >"$STUBS/swaymsg.sh" <<'SH'
+if [[ $* == *subscribe* ]]; then
+  echo '{ "change": "fullscreen_mode", "container": {} }'
+  echo '{ "change": "title", "container": {} }'
+  echo '{ "change": "close", "container": {} }'
+  exit 0
+fi
+n=$(($(cat "$STUBS/n" 2>/dev/null || echo 0) + 1))
+echo $n >"$STUBS/n"
+sed -n "${n}p" "$BATS_TEST_TMPDIR/trees"
+exit 0
+SH
+  run "$SWAY/bin/nightlight" watch
+  assert_success
+  [[ ! -e $paused ]]
+  run calls
+  run grep -c 'swaymsg -t get_tree' <<<"$output"
+  assert_output 3
+  run calls
+  run grep -E -o '^(pkill|setsid)' <<<"$output"
+  assert_output "$(printf 'pkill\nsetsid')"
+  run calls
+  refute_line --partial quickshell
+  refute_line --partial RTMIN
+}
+
+@test "off while paused: pause cleared, popup, a later fullscreen end starts nothing" {
+  stub pgrep --rc 1
+  echo "$SWAYSOCK" >"$paused"
+  run "$SWAY/bin/nightlight" off
+  assert_success
+  [[ ! -e $paused ]]
+  run calls
+  assert_line "$(popup off)"
+  refute_line --partial pkill
+  tree mpv 0 true >"$STUBS/swaymsg.out"
+  run "$SWAY/bin/nightlight" watch
+  run calls
+  refute_line --partial setsid
+}
+
+@test "pause file from an earlier session: off, nothing resumed" {
+  stub pgrep --rc 1
+  echo /run/user/1000/sway-ipc.old.sock >"$paused"
+  run "$SWAY/bin/nightlight" status
+  run jq -e '.text == ""' <<<"$output"
+  assert_success
 }

@@ -35,6 +35,7 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | Spec stay-awake | Criterion 6. |
 | Spec night-light | Criterion 8. |
 | Spec night-light schedule | Criterion 9. `systemctl --user list-timers nightlight` shows the next 07:00 or 19:00 run; after 19:00 (or after a resume past it) the screen is warm with the moon icon. |
+| Spec night-light fullscreen | Criterion 14. With the night light on, put a video in mpv and YouTube in Brave in fullscreen: normal colours; leave fullscreen or switch workspace: warm again. |
 | Spec focus-or-run | Criterion 5. With Spotify and Slack open on another workspace, `Super + M` and `Super + Shift + S` jump to them; with them closed, the same keys start them. |
 | Spec screenshot | Criterion 6. `Print`, then Edit in the notification: draw an arrow, press Enter, paste somewhere: the arrow is there and the file in `~/Pictures/Screenshots` has it too. |
 | Spec screenshot menu | Criterion 7. Open Brave's app menu, press `Print` and drag over it: the menu is in the capture. |
@@ -63,3 +64,4 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | Spec bar-poke | Criterion 5. Log out and back in after 19:00 (or reboot). |
 | Spec screenshot menu | Criterion 7. Open Brave's app menu, press `Print` and drag over it: the menu is in the capture. On both monitors: the LG is rotated. |
 | Spec dotfiles-doctor rebuild | Criterion 18. With a rebuild pending (after a pull that touches `nixos/`), run `dotfiles-doctor --fix` in a terminal: it shows the closure diff, asks `[y/N]`, asks for the password and rebuilds; then `dotfiles-doctor` passes. |
+| Spec night-light fullscreen | Criterion 14. With the night light on, put a video in mpv and YouTube in Brave in fullscreen: normal colours; leave fullscreen or switch workspace: warm again. |
