@@ -241,6 +241,7 @@
     "exec": "~/.config/sway/bin/media status",
     "return-type": "json",
     "restart-interval": 5,
+    "max-length": 40,
     "on-click": "~/.config/sway/bin/media toggle",
     "on-click-right": "~/.config/sway/bin/media next",
     "on-click-middle": "~/.config/sway/bin/media previous"
