@@ -20,3 +20,5 @@ qt() {
 @test "volume: three glyph steps with the percentage, muted glyph alone dimmed" { qt test_volume; }
 @test "nextProfile: the next available profile, wrapping around, performance skipped when missing" { qt test_nextProfile; }
 @test "battery: charging and plugged glyphs, eleven charge steps, warning at 25% and critical at 10% on battery" { qt test_battery; }
+@test "tips: whole track with the player, connection with Wi-Fi name, signal and address, Bluetooth devices, output and volume" { qt test_tips; }
+@test "ipv4: first IPv4 address of ip -o output, none for IPv6 only or no output" { qt test_ipv4; }

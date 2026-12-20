@@ -78,3 +78,40 @@ export function battery(charge, state) {
   const level = percent <= 10 ? "critical" : percent <= 25 ? "warning" : "";
   return { text: `${icons[Math.min(10, Math.floor(percent / 9))]} ${percent}%`, level };
 }
+
+// Tooltips, shown after the pointer rests on a module (BarTip.qml). Plain text: track, SSID and device names come
+// from other programs.
+
+// Whole track, not cut, with the player's name when it has one.
+export function mediaTip(player) {
+  if (!player || !player.trackTitle) return "";
+  const track = player.trackArtist ? `${player.trackArtist} - ${player.trackTitle}` : player.trackTitle;
+  return player.identity ? `${player.identity}: ${track}` : track;
+}
+
+// Connection, Wi-Fi name and signal, IPv4 address once read ("" = not read yet or none).
+export function networkTip({ wifiEnabled, wired, wifi, ssid, strength, ip }) {
+  const address = ip ? `, ${ip}` : "";
+  if (wired) return `Wired${address}`;
+  if (wifi) return `Wi-Fi ${ssid} (${Math.round(strength * 100)}%)${address}`;
+  if (!wifiEnabled) return "Wi-Fi off";
+  return "Disconnected";
+}
+
+// First IPv4 address in `ip -4 -o addr show dev X` output, without the prefix length. "" when there is none.
+export function ipv4(output) {
+  const match = /\binet (\d+\.\d+\.\d+\.\d+)/.exec(output);
+  return match ? match[1] : "";
+}
+
+// `names` = connected devices.
+export function bluetoothTip({ enabled, names }) {
+  if (!enabled) return "Bluetooth off";
+  if (names.length === 0) return "Bluetooth on, nothing connected";
+  return `Connected: ${names.join(", ")}`;
+}
+
+// Default output's name with its volume (0..1).
+export function volumeTip(level, muted, output) {
+  return `${output}: ${muted ? "muted" : `${Math.round(level * 100)}%`}`;
+}

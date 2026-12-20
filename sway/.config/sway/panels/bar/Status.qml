@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
+import Quickshell.Io
 import Quickshell.Networking
 import Quickshell.Services.Pipewire
 import Quickshell.Services.SystemTray
@@ -8,6 +9,7 @@ import Quickshell.Services.UPower
 import Quickshell.Widgets
 import "../common"
 import "modules.mjs" as Modules
+import "../power/power.mjs" as Power
 
 // Right side of one screen's bar: track, tray, bell, network, Bluetooth, volume, display, power profile, battery. Each
 // reads its service live (the panels use the same ones) and a click opens its panel. Shared state (track, bell) comes
@@ -25,11 +27,25 @@ Row {
   readonly property var linked: adapter ? adapter.devices.values.filter(d => d.connected) : []
   readonly property var sink: Pipewire.defaultAudioSink
   readonly property var profiles: Modules.PROFILES.filter(p => p.name !== "performance" || PowerProfiles.hasPerformanceProfile)
+  // Interface the network tooltip reads its address from: the cable while it is in, else Wi-Fi.
+  readonly property var netDevice: wired !== null && wired.connected ? wired : wifiNet !== null ? wifi : null
+  property string ip: ""
 
   height: parent.height
 
   // Volume of a node is only live while something tracks it.
   PwObjectTracker { objects: [side.sink] }
+
+  // IPv4 address for the network tooltip, read when the pointer reaches the icon, before the tooltip opens with it:
+  // Quickshell.Networking has none.
+  Process {
+    id: ipRead
+
+    command: ["ip", "-4", "-o", "addr", "show", "dev", side.netDevice ? side.netDevice.name : "lo"]
+    stdout: StdioCollector {
+      onStreamFinished: side.ip = Modules.ipv4(text)
+    }
+  }
 
   BarText {
     readonly property var line: Modules.media(side.scope.player)
@@ -40,6 +56,7 @@ Row {
     text: line ? line.text : ""
     textColor: line && line.playing ? Theme.playing : Theme.dim
     clickable: true
+    tip: Modules.mediaTip(side.scope.player)
     buttons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
     onClicked: button => side.scope.run(".config/sway/bin/media",
                                         [button === Qt.RightButton ? "next" : button === Qt.MiddleButton ? "previous" : "toggle"])
@@ -70,9 +87,13 @@ Row {
         source: modelData.icon
 
         MouseArea {
+          id: trayArea
+
           anchors.fill: parent
+          hoverEnabled: true
           acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
           cursorShape: Qt.PointingHandCursor
+          onPressed: trayTip.dismiss()
           onClicked: mouse => {
             const item = trayIcon.modelData
             if (mouse.button === Qt.MiddleButton) item.secondaryActivate()
@@ -83,6 +104,14 @@ Row {
             }
           }
           onWheel: wheel => trayIcon.modelData.scroll(wheel.angleDelta.y, false)
+        }
+
+        BarTip {
+          id: trayTip
+
+          target: trayIcon
+          text: trayIcon.modelData.tooltipTitle || trayIcon.modelData.title
+          hovered: trayArea.containsMouse
         }
       }
     }
@@ -97,6 +126,7 @@ Row {
     textColor: bell.class === "share" ? Theme.error : bell.class === "dnd" ? Theme.yellow
              : bell.class === "unread" ? Theme.accent : Theme.subtext0
     clickable: true
+    tip: bell.tooltip ?? ""
     buttons: Qt.LeftButton | Qt.MiddleButton
     onClicked: button => {
       if (button === Qt.MiddleButton) side.scope.run(".config/sway/bin/dnd", ["toggle"])
@@ -105,18 +135,26 @@ Row {
   }
 
   BarText {
-    readonly property var net: Modules.network({
+    readonly property var input: ({
       wifiEnabled: Networking.wifiEnabled,
       wired: side.wired !== null && side.wired.connected,
       wifi: side.wifiNet !== null,
+      ssid: side.wifiNet ? side.wifiNet.name : "",
       strength: side.wifiNet ? side.wifiNet.signalStrength : 0,
+      ip: side.netDevice ? side.ip : "",
     })
+    readonly property var net: Modules.network(input)
 
     leftPadding: 10
     rightPadding: 10
     text: net.icon
     textColor: net.off ? Theme.dim : Theme.fg
     clickable: true
+    tip: Modules.networkTip(input)
+    onHoveredChanged: if (hovered) {
+      side.ip = ""
+      ipRead.running = true
+    }
     onClicked: side.scope.run(".config/sway/panels/network/toggle")
   }
 
@@ -132,6 +170,7 @@ Row {
     text: bt.text
     textColor: bt.off ? Theme.dim : Theme.fg
     clickable: true
+    tip: Modules.bluetoothTip({ enabled: side.adapter !== null && side.adapter.enabled, names: side.linked.map(d => d.name) })
     onClicked: side.scope.run(".config/sway/panels/bluetooth/toggle")
   }
 
@@ -144,6 +183,9 @@ Row {
     text: vol.text
     textColor: vol.off ? Theme.dim : Theme.fg
     clickable: true
+    tip: Modules.volumeTip(side.sink && side.sink.audio ? side.sink.audio.volume : 0,
+                           side.sink && side.sink.audio ? side.sink.audio.muted : true,
+                           side.sink ? side.sink.description || side.sink.nickname || side.sink.name : "No output")
     buttons: Qt.LeftButton | Qt.RightButton
     onClicked: button => {
       if (button === Qt.RightButton) side.scope.run(".config/sway/bin/osd", ["volume", "mute"])
@@ -157,6 +199,7 @@ Row {
     rightPadding: 10
     text: "󰍹"
     clickable: true
+    tip: "Display (scroll: brightness)"
     onClicked: side.scope.run(".config/sway/panels/display/toggle")
     onScrolled: up => side.scope.run(".config/sway/bin/osd", ["brightness", up ? "up" : "down"])
   }
@@ -172,6 +215,7 @@ Row {
     text: profile.icon
     textColor: profile.name === "power-saver" ? Theme.green : profile.name === "performance" ? Theme.peach : Theme.subtext0
     clickable: true
+    tip: `Power profile: ${profile.name} (click: next)`
     onClicked: {
       const next = Modules.nextProfile(side.profiles.map(p => p.name), profile.name)
       side.scope.run(".config/sway/bin/osd", ["switch", "profile", next])
@@ -192,6 +236,7 @@ Row {
     textColor: charge.level === "charging" ? Theme.green : charge.level === "critical" ? Theme.error
              : charge.level === "warning" ? Theme.yellow : Theme.fg
     clickable: true
+    tip: Power.status(dev.state, dev.timeToEmpty, dev.timeToFull)
     onClicked: side.scope.run(".config/sway/panels/power/toggle")
   }
 }

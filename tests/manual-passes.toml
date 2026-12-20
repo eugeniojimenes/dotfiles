@@ -241,6 +241,13 @@ kernel = "6.18.68"
 nvidia = "620.73.04"
 with = "agent-driven"
 
+[loc-nixos.items."Spec bar"]
+date = "2026-12-20"
+nixos = "26.11.20261217.d33083e"
+kernel = "6.18.68"
+nvidia = "620.73.04"
+with = "agent-driven"
+
 [desk-nixos]
 machine = "Gigabyte Technology Co., Ltd. X570 UD"
 board = "Gigabyte Technology Co., Ltd. X570 UD"

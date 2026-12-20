@@ -71,4 +71,26 @@ TestCase {
     compare(M.battery(0.05, 2), { text: "󰂎 5%", level: "critical" })
     compare(M.battery(0.05, 1), { text: "󰂄 5%", level: "charging" })
   }
+
+  function test_tips() {
+    compare(M.mediaTip(null), "")
+    compare(M.mediaTip({ trackTitle: "Song", trackArtist: "Band", identity: "Spotify" }), "Spotify: Band - Song")
+    compare(M.mediaTip({ trackTitle: "A".repeat(60), trackArtist: "", identity: "" }), "A".repeat(60))
+    compare(M.networkTip({ wifiEnabled: true, wired: true, wifi: true, ssid: "Home", strength: 1, ip: "10.0.0.2" }), "Wired, 10.0.0.2")
+    compare(M.networkTip({ wifiEnabled: true, wired: false, wifi: true, ssid: "Home", strength: 0.734, ip: "" }), "Wi-Fi Home (73%)")
+    compare(M.networkTip({ wifiEnabled: true, wired: false, wifi: true, ssid: "Home", strength: 0.5, ip: "192.168.0.12" }), "Wi-Fi Home (50%), 192.168.0.12")
+    compare(M.networkTip({ wifiEnabled: false, wired: false, wifi: false, ssid: "", strength: 0, ip: "" }), "Wi-Fi off")
+    compare(M.networkTip({ wifiEnabled: true, wired: false, wifi: false, ssid: "", strength: 0, ip: "" }), "Disconnected")
+    compare(M.bluetoothTip({ enabled: false, names: [] }), "Bluetooth off")
+    compare(M.bluetoothTip({ enabled: true, names: [] }), "Bluetooth on, nothing connected")
+    compare(M.bluetoothTip({ enabled: true, names: ["Headphones", "Mouse"] }), "Connected: Headphones, Mouse")
+    compare(M.volumeTip(0.456, false, "Speakers"), "Speakers: 46%")
+    compare(M.volumeTip(0.5, true, "Speakers"), "Speakers: muted")
+  }
+
+  function test_ipv4() {
+    compare(M.ipv4("3: wlp2s0    inet 192.168.0.12/24 brd 192.168.0.255 scope global dynamic wlp2s0\\       valid_lft 86000sec"), "192.168.0.12")
+    compare(M.ipv4(""), "")
+    compare(M.ipv4("3: wlp2s0    inet6 fe80::1/64 scope link"), "")
+  }
 }

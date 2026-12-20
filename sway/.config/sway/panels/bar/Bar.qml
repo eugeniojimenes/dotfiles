@@ -169,6 +169,7 @@ Scope {
           textColor: Theme.accent
           font.pixelSize: 15
           clickable: true
+          tip: "Menu (Super+Space)"
           onClicked: bar.run(".config/sway/panels/menu/toggle")
         }
 
@@ -246,6 +247,7 @@ Scope {
                 text: modelData.icon
                 textColor: Theme.dim
                 clickable: true
+                tip: modelData.offTip
                 onClicked: {
                   const [script, ...args] = Indicators.run(modelData, false)
                   bar.run(".config/sway/bin/" + script, args)
@@ -271,6 +273,7 @@ Scope {
               text: modelData.icon
               textColor: modelData.name === "record" ? Theme.error : Theme.yellow
               clickable: true
+              tip: modelData.onTip
               onClicked: {
                 const [script, ...args] = Indicators.run(modelData, true)
                 bar.run(".config/sway/bin/" + script, args)
@@ -286,6 +289,7 @@ Scope {
           rightPadding: 10
           text: Qt.formatDateTime(clock.date, "ddd dd MMM  HH:mm")
           clickable: true
+          tip: Qt.formatDateTime(clock.date, "dddd, d MMMM yyyy")
           onClicked: bar.run(".config/sway/panels/calendar/toggle")
         }
       }

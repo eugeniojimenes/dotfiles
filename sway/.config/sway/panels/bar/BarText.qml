@@ -2,7 +2,8 @@ import QtQuick
 import "../common"
 
 // One bar module: text (often a Nerd Font glyph) on an optional fill, full bar height. clickable = pointer cursor,
-// clicked(button) for the buttons in `buttons` (left only by default) and scrolled(up) for the wheel.
+// clicked(button) for the buttons in `buttons` (left only by default) and scrolled(up) for the wheel. `tip` = tooltip
+// text (BarTip.qml), clickable modules only; hovered while the pointer is on it.
 Rectangle {
   id: module
 
@@ -14,6 +15,8 @@ Rectangle {
   property int rightPadding: 0
   property bool clickable: false
   property int buttons: Qt.LeftButton
+  property string tip: ""
+  readonly property bool hovered: area.containsMouse
 
   signal clicked(int button)
   signal scrolled(bool up)
@@ -34,13 +37,25 @@ Rectangle {
   }
 
   MouseArea {
+    id: area
+
     anchors.fill: parent
     enabled: module.clickable
+    hoverEnabled: true
     acceptedButtons: module.buttons
     cursorShape: Qt.PointingHandCursor
+    onPressed: tooltip.dismiss()
     onClicked: mouse => module.clicked(mouse.button)
     onWheel: wheel => {
       if (wheel.angleDelta.y !== 0) module.scrolled(wheel.angleDelta.y > 0)
     }
+  }
+
+  BarTip {
+    id: tooltip
+
+    target: module
+    text: module.tip
+    hovered: area.containsMouse
   }
 }
