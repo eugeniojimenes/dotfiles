@@ -331,13 +331,14 @@ palette() {
 # Always-on panels (a <name>/run supervisor starts them) render in software to save RAM (docs/sway.md). The software
 # backend draws no shader effect, so one in such a panel's files, or in a directory it imports, would silently vanish.
 qs_backend() {
-  local p=sway/.config/sway/panels rc=0 run qml dirs files
+  local p=sway/.config/sway/panels rc=0 run qml dirs dir files
   for run in "$p"/*/run; do
     qml=${run%/run}.qml
     grep -qx '//@ pragma Env QT_QUICK_BACKEND=software' "$qml" || { echo "$qml: always on, no software backend pragma" && rc=1; }
     mapfile -t dirs < <(grep -oP '^import "\K[^"./]+(?="$)' "$qml")
     shopt -s nullglob
-    files=("$qml" "${run%/run}"/*.qml "${dirs[@]/#/$p/}"/*.qml)
+    files=("$qml" "${run%/run}"/*.qml)
+    for dir in "${dirs[@]}"; do files+=("$p/$dir"/*.qml); done
     shopt -u nullglob
     if grep -nE '\b(MultiEffect|ShaderEffect) *\{' "${files[@]}"; then
       echo "shader effect above: the software backend of $qml does not draw it"
