@@ -201,7 +201,7 @@ in
       };
     };
     power-profiles-daemon.enable = true;
-    # Battery levels for poweralertd (notifications, sway autostart) and the action at 2%. Default HybridSleep needs a
+    # Battery levels for poweralertd (notifications, user service below) and the action at 2%. Default HybridSleep needs a
     # disk swap: power off here, a host with a swapfile and resume set hibernates instead (loc-nixos).
     upower = {
       enable = true;
@@ -510,6 +510,35 @@ in
   };
   systemd.user = {
     services = {
+      # Session daemons that are no Wayland clients, so Sway exiting does not end them: started from its config they
+      # outlived a logout and ran twice in the next session. Bound to sway-session.target instead, which
+      # sway/bin/session-env starts and stops when Sway exits.
+      # HACK: battery warnings from UPower as notifications. -S = laptop battery and AC only, no headset or mouse
+      # batteries. Restarted without limit: it quits on the first notification it fails to send, and once died
+      # mid-session, so a 4% hibernation came with no 7% warning.
+      poweralertd = {
+        description = "Battery warnings as notifications";
+        partOf = [ "sway-session.target" ];
+        wantedBy = [ "sway-session.target" ];
+        unitConfig.StartLimitIntervalSec = 0;
+        serviceConfig = {
+          ExecStart = "${pkgs.poweralertd}/bin/poweralertd -S";
+          Restart = "always";
+          RestartSec = 2;
+        };
+      };
+      # Captive portal notification (sway/bin/portal). PATH: nmcli, notify-send, brave.
+      portal-watch = {
+        description = "Captive portal notifications";
+        partOf = [ "sway-session.target" ];
+        wantedBy = [ "sway-session.target" ];
+        path = [ "/run/current-system/sw" ];
+        serviceConfig = {
+          ExecStart = "%h/.config/sway/bin/portal watch";
+          Restart = "always";
+          RestartSec = 2;
+        };
+      };
       # Night light at 19:00 and 07:00 (sway/.config/sway/bin/nightlight auto, the hours live there too). `auto`, not
       # on/off: after a suspend through both times, the catch-up runs give the right state in any order.
       # KillMode=process: the gammastep it starts outlives the oneshot. PATH: gammastep, pkill, quickshell.

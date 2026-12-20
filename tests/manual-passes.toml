@@ -234,6 +234,13 @@ nixos = "26.11.20261215.1a16474"
 kernel = "6.18.68"
 nvidia = "620.73.04"
 
+[loc-nixos.items."Spec captive-portal session"]
+date = "2026-12-20"
+nixos = "26.11.20261215.1a16474"
+kernel = "6.18.68"
+nvidia = "620.73.04"
+with = "agent-driven"
+
 [desk-nixos]
 machine = "Gigabyte Technology Co., Ltd. X570 UD"
 board = "Gigabyte Technology Co., Ltd. X570 UD"

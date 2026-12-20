@@ -5,25 +5,19 @@ exec $dir/bin/idle start
 exec $dir/panels/shell/run
 # Clipboard history (bin/clipboard pick = Super+V), kept in memory for the session.
 exec $dir/bin/clipboard watch
-# Public Wi-Fi login page: notification with an Open login button (NetworkManager's connectivity check).
-exec $dir/bin/portal watch
 # Input method (fcitx5, config in nixos/common.nix): ç from ' + c in Brave and Slack. SKIP_FCITX_USER_PATH: reads only
 # /etc/xdg/fcitx5, nothing it would save in ~/.config. Set here, for fcitx5 alone, not session-wide.
 exec env SKIP_FCITX_USER_PATH=1 fcitx5 -d --replace
-# HACK: Battery warnings from UPower as notifications. -S = laptop battery and AC only, no headset or mouse batteries.
-# Restarted when it exits: it quits on the first notification it fails to send, and once died mid-session, so a 4%
-# hibernation came with no 7% warning. Its errors: $XDG_RUNTIME_DIR/sway-poweralertd.log.
-exec sh -c 'until poweralertd -S; do sleep 2; done 2>>"$XDG_RUNTIME_DIR/sway-poweralertd.log"'
 # polkit authentication agent: without one, every action that asks for the admin password fails outright.
 exec $dir/panels/polkit/run
 exec $dir/bin/wallpaper restore
 # Creates ~/Pictures, ~/Videos... and user-dirs.dirs when missing (fresh home). No-op otherwise.
 exec xdg-user-dirs-update
 
+# Session environment for systemd and D-Bus, then sway-session.target: portals, poweralertd and the captive portal
+# watch (nixos/common.nix) run with it and stop when Sway exits.
 exec $dir/bin/session-env
 # Night light for the hour (on 19:00 to 07:00); the timer in nixos/common.nix switches it later.
 exec $dir/bin/nightlight auto
 # Night light paused while a video app is fullscreen; ends with Sway (its subscribe ends).
 exec $dir/bin/nightlight watch
-# Graphical session ends with Sway (started in bin/session-env), so the portals stop too.
-exec swaymsg -t subscribe '["shutdown"]' && systemctl --user stop sway-session.target

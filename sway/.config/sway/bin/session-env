@@ -4,8 +4,14 @@ systemctl --user set-environment XDG_CURRENT_DESKTOP=sway
 systemctl --user import-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK
 dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway
 # sway-session.target (NixOS sway module) binds graphical-session.target, which portal units require since
-# xdg-desktop-portal in nixos-26.11: without it no portal starts (no screen sharing, GTK4 apps light). Stopped on exit
-# in config.d/90-autostart.
+# xdg-desktop-portal in nixos-26.11: without it no portal starts (no screen sharing, GTK4 apps light). Stopped below
+# when Sway exits.
 systemctl --user start sway-session.target
 # Restart so the portal re-reads XDG_CURRENT_DESKTOP and picks sway-portals.conf (ScreenCast = wlr).
 systemctl --user restart xdg-desktop-portal
+# Wait for Sway to exit, then end the session's units (portals, poweralertd, portal watch: nixos/common.nix). Sway
+# closes before the shutdown event reaches swaymsg (exit 1), so the socket going away is the signal, not the event.
+while [ -e "${SWAYSOCK:?}" ]; do
+  swaymsg -t subscribe '["shutdown"]' >/dev/null 2>&1 || sleep 1
+done
+systemctl --user stop sway-session.target

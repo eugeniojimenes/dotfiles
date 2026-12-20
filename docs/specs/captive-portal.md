@@ -1,6 +1,6 @@
 # Captive portal
 
-Files: `sway/.config/sway/bin/portal`, started by `sway/.config/sway/config.d/90-autostart`. The connectivity check it reads is `networking.networkmanager.settings.connectivity` in `nixos/common.nix`.
+Files: `sway/.config/sway/bin/portal`, run by the `portal-watch` user service in `nixos/common.nix`, bound to `sway-session.target`. The connectivity check it reads is `networking.networkmanager.settings.connectivity` in `nixos/common.nix`.
 
 ## Purpose
 
@@ -14,3 +14,4 @@ Public Wi-Fi often asks for a login on a web page before it lets traffic through
 4. `portal login` opens Brave with a throwaway profile in `$XDG_RUNTIME_DIR`, the Aruba login names mapped to a public address, on a plain HTTP page the network can redirect. Test: `tests/unit/sway/.config/sway/bin/portal.bats: "login: throwaway profile, Aruba login names mapped, plain HTTP page"`
 5. `portal` with no argument prints the usage and exits 2. Test: `tests/unit/sway/.config/sway/bin/portal.bats: "no argument: usage, exit 2"`
 6. On a public Wi-Fi with a login page, the notification shows up within a few seconds of connecting, the login window reaches the network's page, and after the login the network gives full access. Test: manual
+7. `portal watch` runs once per session: it starts with the Sway session and stops when Sway exits, so a new login never runs a second one. Test: manual

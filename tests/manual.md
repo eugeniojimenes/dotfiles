@@ -25,6 +25,7 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | Spec keybindings | Criterion 10. |
 | Spec network-panel | Criteria 3 to 6, 8 and 11. Criterion 11: with the panel open, unplug and plug the cable, then Disconnect and Connect. |
 | Spec captive-portal | Criterion 6, on a public Wi-Fi with a login page. |
+| Spec captive-portal session | Criterion 7. System › Exit Sway, then log in again. `systemctl --user is-active poweralertd portal-watch` prints `active` twice, `pgrep -c poweralertd` prints 1, every `pgrep -af 'portal watch'` process shows in `systemctl --user status portal-watch`, and the bar lists the workspaces. |
 | Spec calendar-panel | Criteria 4 to 7. Check a month whose 1st is a Monday and the week numbers around New Year. |
 | Spec sound-panel | Criteria 2 to 7 and 9 to 13. For 12, play Spotify and a video in Brave at the same time. |
 | Spec bluetooth-panel | Criteria 2 to 11. Pair a device that needs no code (headphones), then one that asks for a code through Advanced. |
@@ -67,3 +68,4 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | Spec dotfiles-doctor rebuild | Criterion 18. With a rebuild pending (after a pull that touches `nixos/`), run `dotfiles-doctor --fix` in a terminal: it shows the closure diff, asks `[y/N]`, asks for the password and rebuilds; then `dotfiles-doctor` passes. |
 | Spec night-light fullscreen | Criterion 14. With the night light on, put a video in mpv and YouTube in Brave in fullscreen: normal colours; leave fullscreen or switch workspace: warm again. |
 | Chromium apps after the menu | `Super + Space`, type "spotify", Enter: Spotify opens and stays open. Close it and do the same with Slack. `coredumpctl list` shows no new crash. Needs a new sway session after the rebuild that brought `nixos/patches/sway-seat-keyboard.patch`. |
+| Spec captive-portal session | Criterion 7. System › Exit Sway, then log in again. `systemctl --user is-active poweralertd portal-watch` prints `active` twice, `pgrep -c poweralertd` prints 1, every `pgrep -af 'portal watch'` process shows in `systemctl --user status portal-watch`, and the bar lists the workspaces. |
