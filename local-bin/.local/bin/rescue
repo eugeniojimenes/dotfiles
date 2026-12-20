@@ -5,9 +5,11 @@
 #   rescue lock      red screen (the lock screen died while locked): a new lock screen takes over
 #   rescue panels    screen fine, keyboard dead: ends the open Quickshell panels
 #   rescue display   external monitor black after a resume: panels/display/reinit
+#   rescue shell     bar and notification popups frozen: the always-on Quickshell process starts again
 
 panels=~/.config/sway/panels
-lock_cmd="quickshell -p $panels/lock.qml" # as panels/lock/lock starts it
+lock_cmd="quickshell -p $panels/lock.qml"   # as panels/lock/lock starts it
+shell_cmd="quickshell -p $panels/shell.qml" # as panels/shell/run starts it
 
 steps() {
   cat <<EOF
@@ -15,6 +17,7 @@ From a text console (Ctrl+Alt+F2, log in), least to most destructive:
   rescue lock       red screen: lock again, then Ctrl+Alt+F1 and the password
   rescue panels     screen fine, keyboard dead: end the stuck panel
   rescue display    external monitor black after a resume
+  rescue shell      bar or notification popups frozen
   loginctl terminate-user $USER    end the session: every window closes, unsaved work is lost
   systemctl reboot                 clean reboot
 Only when Ctrl+Alt+F2 does not answer: Alt+PrintScreen+S (writes the disk caches), then hold the power button.
@@ -85,8 +88,20 @@ panels() {
 
 display() { "$panels/display/reinit"; }
 
+# Frozen = no answer over IPC (a JavaScript loop holds its event loop). SIGKILL: a frozen loop runs no TERM handler.
+# shell/run starts it again; with no shell/run left (or no process at all), Sway starts a new one.
+shell() {
+  if [[ $(timeout 2 quickshell ipc -p "$panels/shell.qml" call shell ping 2>/dev/null) == ok ]]; then
+    echo "rescue: the shell answers, left alone"
+    return 0
+  fi
+  pkill -9 -fx "$shell_cmd"
+  pgrep -fx "/bin/sh $panels/shell/run" >/dev/null || swaymsg -q exec "$panels/shell/run"
+  echo "rescue: the shell starts again in a few seconds (its notification history is gone)"
+}
+
 case ${1-} in
-  lock | panels | display)
+  lock | panels | display | shell)
     session
     "$1"
     ;;

@@ -46,6 +46,7 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | Spec clipboard-history | Criterion 6. |
 | Spec emoji-picker | Criterion 5. |
 | Spec notifications | Criteria 4, 12 to 19, 23, 24 and 27 to 29. Criterion 24: `id=$(notify-send -p A one)`, then `notify-send -r "$id" A two`: the popup shows "two" again for its full time, and the centre lists it once, on top. Criterion 29: with Do not disturb on, `notify-send -e x` leaves the bell count as it was. Criterion 28: `notify-send -t 30000 x`, then `~/.config/sway/bin/dnd share-on`: the popup leaves the screen and the centre lists it; `dnd share-off` after. Criterion 4: `notify-send A`, then `notify-send B` 3 seconds later: A leaves 5 seconds after it appeared and B 5 seconds after it did, not later. Criterion 14: `pkill -fx "quickshell -p $HOME/.config/sway/panels/shell.qml"` from another terminal, then `notify-send test` a few seconds later shows a popup. |
+| Spec shell-reload | Criteria 1, 3 and 6. Criterion 1: add a comment line to `panels/notifications/notify.mjs`, wait 2 seconds, remove it: the log of the live process (`$XDG_RUNTIME_DIR/quickshell/by-pid/<pid>/log.log`) shows no new "Reloading configuration". Criterion 3: in a copy of `panels/`, put `Component.onCompleted: { while (true) {} }` in `shell.qml` and run the copy's `shell/reload --check`: it says the file did not load. Criterion 6: `notify-send A`, then `~/.config/sway/panels/shell/reload`: exit 0, the log shows the reload, and the centre still lists A. |
 | Spec power-panel | Criteria 2 and 4 to 7. Check the charge limit on AC: with it on, the battery stops charging below 100%. |
 | Spec sys-tools | Criteria 4 to 6. |
 | Spec dotfiles-doctor | Criterion 12: `dotfiles-doctor` exits 0. |
@@ -60,6 +61,7 @@ These checks need real hardware or a live Wayland session, so no automated layer
 
 | Item | How to check |
 | --- | --- |
+| Spec shell-reload | Criteria 1, 3 and 6. Criterion 1: add a comment line to `panels/notifications/notify.mjs`, wait 2 seconds, remove it: the log of the live process (`$XDG_RUNTIME_DIR/quickshell/by-pid/<pid>/log.log`) shows no new "Reloading configuration". Criterion 3: in a copy of `panels/`, put `Component.onCompleted: { while (true) {} }` in `shell.qml` and run the copy's `shell/reload --check`: it says the file did not load. Criterion 6: `notify-send A`, then `~/.config/sway/panels/shell/reload`: exit 0, the log shows the reload, and the centre still lists A. |
 | Spec hdr | Criterion 7. `swaymsg -t get_outputs` shows `"hdr": true` under `features` for the ASUS (Vulkan renderer). Toggle › HDR in the menu, play an HDR video in fullscreen, then turn it off again. |
 | Spec bar-poke | Criterion 5. Log out and back in after 19:00 (or reboot). |
 | Spec screenshot menu | Criterion 7. Open Brave's app menu, press `Print` and drag over it: the menu is in the capture. On both monitors: the LG is rotated. |

@@ -1,6 +1,6 @@
 # Replace waybar with a Quickshell bar
 
-Status: in progress. Written 2026-12-18 on loc-nixos, waybar 0.16.0 and Quickshell 0.3.2. Decisions taken on 2026-12-19 are under "Decisions", and the preparation steps 0a and 0b are done.
+Status: in progress. Written 2026-12-18 on loc-nixos, waybar 0.16.0 and Quickshell 0.3.2. Decisions taken on 2026-12-19 are under "Decisions", and the preparation steps 0a to 0c are done.
 
 ## Why
 
@@ -57,21 +57,19 @@ Taken on 2026-12-19, with the reasons in the conversation that led to them:
 - Record, idle and night light: each script replaces its `bar-poke N` line with `quickshell ipc -p ~/.config/sway/panels/shell.qml call bar refresh <name>`, and the bar runs `<script> status` again on that call and once at start. The state stays in the scripts, where the bats tests already cover it, and nothing polls. A script that calls before the bar is up gets `Target not found` and goes on.
 - HDR: the bar listens to Sway's `output` event and runs `hdr status` again on each one, so `bin/hdr` only loses its `bar-poke 12` line. The event also catches HDR changes that do not go through `bin/hdr`, such as a monitor unplugged and plugged back in. Sway 1.12 sends `{"change": "unspecified"}` on every output change it applies, checked on loc-nixos.
 - DND: the bar reads the daemon's modes directly, since both run in the same process.
+- Tray menu: the native Qt menu through `SystemTrayItem.display()`, which needs `//@ pragma UseQApplication` in `panels/shell.qml` (measured: 0.1 MB more private memory). It follows Qt's default style, not `Theme`, as the GTK menu waybar shows today does not either. If it looks out of place, `QsMenuOpener` with a menu drawn in QML replaces it, changing only the right click.
+- A draft never reaches the live process: `panels/shell.qml` does not reload on file changes, and `panels/shell/reload` applies edits after a check in a headless Sway (step 0c, spec `docs/specs/shell-reload.md`). While the bar is written, it runs on its own as `panels/bar-dev.qml` (`ShellRoot { Bar {} }`) with hot reload, so a frozen draft takes down only that bar.
 - `bin/indicator` goes away in step 4. Its icon and tooltip table moves to `panels/bar/indicators.mjs`, tested with QtTest like `panels/polkit/agent.mjs`, and the bar decides on or off from the script's `status` (text not empty) or from the modes (DND).
-
-## Open decisions
-
-- The tray menu: native Qt menu (`UseQApplication` in the process) or one drawn in QML with `QsMenuOpener`.
 
 ## Steps
 
 Each step ships on its own and leaves a working desktop.
 
-0. Done on 2026-12-19. (a) The always-on panels render in software, about 13 MB less each. (b) `panels/shell.qml` became the always-on root and runs the notification daemon from `panels/notifications/Notifications.qml`.
-1. Bar skeleton: `panels/bar/Bar.qml` with one `PanelWindow` per screen, the menu button, workspaces, mode and the clock, created by `panels/shell.qml`. Both bars show at the top while waybar keeps running from autostart, to compare them.
+0. Done on 2026-12-19. (a) The always-on panels render in software, about 13 MB less each. (b) `panels/shell.qml` became the always-on root and runs the notification daemon from `panels/notifications/Notifications.qml`. (c) `panels/shell.qml` stopped reloading on file changes, `panels/shell/reload` applies edits after a headless check, and `rescue shell` recovers a frozen process.
+1. Bar skeleton: `panels/bar/Bar.qml` with one `PanelWindow` per screen, the menu button, workspaces, mode and the clock, run by `quickshell -p ~/.config/sway/panels/bar-dev.qml` while waybar keeps running from autostart, to compare both. The bar works without the notification daemon (DND shows as off).
 2. Indicators: record, idle, night light, DND and HDR with their clicks, the off ones revealed on hover to the left of the clock, and the clock fixed in place. The scripts get the IPC refresh line next to their `bar-poke` line, so both bars keep working.
 3. Right side: media, tray, bell, network, Bluetooth, volume, display, power profile and battery, each opening its panel as now.
-4. Switch: waybar leaves autostart and `nixos/common.nix`, and `waybar.jsonc`, `waybar.css` and `bin/bar-poke` with its calls are deleted. The `json` static step drops `waybar.jsonc`, and the colour and path scans in `tests/static.sh` stop reading the waybar files.
+4. Switch: `panels/shell.qml` gets its `Bar {}` line and `panels/bar-dev.qml` stays for later edits, waybar leaves autostart and `nixos/common.nix`, and `waybar.jsonc`, `waybar.css` and `bin/bar-poke` with its calls are deleted. The `json` static step drops `waybar.jsonc`, and the colour and path scans in `tests/static.sh` stop reading the waybar files.
 5. Docs and tests: `docs/specs/bar-indicators.md` becomes a bar spec, and every spec and doc that names waybar is updated (`grep -rln waybar docs harness tests README.md` lists them), with the en and pt-br pairs. The manual rows are rechecked on loc-nixos and on the desktop.
 
 ## Checks only the desktop can do

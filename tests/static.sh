@@ -348,6 +348,20 @@ qs_backend() {
   return "$rc"
 }
 
+# The gate of panels/shell/reload, run for real both ways: this tree passes, and a copy whose shell.qml freezes in a Timer
+# 2 s after loading fails. bash: no /usr/bin/env in the build sandbox.
+shell_alive() {
+  local p=sway/.config/sway/panels dir=$tmp/frozen-panels
+  bash "$p/shell/reload" --check || return 1
+  cp -r "$p" "$dir" && chmod -R u+w "$dir" || return 1
+  sed -i 's/^ShellRoot {$/ShellRoot {\n  Timer { interval: 2000; running: true; onTriggered: { while (true) {} } }/' "$dir/shell.qml"
+  grep -q 'while (true)' "$dir/shell.qml" || { echo "frozen copy not made: shell.qml changed shape" && return 1; }
+  if bash "$dir/shell/reload" --check 2>/dev/null; then
+    echo "a shell.qml stuck in a JavaScript loop passed the check"
+    return 1
+  fi
+}
+
 # `nix fmt` would change nothing: treefmt (treefmt.nix) on a writable copy, the diff shown when it would.
 format_check() {
   local src=$tmp/fmt d
@@ -382,6 +396,7 @@ step qmllint qml_lint
 step panels-load panels_load
 step lock-reload lock_reload
 step qs-backend qs_backend
+step shell-alive shell_alive
 step json json
 step sway-paths sway_paths
 step palette palette

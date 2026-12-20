@@ -21,6 +21,7 @@ in
     qt6.qtdeclarative
     quickshell
     grim # step lock-reload
+    util-linux # setsid: step shell-alive
     jq
     yq-go
     stow

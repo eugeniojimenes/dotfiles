@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Apply edits under panels/ to the always-on process (../shell.qml). It never reloads on its own: a draft stuck in a
+# JavaScript loop would freeze the notification popups with it. Spec: docs/specs/shell-reload.md.
+#   reload           check the edited tree, then reload the live process (its notification history stays)
+#   reload --check   check only, nothing live touched: bin/check runs it
+# Check = this tree's shell.qml loads in a headless Sway and keeps answering IPC for 5 s. Fails = live one untouched.
+
+qml=$(cd "${0%/*}/.." && pwd)/shell.qml
+live=~/.config/sway/panels/shell.qml # as shell/run starts it: IPC finds the instance by this path
+
+# Own HOME, runtime dir and no D-Bus: nothing reaches the live session (notification service, IPC, modes file). exec:
+# always called in a subshell (`&`, `$()`), so the PID seen is the command itself.
+isolated() { exec env -i PATH="$PATH" LANG=C.UTF-8 HOME="$tmp" XDG_RUNTIME_DIR="$run" DBUS_SESSION_BUS_ADDRESS=disabled: "$@"; }
+
+check() {
+  local tmp run sock='' sp q _ i
+  tmp=$(mktemp -d)
+  run=$tmp/run
+  mkdir -m 700 "$run"
+  printf 'output HEADLESS-1 resolution 1920x1080\n' >"$tmp/sway.cfg"
+  isolated WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 setsid sway -c "$tmp/sway.cfg" >"$tmp/sway.log" 2>&1 &
+  sp=$!
+  disown
+  # Whole process groups (Quickshell runs the shell in a child of the PID started), SIGKILL (a frozen event loop runs
+  # no TERM handler). Disowned: no "Killed" job notice.
+  trap 'kill -KILL -- "-$sp" ${q:+"-$q"} 2>/dev/null; rm -rf "$tmp"' RETURN
+  for _ in $(seq 100); do
+    for sock in "$run"/sway-ipc.*; do [[ -S $sock ]] && break 2; done
+    sock=''
+    kill -0 "$sp" 2>/dev/null || break
+    sleep 0.1
+  done
+  [[ -n $sock ]] || {
+    echo "reload: headless Sway did not start" >&2
+    return 1
+  }
+  isolated WAYLAND_DISPLAY=wayland-1 SWAYSOCK="$sock" QT_QPA_PLATFORM=wayland setsid quickshell -p "$qml" >"$tmp/qs.log" 2>&1 &
+  q=$!
+  disown
+  for _ in $(seq 100); do
+    grep -q 'Configuration Loaded' "$tmp/qs.log" && break
+    kill -0 "$q" 2>/dev/null || break
+    sleep 0.1
+  done
+  if ! grep -q 'Configuration Loaded' "$tmp/qs.log"; then
+    echo "reload: $qml did not load (stuck at start, or an error):" >&2
+    grep -E 'ERROR|caused' "$tmp/qs.log" >&2
+    return 1
+  fi
+  for i in 1 2 3 4 5; do
+    sleep 1
+    [[ $(isolated WAYLAND_DISPLAY=wayland-1 timeout 2 quickshell ipc -p "$qml" call shell ping 2>/dev/null) == ok ]] && continue
+    echo "reload: $qml stopped answering ${i}s after loading (a JavaScript loop?)" >&2
+    return 1
+  done
+}
+
+case ${1-} in
+  --check) check ;;
+  '')
+    check || exit 1
+    # Answers nothing when it took the call; "Target not found." (exit 0) or no instance = not reloaded.
+    out=$(quickshell ipc -p "$live" call shell reload 2>&1) && [[ -z $out ]] && exit 0
+    echo "reload: the live process did not reload: ${out:-no answer}" >&2
+    exit 1
+    ;;
+  *)
+    sed -n '4,5p' "$0" | sed 's/^# \?//' >&2
+    exit 2
+    ;;
+esac

@@ -96,3 +96,32 @@ $saver quickshell -p $panels/screensaver.qml"
   run calls
   assert_line 'swaymsg -t get_outputs'
 }
+
+@test "shell: answers over IPC: left alone, nothing ended" {
+  stub quickshell ok
+  run "$rescue" shell
+  assert_success
+  assert_output 'rescue: the shell answers, left alone'
+  run calls
+  refute_output --partial pkill
+  refute_output --partial swaymsg
+}
+
+@test "shell: no IPC answer: SIGKILL by exact command line, shell/run still up starts it again" {
+  stub quickshell --rc 1
+  stub pgrep --rc 0
+  run "$rescue" shell
+  assert_success
+  run calls
+  assert_line "pkill -9 -fx quickshell -p $panels/shell.qml"
+  refute_output --partial swaymsg
+}
+
+@test "shell: no IPC answer and no shell/run: Sway starts shell/run" {
+  stub quickshell --rc 1
+  run "$rescue" shell
+  assert_success
+  run calls
+  assert_line "pkill -9 -fx quickshell -p $panels/shell.qml"
+  assert_line "swaymsg -q exec $panels/shell/run"
+}
