@@ -58,6 +58,7 @@ switch() {
     running && pkill -f "$match"
   fi
   "${0%/*}/bar-poke" 11
+  "${0%/*}/bar-refresh" nightlight
   "${0%/*}/osd" switch nightlight "$1"
 }
 

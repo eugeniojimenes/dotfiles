@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Tell the Quickshell bar a toggle changed: it runs `bin/NAME status` again (panels/bar/Bar.qml). Spec: docs/specs/bar.md.
+#   bar-refresh NAME   NAME = record | idle | nightlight
+# Both bars: the live one (panels/shell.qml) and the draft (panels/bar-dev.qml). One not running, or with no bar yet,
+# answers with an error: ignored, the caller never fails because of the bar.
+
+case ${1-} in
+  record | idle | nightlight) ;;
+  *)
+    sed -n '3p' "$0" | sed 's/^# \?//'
+    exit 2
+    ;;
+esac
+for qml in ~/.config/sway/panels/shell.qml ~/.config/sway/panels/bar-dev.qml; do
+  quickshell ipc -p "$qml" call bar refresh "$1" >/dev/null 2>&1
+done
+exit 0

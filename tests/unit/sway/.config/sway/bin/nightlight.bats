@@ -18,7 +18,9 @@ popup() { echo "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call osd s
   assert_success
   run calls
   assert_output "$(printf '%s\n' 'pgrep -f (^|/)gammastep -m wayland -O' 'pgrep -f (^|/)gammastep -m wayland -O' \
-    'swaymsg -t get_tree' 'setsid -f sh -c gammastep -m wayland -O 5500; rc=$?; echo "$(date +%T) exit $rc"' 'pgrep -f ^waybar ' 'kill -s RTMIN+11 4242' "$(popup on)")"
+    'swaymsg -t get_tree' 'setsid -f sh -c gammastep -m wayland -O 5500; rc=$?; echo "$(date +%T) exit $rc"' 'pgrep -f ^waybar ' 'kill -s RTMIN+11 4242' \
+    "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call bar refresh nightlight" \
+    "quickshell ipc -p $HOME/.config/sway/panels/bar-dev.qml call bar refresh nightlight" "$(popup on)")"
 }
 
 @test "toggle when on: gammastep ended, nothing new starts, popup" {

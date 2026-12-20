@@ -22,6 +22,7 @@ case ${1-} in
     pkill -x swayidle
     setsid -f swayidle -w "${mode[@]}" "${always[@]}" >/dev/null 2>&1
     "${0%/*}/bar-poke" 10
+    "${0%/*}/bar-refresh" idle
     # Popup: the bar icon alone gives no sign when it goes away.
     "${0%/*}/osd" switch awake "$now"
     ;;

@@ -11,7 +11,10 @@
 pidfile=${XDG_RUNTIME_DIR:-/tmp}/sway-record.pid
 bin=${0%/*}
 
-poke() { "$bin/bar-poke" 9; }
+poke() {
+  "$bin/bar-poke" 9
+  "$bin/bar-refresh" record
+}
 
 # PID file alone is not enough: after a crash the PID may belong to another process by now.
 running() {

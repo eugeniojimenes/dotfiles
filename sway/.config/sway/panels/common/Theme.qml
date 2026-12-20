@@ -15,6 +15,6 @@ QtObject {
   readonly property color error: "#f38ba8"
   readonly property color track: "#313244"
   readonly property color playing: "#89dceb" // waybar track while it plays
-  readonly property color yellow: "#f9e2af" // bar binding mode (resize)
+  readonly property color yellow: "#f9e2af" // bar: binding mode (resize), toggle icons that are on
   readonly property string font: "JetBrainsMono Nerd Font"
 }

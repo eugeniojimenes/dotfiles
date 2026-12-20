@@ -22,6 +22,8 @@ setup() {
   run calls
   assert_output "$(printf '%s\n' "pgrep -f ^swayidle -w before-sleep" 'pkill -x swayidle' \
     "setsid -f swayidle -w $ALWAYS" 'pgrep -f ^waybar ' 'kill -s RTMIN+10 4242' \
+    "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call bar refresh idle" \
+    "quickshell ipc -p $HOME/.config/sway/panels/bar-dev.qml call bar refresh idle" \
     "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call osd switched awake on")"
 }
 

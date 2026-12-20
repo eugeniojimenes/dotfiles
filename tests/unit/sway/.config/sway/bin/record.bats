@@ -40,8 +40,10 @@ fake_recording() {
   run calls
   assert_line --regexp "^wf-recorder -g 10,10 20x20 -f $BATS_TEST_TMPDIR/videos/Screenrecords/recording-[0-9_-]+\.mp4$"
   assert_line --regexp "^notify-send -a Recording Recording saved $BATS_TEST_TMPDIR/videos/Screenrecords/recording-"
-  # Waybar poked once when it starts and once when it ends.
+  # Both bars told once when it starts and once when it ends.
   [[ $(grep -c '^kill -s RTMIN+9 4242$' "$STUBS/calls") == 2 ]]
+  [[ $(grep -c "^quickshell ipc -p $HOME/.config/sway/panels/shell.qml call bar refresh record$" "$STUBS/calls") == 2 ]]
+  [[ $(grep -c "^quickshell ipc -p $HOME/.config/sway/panels/bar-dev.qml call bar refresh record$" "$STUBS/calls") == 2 ]]
 }
 
 @test "while recording: notifications hidden and floating box, both undone at the end" {
@@ -50,7 +52,8 @@ fake_recording() {
   echo 'until grep -q recording.qml "$STUBS/calls"; do sleep 0.01; done; echo video >"${@: -1}"' >"$STUBS/wf-recorder.sh"
   run "$SWAY/bin/record" area
   assert_success
-  run grep -E '^(wf-recorder|quickshell|notify-send) ' "$STUBS/calls"
+  # Bar refreshes left out: the area test counts them.
+  run grep -E '^(wf-recorder|quickshell (-p|ipc .* call notifications)|notify-send) ' "$STUBS/calls"
   assert_line --index 0 "$QS modeOn recording"
   assert_line --index 1 --regexp '^wf-recorder '
   assert_line --index 2 "quickshell -p $SWAY/bin/../panels/recording.qml"
