@@ -12,7 +12,7 @@ The files in `claude-code/.claude/` are prompt text, not documentation. Its skil
 
 ## Linking file by file
 
-Stow links this module file by file instead of linking the whole directory, because `~/.claude/` already holds runtime state that is not tracked: `plugins/`, `projects/`, `ide/`, `settings.local.json`. That state stays out of the repo because stow never links the directory itself. No `.gitignore` entry does that work.
+Stow links this module file by file instead of linking the whole directory, because `~/.claude/` already holds runtime state that is not tracked: `plugins/`, `projects/`, `ide/`, `settings.local.json`. That state stays out of the repo because stow never links the directory itself. No `.gitignore` entry does that work. The one exception is `skills/`, which stow links as a single directory, so anything Claude Code writes into `~/.claude/skills/` lands inside the repo.
 
 Claude Code also treats `claude-code/.claude/` as a project settings directory when a session starts anywhere under `claude-code/`, and writes its `settings.json` there. `.gitignore` therefore ignores everything in that directory except the files the module ships. Claude Code also syncs the claude.ai account's skills into `skills/synced/`, which is ignored for the same reason.
 

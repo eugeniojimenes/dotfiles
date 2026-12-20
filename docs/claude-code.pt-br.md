@@ -12,7 +12,7 @@ Os arquivos em `claude-code/.claude/` são texto de prompt, não documentação.
 
 ## Link arquivo por arquivo
 
-O stow linka este módulo arquivo por arquivo em vez de linkar a pasta inteira, porque `~/.claude/` já guarda estado de execução que não é rastreado: `plugins/`, `projects/`, `ide/`, `settings.local.json`. Esse estado fica fora do repo porque o stow nunca linka a pasta em si. Nenhuma entrada do `.gitignore` faz esse trabalho.
+O stow linka este módulo arquivo por arquivo em vez de linkar a pasta inteira, porque `~/.claude/` já guarda estado de execução que não é rastreado: `plugins/`, `projects/`, `ide/`, `settings.local.json`. Esse estado fica fora do repo porque o stow nunca linka a pasta em si. Nenhuma entrada do `.gitignore` faz esse trabalho. A exceção é `skills/`, que o stow linka como uma pasta só, então tudo que o Claude Code grava em `~/.claude/skills/` cai dentro do repo.
 
 O Claude Code também trata `claude-code/.claude/` como pasta de configurações de projeto quando uma sessão começa em qualquer lugar dentro de `claude-code/`, e grava o `settings.json` dele ali. Por isso o `.gitignore` ignora tudo nessa pasta, menos os arquivos que o módulo entrega. O Claude Code também sincroniza as skills da conta do claude.ai em `skills/synced/`, que é ignorada pelo mesmo motivo.
 
