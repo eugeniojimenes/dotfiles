@@ -10,12 +10,30 @@ setup() {
 
 status() { "$REPO/claude-code/.claude/statusline-command.sh" <<<"$input"; }
 
-@test "caveman badge for any mode name, upper-cased" {
-  for mode in full caveman wenyan-ultra; do
+@test "caveman badge: bare for the default mode, upper-cased suffix for any other, none for off" {
+  echo caveman >"$CLAUDE_CONFIG_DIR/.caveman-active"
+  run status
+  assert_output --partial "[CAVEMAN]"
+  for mode in ultracave wenyan-ultra; do
     echo "$mode" >"$CLAUDE_CONFIG_DIR/.caveman-active"
     run status
     assert_output --partial "[CAVEMAN:${mode^^}]"
   done
+  echo off >"$CLAUDE_CONFIG_DIR/.caveman-active"
+  run status
+  refute_output --partial CAVEMAN
+}
+
+@test "caveman: this session's mode file wins over the shared flag" {
+  echo caveman >"$CLAUDE_CONFIG_DIR/.caveman-active"
+  mkdir -p "$CLAUDE_CONFIG_DIR/.caveman-sessions"
+  echo ultracave >"$CLAUDE_CONFIG_DIR/.caveman-sessions/s-1.mode"
+  input='{"session_id":"s-1","workspace":{"current_dir":"/nowhere"}}'
+  run status
+  assert_output --partial "[CAVEMAN:ULTRACAVE]"
+  input='{"session_id":"../s-1","workspace":{"current_dir":"/nowhere"}}'
+  run status
+  assert_output --partial "[CAVEMAN]"
 }
 
 @test "caveman mode sanitized: only a-z 0-9 -, 64 bytes at most" {
@@ -46,6 +64,18 @@ status() { "$REPO/claude-code/.claude/statusline-command.sh" <<<"$input"; }
   echo evil >"$CLAUDE_CONFIG_DIR/.ponytail-active"
   run status
   refute_output --partial PONYTAIL
+}
+
+@test "ponytail: this project's mode file wins over the shared flag" {
+  echo full >"$CLAUDE_CONFIG_DIR/.ponytail-active"
+  mkdir -p "$CLAUDE_CONFIG_DIR/ponytail-modes"
+  echo ultra >"$CLAUDE_CONFIG_DIR/ponytail-modes/$(printf /proj | sha256sum | cut -d' ' -f1)"
+  input='{"workspace":{"current_dir":"/nowhere","project_dir":"/proj"}}'
+  run status
+  assert_output --partial "[PONYTAIL:ULTRA]"
+  input='{"workspace":{"current_dir":"/nowhere","project_dir":"/other"}}'
+  run status
+  assert_output --partial "[PONYTAIL:FULL]"
 }
 
 @test "flags read from ~/.claude when CLAUDE_CONFIG_DIR is unset" {

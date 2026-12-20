@@ -48,30 +48,42 @@ if [ -n "$used" ]; then
   parts+=("$(printf "${color}ctx:%d%%\033[0m" "$used_int")")
 fi
 
-# Caveman badge. Always show mode suffix (e.g. [CAVEMAN:FULL]).
-caveman_flag="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.caveman-active"
-if [ -f "$caveman_flag" ] && [ ! -L "$caveman_flag" ]; then
-  caveman_mode=$(head -c 64 "$caveman_flag" 2>/dev/null | tr -d '\n\r' | tr '[:upper:]' '[:lower:]')
-  caveman_mode=$(printf '%s' "$caveman_mode" | tr -cd 'a-z0-9-')
-  # No allowlist: mode names change between plugin versions (4.x writes "caveman"); sanitized above.
-  if [ -n "$caveman_mode" ]; then
-    suffix=$(printf '%s' "$caveman_mode" | tr '[:lower:]' '[:upper:]')
-    parts+=("$(printf '\033[38;5;172m[CAVEMAN:%s]\033[0m' "$suffix")")
-  fi
-fi
+# Mode flags of the caveman and ponytail plugins. Both keep one live mode per session (caveman) or project
+# (ponytail) beside a shared flag the last writer wins, so concurrent sessions read their own file first.
+cfg="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+session_id=$(echo "$input" | jq -r '.session_id // ""')
+# The id becomes a path: anything outside [A-Za-z0-9_-] or over 128 chars = no per-session file.
+case "$session_id" in *[!A-Za-z0-9_-]*) session_id="" ;; esac
+[ "${#session_id}" -gt 128 ] && session_id=""
+project_dir=$(echo "$input" | jq -r '.workspace.project_dir // ""')
 
-# Ponytail badge. Mirror of caveman block (flag written by ponytail-activate.js).
-ponytail_flag="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.ponytail-active"
-if [ -f "$ponytail_flag" ] && [ ! -L "$ponytail_flag" ]; then
-  ponytail_mode=$(head -c 64 "$ponytail_flag" 2>/dev/null | tr -d '\n\r' | tr '[:upper:]' '[:lower:]')
-  ponytail_mode=$(printf '%s' "$ponytail_mode" | tr -cd 'a-z0-9-')
-  case "$ponytail_mode" in
-    lite | full | ultra)
-      suffix=$(printf '%s' "$ponytail_mode" | tr '[:lower:]' '[:upper:]')
-      parts+=("$(printf '\033[38;5;108m[PONYTAIL:%s]\033[0m' "$suffix")")
-      ;;
-  esac
+# First 64 bytes, lower-cased, only a-z 0-9 -: blocks terminal escapes. Missing file or symlink = empty.
+read_flag() {
+  [ -f "$1" ] && [ ! -L "$1" ] || return 0
+  head -c 64 "$1" 2>/dev/null | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9-'
+}
+
+caveman_flag="$cfg/.caveman-active"
+if [ -n "$session_id" ] && [ -f "$cfg/.caveman-sessions/$session_id.mode" ]; then
+  caveman_flag="$cfg/.caveman-sessions/$session_id.mode"
 fi
+# No allowlist: mode names change between plugin versions. Default mode `caveman` = bare badge.
+caveman_mode=$(read_flag "$caveman_flag")
+case "$caveman_mode" in
+  '' | off) ;;
+  caveman) parts+=("$(printf '\033[38;5;172m[CAVEMAN]\033[0m')") ;;
+  *) parts+=("$(printf '\033[38;5;172m[CAVEMAN:%s]\033[0m' "${caveman_mode^^}")") ;;
+esac
+
+ponytail_flag="$cfg/.ponytail-active"
+if [ -n "$project_dir" ]; then
+  project_flag="$cfg/ponytail-modes/$(printf '%s' "$project_dir" | sha256sum | cut -d' ' -f1)"
+  [ -f "$project_flag" ] && ponytail_flag=$project_flag
+fi
+ponytail_mode=$(read_flag "$ponytail_flag")
+case "$ponytail_mode" in
+  lite | full | ultra) parts+=("$(printf '\033[38;5;108m[PONYTAIL:%s]\033[0m' "${ponytail_mode^^}")") ;;
+esac
 
 # Join with separator
 printf '%s' "${parts[0]}"
