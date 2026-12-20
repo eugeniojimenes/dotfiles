@@ -271,3 +271,14 @@ fwupdmgr get-updates"
   assert_output --partial "git commit flake.lock -m 'build(nixos): flake update'"
   assert_output --partial "git commit lazyvim/.config/nvim/lazy-lock.json -m 'build(lazyvim): plugin update'"
 }
+
+@test "log: the run's output also kept in the state dir, its path in the summary" {
+  release 100 9
+  release 200 3
+  run "$r/bin/update"
+  assert_success
+  assert_line "full output of this run: $XDG_STATE_HOME/dotfiles/update.log"
+  run cat "$XDG_STATE_HOME/dotfiles/update.log"
+  assert_line 'locking nixos-26.05.200.ab200'
+  assert_line '== summary'
+}

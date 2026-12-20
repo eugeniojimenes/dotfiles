@@ -5,7 +5,8 @@
 #   --pause   wait for Enter at the end (System > Update in the menu runs it in a floating terminal)
 # Steps: system (channel release >= 2 days old, or a younger one fixing a CVE of CVSS >= 7 in this system; then
 # bin/check, build, nvd diff), mise (7-day minimum_release_age, mise config), nvim plugins, firmware (report
-# only); tmux plugins come from nixpkgs with the system. Spec: docs/specs/update.md.
+# only); tmux plugins come from nixpkgs with the system. Output of the last run: ~/.local/state/dotfiles/update.log.
+# Spec: docs/specs/update.md.
 
 set -uo pipefail
 
@@ -35,6 +36,14 @@ for arg; do
   esac
 done
 ((pause)) && trap 'read -rp "Enter to close " _' EXIT
+# Last run's output kept (an agent asked about "the update I ran" reads it), in the state dir: survives the reboot a
+# kernel change asks for. tee ignores Ctrl-C, so the cleanup output after it still lands and the script never dies of
+# a closed pipe before restoring flake.lock.
+log=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/update.log
+mkdir -p "${log%/*}" && exec > >(
+  trap '' INT TERM HUP
+  exec tee "$log"
+) 2>&1
 
 # The repo this script lives in, wherever it starts: the menu starts it in ~.
 top=$(git -C "${0%/*}" rev-parse --show-toplevel) || exit 1
@@ -60,6 +69,7 @@ summary() {
     echo "commit: git commit lazyvim/.config/nvim/lazy-lock.json -m 'build(lazyvim): plugin update'"
   [[ -n $changed ]] || echo "no lock file changed"
   echo "then: the tests/manual.md items of what changed, recorded with bin/manual-pass"
+  echo "full output of this run: $log"
 }
 # Stop early. flake.lock goes back while it points at a release not built yet; once something is done (a built
 # system, a changed lock file) the summary still says how to apply and commit it.

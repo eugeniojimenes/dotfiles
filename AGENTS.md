@@ -29,6 +29,7 @@ nix build .#nixosConfigurations.loc-nixos.config.system.build.toplevel
 nix store diff-closures /run/current-system ./result
 sudo nixos-rebuild switch --flake ~/dotfiles   # owner runs it; host picked by hostname
 bin/update [--now]                             # all sources; nixpkgs release >= 2 days old (CVE >= 7 skips), bin/check, build, nvd diff; owner applies
+                                               # last run's output: ~/.local/state/dotfiles/update.log (owner says "ran bin/update" = read it)
 mise install                                   # after stowing mise
 dotfiles-doctor [--fix]                        # health check, --fix = safe repairs only
 ```
