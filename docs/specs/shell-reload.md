@@ -1,6 +1,6 @@
 # Shell reload
 
-Files: `sway/.config/sway/panels/shell.qml` (the always-on Quickshell process, with its `shell` IPC target), `sway/.config/sway/panels/shell/reload`, `sway/.config/sway/panels/shell/run` (starts it, sway autostart).
+Files: `sway/.config/sway/panels/shell.qml` (the always-on Quickshell process, with its `shell` IPC target), `sway/.config/sway/panels/shell/reload`, `sway/.config/sway/panels/shell/run` (starts it, sway autostart, and records its pragma lines).
 
 ## Purpose
 
@@ -14,3 +14,5 @@ Files: `sway/.config/sway/panels/shell.qml` (the always-on Quickshell process, w
 4. An unknown argument prints the usage on stderr and exits 2. Test: `tests/unit/sway/.config/sway/panels/shell/reload.bats: "unknown argument: usage on stderr, exit 2, nothing runs"`
 5. When the check fails, `reload` exits 1 and never asks the live process to reload. Test: `tests/unit/sway/.config/sway/panels/shell/reload.bats: "check fails (no headless Sway): exit 1, the live process is never asked to reload"`
 6. When the check passes, the live process reloads: the edit shows, and the notifications in the centre are still listed, no longer counted as unread. A live process that does not take the call (no instance, or `Target not found.`) makes `reload` say so and exit 1. Test: manual
+7. `shell/run` records the `//@ pragma` lines of `shell.qml` in `$XDG_RUNTIME_DIR/sway-shell-pragmas` each time it starts the process. Test: `tests/unit/sway/.config/sway/panels/shell/run.bats: "start: the pragma lines of shell.qml recorded in the runtime dir, then Quickshell runs it"`, `tests/unit/sway/.config/sway/panels/shell/run.bats: "already running: nothing recorded, no second instance"`
+8. Pragmas apply only when the process starts, so a reload would drop a change to them without a word (the tray menus of `UseQApplication` stayed off that way on 2026-12-20). When the pragma lines differ from the recorded ones, or none were recorded, `reload` refuses before the check, exits 1 and prints the command that restarts the process, saying that the notification history is lost. Test: `tests/unit/sway/.config/sway/panels/shell/reload.bats: "pragma lines changed since the live process started: refused before the check, restart named"`, `tests/unit/sway/.config/sway/panels/shell/reload.bats: "start of the live process not recorded: refused the same way"`

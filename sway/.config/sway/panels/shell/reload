@@ -2,6 +2,8 @@
 # Apply edits under panels/ to the always-on process (../shell.qml). It never reloads on its own: a draft stuck in a
 # JavaScript loop would freeze the notification popups with it. Spec: docs/specs/shell-reload.md.
 #   reload           check the edited tree, then reload the live process (its notification history stays)
+#                    refused when the `//@ pragma` lines differ from the live process's start (./run records them):
+#                    pragmas apply only at start, a reload would drop the change silently
 #   reload --check   check only, nothing live touched: bin/check runs it
 # Check = this tree's shell.qml loads in a headless Sway and keeps answering IPC for 5 s. Fails = live one untouched.
 
@@ -58,6 +60,13 @@ check() {
 case ${1-} in
   --check) check ;;
   '')
+    pragmas=${XDG_RUNTIME_DIR:?}/sway-shell-pragmas # written by ./run at each start
+    if [[ ! -f $pragmas || $(grep '^//@ pragma' "$qml") != "$(cat "$pragmas")" ]]; then
+      echo "reload: the //@ pragma lines differ from the live process's start (or its start was not recorded):" >&2
+      echo "reload: they apply only at start; restart it instead, the notification history is lost:" >&2
+      echo "reload:   pkill -fx 'quickshell -p $live'   (shell/run starts it again)" >&2
+      exit 1
+    fi
     check || exit 1
     # Answers nothing when it took the call; "Target not found." (exit 0) or no instance = not reloaded.
     out=$(quickshell ipc -p "$live" call shell reload 2>&1) && [[ -z $out ]] && exit 0
@@ -65,7 +74,7 @@ case ${1-} in
     exit 1
     ;;
   *)
-    sed -n '4,5p' "$0" | sed 's/^# \?//' >&2
+    sed -n '4,7p' "$0" | sed 's/^# \?//' >&2
     exit 2
     ;;
 esac
