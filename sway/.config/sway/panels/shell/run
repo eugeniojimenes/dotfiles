@@ -1,6 +1,7 @@
 #!/bin/sh
 # Always-on Quickshell process (sway autostart): the notification daemon and its popups, see ../shell.qml.
-# Started again when it crashes, so notifications never stay without a server; a clean exit (0) ends the loop.
+# Started again when it crashes, so notifications never stay without a server; a clean exit (0) or Sway exiting
+# ends the loop.
 # One instance only: a second one could not own the D-Bus name but would still answer `dnd` over IPC.
 # Pragma lines of each start recorded: they apply only at start, so ./reload refuses edits that change them.
 qml=$HOME/.config/sway/panels/shell.qml
@@ -9,4 +10,9 @@ pgrep -fx "quickshell -p $qml" >/dev/null && exit 0
 until
   grep '^//@ pragma' "$qml" >"$pragmas"
   quickshell -p "$qml"
-do sleep 2; done
+do
+  sleep 2
+  # Sway gone (logout): its IPC socket goes with it. A loop that outlives its session would start Quickshell with the
+  # old SWAYSOCK, and the next session's run would find it running and step aside.
+  [ -e "${SWAYSOCK-}" ] || exit 0
+done
