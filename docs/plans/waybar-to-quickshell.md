@@ -1,6 +1,6 @@
 # Replace waybar with a Quickshell bar
 
-Status: in progress. Written 2026-12-18 on loc-nixos, waybar 0.16.0 and Quickshell 0.3.2. Decisions taken on 2026-12-19 are under "Decisions", and the preparation steps 0a to 0c are done.
+Status: in progress. Written 2026-12-18 on loc-nixos, waybar 0.16.0 and Quickshell 0.3.2. Decisions taken on 2026-12-19 are under "Decisions", the preparation steps 0a to 0c and step 1 are done.
 
 ## Why
 
@@ -66,11 +66,12 @@ Taken on 2026-12-19, with the reasons in the conversation that led to them:
 Each step ships on its own and leaves a working desktop.
 
 0. Done on 2026-12-19. (a) The always-on panels render in software, about 13 MB less each. (b) `panels/shell.qml` became the always-on root and runs the notification daemon from `panels/notifications/Notifications.qml`. (c) `panels/shell.qml` stopped reloading on file changes, `panels/shell/reload` applies edits after a headless check, and `rescue shell` recovers a frozen process.
-1. Bar skeleton: `panels/bar/Bar.qml` with one `PanelWindow` per screen, the menu button, workspaces, mode and the clock, run by `quickshell -p ~/.config/sway/panels/bar-dev.qml` while waybar keeps running from autostart, to compare both. The bar works without the notification daemon (DND shows as off).
+1. Done on 2026-12-20. Bar skeleton: `panels/bar/Bar.qml` with one `PanelWindow` per screen, the menu button, workspaces, mode and the clock, run by `quickshell -p ~/.config/sway/panels/bar-dev.qml` while waybar keeps running from autostart, to compare both. The bar works without the notification daemon (DND shows as off).
 2. Indicators: record, idle, night light, DND and HDR with their clicks, the off ones revealed on hover to the left of the clock, and the clock fixed in place. The scripts get the IPC refresh line next to their `bar-poke` line, so both bars keep working.
 3. Right side: media, tray, bell, network, Bluetooth, volume, display, power profile and battery, each opening its panel as now.
 4. Switch: `panels/shell.qml` gets its `Bar {}` line and `panels/bar-dev.qml` stays for later edits, waybar leaves autostart and `nixos/common.nix`, and `waybar.jsonc`, `waybar.css` and `bin/bar-poke` with its calls are deleted. The `json` static step drops `waybar.jsonc`, and the colour and path scans in `tests/static.sh` stop reading the waybar files.
 5. Docs and tests: `docs/specs/bar-indicators.md` becomes a bar spec, and every spec and doc that names waybar is updated (`grep -rln waybar docs harness tests README.md` lists them), with the en and pt-br pairs. The manual rows are rechecked on loc-nixos and on the desktop.
+6. Look: the owner reviews the bar's look and the changes go in through `panels/bar-dev.qml`, then `panels/shell/reload`. Open items from step 1: tooltips (waybar shows one on the menu button and the full date on the clock; Quickshell needs a `PopupWindow` for them), the focused workspace in bold as in waybar, and the bar size per screen PPI (`ShellScreen.physicalPixelDensity`), checked on the desktop.
 
 ## Checks only the desktop can do
 
