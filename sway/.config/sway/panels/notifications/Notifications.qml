@@ -11,7 +11,8 @@ import "notify.mjs" as Notify
 // IPC: `quickshell ipc -p ~/.config/sway/panels/shell.qml call notifications <function>`.
 // Every notification stays tracked after its popup is gone, up to Notify.HISTORY_MAX: the notification centre (Centre,
 // toggled by ./toggle) lists them and can still run their actions. Modes survive a restart of the process through a
-// file in $XDG_RUNTIME_DIR; the waybar bell (`dnd status`) is poked on every change.
+// file in $XDG_RUNTIME_DIR; the waybar bell (`dnd status`) is poked on every change, and the Quickshell bar's bell reads
+// its state from another file written at the same time (also in ../bar-dev.qml, another process).
 Scope {
   id: root
 
@@ -36,8 +37,11 @@ Scope {
     if (Notify.screenHidden(modes)) for (const n of popups.slice()) hidePopup(n)
   }
 
-  // Waybar bell, signal 8 (see bin/dnd, bin/bar-poke).
-  function poke() { Quickshell.execDetached([Quickshell.env("HOME") + "/.config/sway/bin/bar-poke", "8"]) }
+  // Bells: waybar's through signal 8 (see bin/dnd, bin/bar-poke), the Quickshell bar's through bellFile.
+  function poke() {
+    bellFile.setText(JSON.stringify(Notify.bell(modes, unread)))
+    Quickshell.execDetached([Quickshell.env("HOME") + "/.config/sway/bin/bar-poke", "8"])
+  }
 
   function openCenter() {
     seenAt = Date.now()
@@ -120,6 +124,14 @@ Scope {
     id: modesFile
     path: Quickshell.env("XDG_RUNTIME_DIR") + "/sway-notification-modes"
     blockLoading: true
+    atomicWrites: false
+    printErrors: false
+  }
+
+  // Read by ../bar/Bar.qml: Notify.bell's JSON (text, tooltip, class), rewritten on every change of modes or unread.
+  FileView {
+    id: bellFile
+    path: Quickshell.env("XDG_RUNTIME_DIR") + "/sway-notification-bell"
     atomicWrites: false
     printErrors: false
   }

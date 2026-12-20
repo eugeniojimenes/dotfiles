@@ -2,18 +2,32 @@ import QtQuick
 import Quickshell
 import Quickshell.I3
 import Quickshell.Io
+import Quickshell.Services.Mpris
 import Quickshell.Wayland
 import "../common"
 import "indicators.mjs" as Indicators
+import "modules.mjs" as Modules
+import "../sound/sound.mjs" as Sound
 
 // Top bar, one per screen: menu button, that screen's workspaces and the binding mode on the left, the clock in the
-// middle of the screen whatever the left side holds, the toggle icons (indicators.mjs) left of the clock. Runs in panels/shell.qml, or alone in panels/bar-dev.qml while it
+// middle of the screen whatever the left side holds, the toggle icons (indicators.mjs) left of the clock, the status
+// modules (Status.qml) on the right. Runs in panels/shell.qml, or alone in panels/bar-dev.qml while it
 // is written. Spec: docs/specs/bar.md.
 Scope {
   id: bar
 
   property string mode: "default" // Sway binding mode; "default" = none shown
   property var on: ({}) // indicator name -> on
+  property var bell: ({ text: "󰂚", class: "idle" }) // Notify.bell's JSON, from the daemon's file
+  property string chosen: "" // player picked in the sound panel (bin/media pick), "" = follow the playing one
+  property var wasPlaying: [] // instances playing at the last change
+  readonly property var playingNow: Mpris.players.values.filter(p => p.isPlaying).map(Sound.instance)
+  readonly property var player: Sound.mediaPlayer(Mpris.players.values, chosen)
+
+  onPlayingNowChanged: {
+    if (Modules.clearsPick(wasPlaying, playingNow, chosen)) pickFile.setText("")
+    wasPlaying = playingNow
+  }
 
   // Path under $HOME, written out so static step sway-paths checks it exists.
   function run(path, args) {
@@ -91,6 +105,38 @@ Scope {
     onLoadFailed: bar.setOn("dnd", false)
   }
 
+  // Bell state, written by the notification daemon on each change (notifications/Notifications.qml). Missing file =
+  // the daemon never ran: plain bell.
+  FileView {
+    path: Quickshell.env("XDG_RUNTIME_DIR") + "/sway-notification-bell"
+    blockLoading: true
+    printErrors: false
+    watchChanges: true
+    onFileChanged: reload()
+    onLoaded: {
+      try {
+        bar.bell = JSON.parse(text())
+      } catch (e) {
+        bar.bell = { text: "󰂚", class: "idle" }
+      }
+    }
+    onLoadFailed: bar.bell = { text: "󰂚", class: "idle" }
+  }
+
+  // The pick, shared with bin/media and the sound panel's media card.
+  FileView {
+    id: pickFile
+
+    path: Quickshell.env("XDG_RUNTIME_DIR") + "/sway-media-player"
+    blockLoading: true
+    atomicWrites: false
+    printErrors: false
+    watchChanges: true
+    onFileChanged: reload()
+    onLoaded: bar.chosen = text().trim()
+    onLoadFailed: bar.chosen = ""
+  }
+
   Variants {
     model: Quickshell.screens
 
@@ -154,6 +200,15 @@ Scope {
           textColor: Theme.base
           fill: Theme.yellow
         }
+      }
+
+      Status {
+        anchors {
+          right: parent.right
+          top: parent.top
+          bottom: parent.bottom
+        }
+        scope: bar
       }
 
       // Clock centred on the screen, not in the space the sides leave: it stays put when workspaces come and go, icons

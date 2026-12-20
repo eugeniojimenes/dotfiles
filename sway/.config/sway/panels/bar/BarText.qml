@@ -1,8 +1,8 @@
 import QtQuick
 import "../common"
 
-// One bar module: text (often a Nerd Font glyph) on an optional fill, full bar height. clickable = pointer cursor and
-// clicked().
+// One bar module: text (often a Nerd Font glyph) on an optional fill, full bar height. clickable = pointer cursor,
+// clicked(button) for the buttons in `buttons` (left only by default) and scrolled(up) for the wheel.
 Rectangle {
   id: module
 
@@ -13,8 +13,10 @@ Rectangle {
   property int leftPadding: 0
   property int rightPadding: 0
   property bool clickable: false
+  property int buttons: Qt.LeftButton
 
-  signal clicked()
+  signal clicked(int button)
+  signal scrolled(bool up)
 
   implicitWidth: label.implicitWidth + leftPadding + rightPadding
   height: parent ? parent.height : 26
@@ -34,7 +36,11 @@ Rectangle {
   MouseArea {
     anchors.fill: parent
     enabled: module.clickable
+    acceptedButtons: module.buttons
     cursorShape: Qt.PointingHandCursor
-    onClicked: module.clicked()
+    onClicked: mouse => module.clicked(mouse.button)
+    onWheel: wheel => {
+      if (wheel.angleDelta.y !== 0) module.scrolled(wheel.angleDelta.y > 0)
+    }
   }
 }
