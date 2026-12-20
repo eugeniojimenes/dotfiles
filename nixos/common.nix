@@ -93,7 +93,25 @@ in
     ];
   };
 
-  nixpkgs.config.allowUnfree = true;
+  nixpkgs = {
+    config.allowUnfree = true;
+    overlays = [
+      (_: prev: {
+        # HACK: sway leaves the seat with no keyboard when the active one goes away (fcitx5 destroys its virtual
+        # keyboard on every focus change), so Chromium-based apps launched then crash at start. Patch hands the seat
+        # to a keyboard with a keymap. Bug: docs/bugs/chromium-keymap-crash.md.
+        # TODO: drop the patch once sway ships a fix; the assert stops bin/update at each new sway to check.
+        sway-unwrapped =
+          assert lib.assertMsg (prev.sway-unwrapped.version == "1.12") ''
+            sway ${prev.sway-unwrapped.version}: check whether it fixes the keyboard-less seat
+            (docs/bugs/chromium-keymap-crash.md). Fixed = delete nixos/patches/sway-seat-keyboard.patch and this
+            overlay. Not fixed = refresh the patch and set the version here.'';
+          prev.sway-unwrapped.overrideAttrs (old: {
+            patches = old.patches ++ [ ./patches/sway-seat-keyboard.patch ];
+          });
+      })
+    ];
+  };
   nix = {
     # System = flake (flake.nix). nix-shell -p and <nixpkgs> follow the same pinned nixpkgs (nixosSystem sets it).
     settings.experimental-features = [

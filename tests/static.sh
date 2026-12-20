@@ -220,6 +220,34 @@ lock_reload() {
   fi
 }
 
+# Seat keyboard after the active one goes away (fcitx5 destroys its virtual keyboard on every focus change). Sway 1.12
+# left the seat with none: a client binding wl_keyboard then got enter and modifiers with no keymap, and Chromium-based
+# apps crashed at start (docs/bugs/chromium-keymap-crash.md). Same order with wtype: keyboard A stays, B types (so it
+# is the active one) and exits, then a new client must get a keymap. Fails on a Sway without the fix: dropping
+# nixos/patches/sway-seat-keyboard.patch is safe once this passes without it.
+seat_keyboard() {
+  local run sock sp a q _
+  sway_up || return 1
+  printf 'import Quickshell\nShellRoot { FloatingWindow {} }\n' >"$tmp/keyboard.qml"
+  in_sway wtype -k shift_l -s 30000 &
+  a=$!
+  sleep 1
+  in_sway wtype x
+  in_sway WAYLAND_DEBUG=1 QT_QUICK_BACKEND=software quickshell -p "$tmp/keyboard.qml" >"$tmp/keyboard.log" 2>&1 &
+  q=$!
+  for _ in $(seq 100); do
+    grep -qE 'wl_keyboard#[0-9]+\.modifiers\(' "$tmp/keyboard.log" && break
+    sleep 0.1
+  done
+  kill "$q" "$a" "$sp" 2>/dev/null
+  wait "$q" "$a" "$sp" 2>/dev/null
+  grep -oE 'wl_keyboard#[0-9]+\.(keymap|enter|modifiers)\([^)]*\)' "$tmp/keyboard.log"
+  if ! grep -qE 'wl_keyboard#[0-9]+\.keymap\(1,' "$tmp/keyboard.log"; then
+    echo "new client got no xkb keymap after the active keyboard went away"
+    return 1
+  fi
+}
+
 json() { jq empty docs/media.json; }
 
 # claude-code/.claude/ = prompt text, em-dash used as a list separator the model reads (see docs/claude-code.md).
@@ -395,6 +423,7 @@ step tmux-config tmux_config
 step qmllint qml_lint
 step panels-load panels_load
 step lock-reload lock_reload
+step seat-keyboard seat_keyboard
 step qs-backend qs_backend
 step shell-alive shell_alive
 step json json

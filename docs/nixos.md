@@ -107,6 +107,10 @@ After locking, `bin/check` runs against the new packages, so the Quickshell pane
 
 mise waits 7 days for new releases (`minimum_release_age` in its config). Its tools are published straight by their maintainers, and the agent CLIs among them run with access to the shell and the code, so they get the longer supply-chain wait. Analyses of known supply-chain attacks found that most malicious releases were pulled within a week. The built-in default of mise is 24 hours, so the 7 days are set explicitly.
 
+Apps such as Brave, Slack and Spotify come from the same pinned nixpkgs, so the system step updates them all at once. None of them updates itself: the Nix store is read-only.
+
+A package patched locally in `nixos/common.nix` asserts the version its patch was written for. When an update brings a new version, `bin/check` fails with a message saying what to check, and `flake.lock` goes back. The sway patch is the one today: [docs/bugs/chromium-keymap-crash.md](bugs/chromium-keymap-crash.md) has the steps.
+
 ## Making a change
 
 Format with `nixfmt` (the official style, RFC 166) and lint with `statix check -i 'nixos/hosts/*/hardware.nix' .`. statix wants one block per top-level option (`services = { ... }`) and no repeated keys.

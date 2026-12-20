@@ -4,4 +4,4 @@ A bug file records a problem that is not understood yet or waits on an upstream 
 
 Each bug file starts with a status line: `investigating`, `workaround` or `waiting upstream`. When the bug is fixed or the upstream fix arrives, the file is deleted in the commit that closes it, since git history keeps it.
 
-- [slack-fcitx5-xkb-crash.md](slack-fcitx5-xkb-crash.md): Slack opens and closes at once, a segfault in `xkb_state_update_mask` while fcitx5 is in a bad state.
+- [chromium-keymap-crash.md](chromium-keymap-crash.md): Slack and Spotify open and close at once, a segfault in `xkb_state_update_mask` after fcitx5 destroys the seat's active keyboard. Worked around by a local sway patch.

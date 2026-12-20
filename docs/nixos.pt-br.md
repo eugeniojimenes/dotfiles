@@ -107,6 +107,10 @@ Depois de travar o lock, o `bin/check` roda com os pacotes novos, então os pain
 
 O mise espera 7 dias por releases novos (`minimum_release_age` na config dele). As ferramentas dele são publicadas direto pelos mantenedores, e as CLIs de agente entre elas rodam com acesso ao shell e ao código, então recebem a espera mais longa contra ataques de supply chain. Análises de ataques de supply chain conhecidos mostraram que a maioria dos releases maliciosos foi retirada em menos de uma semana. O padrão embutido do mise é de 24 horas, então os 7 dias são definidos explicitamente.
 
+Apps como Brave, Slack e Spotify vêm do mesmo nixpkgs fixado, então o passo do sistema atualiza todos de uma vez. Nenhum deles se atualiza sozinho: o Nix store é somente leitura.
+
+Um pacote com patch local em `nixos/common.nix` confere a versão para a qual o patch foi escrito. Quando uma atualização traz uma versão nova, o `bin/check` falha com uma mensagem dizendo o que conferir, e o `flake.lock` volta. Hoje o único é o patch do sway: [docs/bugs/chromium-keymap-crash.md](bugs/chromium-keymap-crash.md) tem os passos.
+
 ## Fazendo uma mudança
 
 Formate com `nixfmt` (o estilo oficial, RFC 166) e faça o lint com `statix check -i 'nixos/hosts/*/hardware.nix' .`. O statix quer um bloco por opção de nível superior (`services = { ... }`) e nenhuma chave repetida.

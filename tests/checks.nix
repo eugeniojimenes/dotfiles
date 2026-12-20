@@ -16,11 +16,13 @@ in
   static = check "static" (with pkgs; [
     shellcheck
     statix
-    sway
+    # The system's Sway (nixos/common.nix overlay, patch included), not plain nixpkgs: step seat-keyboard tests the patch.
+    self.nixosConfigurations.loc-nixos.pkgs.sway
     tmux
     qt6.qtdeclarative
     quickshell
     grim # step lock-reload
+    wtype # step seat-keyboard
     util-linux # setsid: step shell-alive
     jq
     yq-go

@@ -54,6 +54,7 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | Spec pre-commit | Criterion 5: with no `gitleaks` on `PATH`, commit a scratch change and reset it. The hook passes and takes about a second warm. |
 | Spec update | Criteria 11 and 12. `mise upgrade --dry-run` offers only releases at least 7 days old (`MISE_MINIMUM_RELEASE_AGE=0s mise upgrade --dry-run` shows newer ones). System › Update opens a floating terminal that stays open until Enter. |
 | Spec polkit-agent | Criteria 5 to 7. For 5: kill the agent's `quickshell` by PID, it is back within 2 seconds. |
+| Chromium apps after the menu | `Super + Space`, type "spotify", Enter: Spotify opens and stays open. Close it and do the same with Slack. `coredumpctl list` shows no new crash. Needs a new sway session after the rebuild that brought `nixos/patches/sway-seat-keyboard.patch`. |
 
 ## desk-nixos (desktop, AMD RX 5500)
 
@@ -65,3 +66,4 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | Spec screenshot menu | Criterion 7. Open Brave's app menu, press `Print` and drag over it: the menu is in the capture. On both monitors: the LG is rotated. |
 | Spec dotfiles-doctor rebuild | Criterion 18. With a rebuild pending (after a pull that touches `nixos/`), run `dotfiles-doctor --fix` in a terminal: it shows the closure diff, asks `[y/N]`, asks for the password and rebuilds; then `dotfiles-doctor` passes. |
 | Spec night-light fullscreen | Criterion 14. With the night light on, put a video in mpv and YouTube in Brave in fullscreen: normal colours; leave fullscreen or switch workspace: warm again. |
+| Chromium apps after the menu | `Super + Space`, type "spotify", Enter: Spotify opens and stays open. Close it and do the same with Slack. `coredumpctl list` shows no new crash. Needs a new sway session after the rebuild that brought `nixos/patches/sway-seat-keyboard.patch`. |

@@ -228,6 +228,12 @@ kernel = "6.18.68"
 nvidia = "620.73.04"
 displays = ["Chimei Innolux Corporation 0x1552"]
 
+[loc-nixos.items."Chromium apps after the menu"]
+date = "2026-12-20"
+nixos = "26.11.20261215.1a16474"
+kernel = "6.18.68"
+nvidia = "620.73.04"
+
 [desk-nixos]
 machine = "Gigabyte Technology Co., Ltd. X570 UD"
 board = "Gigabyte Technology Co., Ltd. X570 UD"
