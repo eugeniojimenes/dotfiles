@@ -13,10 +13,11 @@ Rules: `harness/rules/tests.md`. Spec format: `docs/specs/README.md`.
 2. Spec `docs/specs/<feature>.md` (English, human style): title + files, Purpose (2 to 3 sentences), numbered acceptance criteria, each one observable behaviour ending in `Test: tests/unit/<path>.bats: "<name>"`, `Test: tests/static.sh: <step>` or `Test: manual`. Existing spec = edit criteria in place.
 3. Tests first: bats file mirroring the script path, cases for each automated criterion, run `bin/check unit` and watch them fail for the right reason. Manual criteria = rows in `tests/manual.md` per host.
 4. Implement smallest change inside the right place: module file, `nixos/` (skill `nixos-change`), Sway (`add-keybinding`, `add-panel`). New stow module = top-level dir with dot-prefixed contents, `stow <module>`, README module list.
-5. `git add` new files. `bin/check` passes (static, unit, eval, terms).
-6. Docs: README (en + pt-br) when install or use changes; `docs/<topic>.md` + `.pt-br.md` when how or why changes. Agent rule changed = `AGENTS.md` or `harness/`.
-7. Live check what tests cannot (owner for hardware or session items).
-8. Commit `feat(<scope>): <summary>`, spec + tests + code + docs together. Bug found on the way = separate `fix(...)`.
+5. Skill `ponytail:ponytail-review` on the change (new files included). Fix each finding, or tell owner why not.
+6. `git add` new files. `bin/check` passes (static, unit, eval, terms).
+7. Docs: README (en + pt-br) when install or use changes; `docs/<topic>.md` + `.pt-br.md` when how or why changes. Agent rule changed = `AGENTS.md` or `harness/`.
+8. Live check what tests cannot (owner for hardware or session items).
+9. Commit `feat(<scope>): <summary>`, spec + tests + code + docs together. Bug found on the way = separate `fix(...)`.
 
 ## Acceptance
 
