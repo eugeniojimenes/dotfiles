@@ -187,6 +187,7 @@ Scope {
             rightPadding: 8
             text: modelData.name
             textColor: modelData.focused ? Theme.base : Theme.dim
+            font.bold: modelData.focused
             fill: modelData.urgent ? Theme.error : modelData.focused ? Theme.accent : "transparent"
             clickable: true
             onClicked: modelData.activate()

@@ -11,7 +11,7 @@ The top bar of every screen, in Quickshell. It replaced waybar on 2026-12-20, as
 1. The bar's files parse, every type and import resolves, and Quickshell loads `panels/bar-dev.qml` in a headless Sway. Test: `tests/static.sh: qmllint`, `tests/static.sh: panels-load`
 2. Every screen gets its own bar at the top, 26 pixels high, and windows tile below it. A screen plugged in later gets a bar too. Test: manual
 3. The menu glyph at the left opens and closes the menu (`panels/menu/toggle`). Test: manual
-4. Next to it are that screen's workspaces only, by number, the focused one filled with the accent colour and an urgent one filled red. A click switches to that workspace. Test: manual
+4. Next to it are that screen's workspaces only, by number, the focused one in bold and filled with the accent colour, an urgent one filled red. A click switches to that workspace. Test: manual
 5. While a binding mode other than the default is on, such as resize, its name shows after the workspaces on a yellow fill. Test: manual
 6. The clock reads like "Sun 20 Dec  10:12", sits in the middle of the screen whatever the left side holds, and a click opens and closes the calendar (`panels/calendar/toggle`). Test: manual
 7. The toggle icons come in the order recording, stay awake, night light, do not disturb, HDR, and HDR has no off icon, because only the desktop can turn it on. Test: `tests/unit/sway/.config/sway/panels/bar/indicators.bats: "order: record, idle, night light, dnd, hdr; hdr has no off icon"`
