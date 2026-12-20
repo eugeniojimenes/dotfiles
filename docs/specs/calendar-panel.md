@@ -1,10 +1,10 @@
 # Calendar panel
 
-Files: `sway/.config/sway/panels/calendar.qml` (Quickshell), `sway/.config/sway/panels/calendar/calendar.mjs` (date math), `sway/.config/sway/panels/calendar/toggle` (run by a click on the waybar clock).
+Files: `sway/.config/sway/panels/calendar.qml` (Quickshell), `sway/.config/sway/panels/calendar/calendar.mjs` (date math), `sway/.config/sway/panels/calendar/toggle` (run by a click on the bar's clock).
 
 ## Purpose
 
-The panel shows a month grid with ISO week numbers under the waybar clock, marks today and shows how much of the year has gone by. It only reads the date, so it runs nothing while it is closed.
+The panel shows a month grid with ISO week numbers under the bar's clock, marks today and shows how much of the year has gone by. It only reads the date, so it runs nothing while it is closed.
 
 ## Acceptance criteria
 

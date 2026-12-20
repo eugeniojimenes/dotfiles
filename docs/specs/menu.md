@@ -1,6 +1,6 @@
 # Menu
 
-Files: `sway/.config/sway/panels/menu.qml` (the Quickshell panel), `sway/.config/sway/panels/menu/menu.mjs` (the tree, search and what each entry runs), `sway/.config/sway/panels/menu/toggle` (run by `Super + Space` in `sway/.config/sway/config.d/30-apps` and by a click on the waybar menu icon).
+Files: `sway/.config/sway/panels/menu.qml` (the Quickshell panel), `sway/.config/sway/panels/menu/menu.mjs` (the tree, search and what each entry runs), `sway/.config/sway/panels/menu/toggle` (run by `Super + Space` in `sway/.config/sway/config.d/30-apps` and by a click on the bar's menu icon).
 
 ## Purpose
 
@@ -17,7 +17,7 @@ One menu holds the desktop's categories (Apps, Capture, Style, Setup, Toggle, Sy
 7. Typing searches every entry below the menu shown, apps included, by label, and apps by their generic name too ("browser" finds Firefox). Every word typed must match, in any case. The menu's own entries come first, then a line, then the deeper ones with their path beside them ("Capture", "Style › Terminal opacity"). Within each group the better match comes first: the whole label, then the label's start, then a word's start, then anywhere. Test: `tests/unit/sway/.config/sway/panels/menu/menu.bats: "search: every level below, own entries first, deeper ones with their path, apps by name or generic name"`
 8. Esc clears the search when there is one, otherwise goes up one level, and at the top closes the menu without running anything. Left or Backspace with an empty search also goes up one level, and Right opens the highlighted submenu. Test: `tests/unit/sway/.config/sway/panels/menu/menu.bats: "back: parent of a submenu, path of an entry"`, manual
 9. Up and Down (and Tab, Shift + Tab) move the highlight, held at the first and last row; Page Up and Page Down move by a page. Enter runs the highlighted entry or opens its submenu, and the mouse highlights a row on hover and runs it on click. Test: `tests/unit/sway/.config/sway/panels/menu/menu.bats: "cursor: held at both ends, -1 without rows"`, manual
-10. `Super + Space` and a click on the waybar menu icon open the menu in the middle of the focused output, and the same key or click closes it. The search field has the keyboard at once. Running an entry closes the menu. Test: manual
+10. `Super + Space` and a click on the bar's menu icon open the menu in the middle of the focused output, and the same key or click closes it. The search field has the keyboard at once. Running an entry closes the menu. Test: manual
 11. Every row keeps the same icon column, a glyph for the menu's entries and the icon image for an app, so no row moves sideways when the list fills or changes. The card keeps its size while typing. A submenu shows where it is ("Style › Terminal opacity  ← Esc") at the top right, and its entries have a `›` on the right. Test: manual
 
 The window, the outside click and the workspace switch follow `docs/specs/panels.md`.

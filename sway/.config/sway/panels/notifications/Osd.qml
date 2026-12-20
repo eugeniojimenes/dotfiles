@@ -27,7 +27,7 @@ Scope {
   property string switchDetail: ""
   property bool switchOn: false
   readonly property bool playing: player ? player.isPlaying : false
-  readonly property color trackColor: playing ? Theme.playing : Theme.dim // as the waybar track
+  readonly property color trackColor: playing ? Theme.playing : Theme.dim // as the bar track
 
   function showSwitch(kind, value) {
     const popup = Notify.switchPopup(kind, value)

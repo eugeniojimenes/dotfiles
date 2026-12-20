@@ -1,6 +1,6 @@
 # Network panel
 
-Files: `sway/.config/sway/panels/network.qml` (Quickshell), `sway/.config/sway/panels/network/flow.mjs` (pick, password and connect flow), `sway/.config/sway/panels/network/toggle` (run by a click on the waybar network icon and by the menu entry Setup > Network).
+Files: `sway/.config/sway/panels/network.qml` (Quickshell), `sway/.config/sway/panels/network/flow.mjs` (pick, password and connect flow), `sway/.config/sway/panels/network/toggle` (run by a click on the bar's network icon and by the menu entry Setup > Network).
 
 ## Purpose
 

@@ -6,7 +6,7 @@ import "common"
 import "sound"
 import "sound/sound.mjs" as Sound
 
-// Sound panel for the waybar volume icon: media card (sound/MediaCard.qml), output and input volume, mute and live
+// Sound panel for the bar's volume icon: media card (sound/MediaCard.qml), output and input volume, mute and live
 // level, default device pick, and per-app volume, straight from PipeWire (Quickshell.Services.Pipewire). Volume stops
 // at 100%. Arrows step the output volume, M mutes it, Space plays or pauses the media card's player, Esc or a click
 // outside closes. One process per open, like the calendar.

@@ -21,7 +21,7 @@ Media files live in the public repo `eugeniojimenes/dotfiles-media` (local clone
   "file": "bluetooth-panel-2026-11-17.png",
   "used_in": ["docs/sway.md", "docs/sway.pt-br.md"],
   "alt": { "en": "Bluetooth panel: headphones connected with battery level, nearby devices hidden", "pt-br": "Painel de Bluetooth: fone conectado com nível de bateria, aparelhos próximos ocultos" },
-  "shows": ["sway/.config/sway/panels/bluetooth/", "sway/.config/sway/apps/waybar.jsonc"],
+  "shows": ["sway/.config/sway/panels/bluetooth/", "sway/.config/sway/panels/bar/Status.qml"],
   "captured": { "commit": "<full 40-char hash>", "date": "2026-11-17" },
   "how": "Bluetooth on, headphones connected. Open with bluetooth/toggle, crop the card on eDP-1."
 }
@@ -48,7 +48,7 @@ Image line in a doc: `![<alt in that doc's language>](<url><file>)`, `url` from 
    - Network panel: every network name, connected one too. Icons and lock marks stay.
    - Bluetooth panel: every row under "Nearby". "My devices": check each alias per capture (owner may have renamed one, e.g. a person's name); mask any that names a person.
    - Sound panel: app stream names (`application.name`) can name work apps or media: mask unless clearly generic.
-   - Waybar: tray icons (work apps), and tooltips (network shows SSID and IP, Bluetooth shows device alias). Move the cursor off the bar before capture: `swaymsg seat - cursor set <x> <y>` to the screen centre.
+   - Bar: tray icons (work apps), the track, and tooltips (network shows SSID and IP, Bluetooth shows device alias). Move the cursor off the bar before capture: `swaymsg seat - cursor set <x> <y>` to the screen centre.
    - Terminals: tmux status (`#S` session and window names = repo names), prompt paths, any text. Menu (fuzzel) GIF lists installed apps: check them.
    - Anything else naming a person, a place, a network or work: notifications, window titles.
    - Review: PNG = read the image. GIF = every frame: `ffmpeg -i out.gif -vf fps=2 frame%03d.png`, read each (or `magick montage frame*.png -geometry +2+2 sheet.png`). Nothing legible, then show the owner. Owner approves each file.
@@ -76,6 +76,6 @@ Image line in a doc: `![<alt in that doc's language>](<url><file>)`, `url` from 
 - Media committed into this repo: stays in history forever. Only `docs/media.json` and image lines belong here.
 - `pkill -f '<pattern>'` from a shell whose command line holds the pattern kills the agent shell. Close panels with their toggle; stop wf-recorder with `timeout -s INT`.
 - A workspace switch closes every panel (I3IpcListener). Capture on the current workspace.
-- `dnd share-on` hides notifications but shows the bell in waybar: in a screenshot, call the daemon directly: `quickshell ipc -p ~/.config/sway/panels/shell.qml call notifications modeOn screenshare`. A later `dnd` call or a waybar restart during capture brings the bell back.
+- Share mode (`dnd share-on`, or `quickshell ipc -p ~/.config/sway/panels/shell.qml call notifications modeOn screenshare`) hides popups and turns the bar bell red: the bar reads the daemon's bell file, so no call keeps it plain. Crop the bar out, or capture with the mode off.
 - The unmasked capture is read by the model to place masks. Keep it in the scratchpad only, delete it after (step 9).
 - Squashing the media repo history to drop old versions: force push, owner decides. Old raw URLs then 404, and so do images in older commits of this repo.

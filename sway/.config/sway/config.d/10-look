@@ -7,7 +7,7 @@ default_border pixel 2
 # Also exports XCURSOR_THEME/XCURSOR_SIZE to every client Sway starts. GTK apps read cursor-theme from dconf (nixos/).
 seat * xcursor_theme Adwaita 24
 gaps inner 5
-# Catppuccin Mocha, as panels/common/Theme.qml and apps/waybar.css.
+# Catppuccin Mocha, as panels/common/Theme.qml.
 set $blue #89b4fa
 set $base #1e1e2e
 set $surface0 #313244

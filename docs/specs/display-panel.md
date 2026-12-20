@@ -1,6 +1,6 @@
 # Display panel
 
-Files: `sway/.config/sway/panels/display.qml` (Quickshell, drawing only), `sway/.config/sway/panels/display/ctl` (every read and write: state, brightness, scale, laptop screen, text size) with `alacritty/.config/alacritty/font-size.toml` (default text size), `sway/.config/sway/panels/display/toggle` (run by a click on the waybar monitor icon and by the menu entry Setup > Display), `sway/.config/sway/panels/display/refresh` (Fn brightness keys and the wheel on the bar icon), `sway/.config/sway/panels/display/reinit` (after resume, through `bin/idle`).
+Files: `sway/.config/sway/panels/display.qml` (Quickshell, drawing only), `sway/.config/sway/panels/display/ctl` (every read and write: state, brightness, scale, laptop screen, text size) with `alacritty/.config/alacritty/font-size.toml` (default text size), `sway/.config/sway/panels/display/toggle` (run by a click on the bar's monitor icon and by the menu entry Setup > Display), `sway/.config/sway/panels/display/refresh` (Fn brightness keys and the wheel on the bar icon), `sway/.config/sway/panels/display/reinit` (after resume, through `bin/idle`).
 
 ## Purpose
 

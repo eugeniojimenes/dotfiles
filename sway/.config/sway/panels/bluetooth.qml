@@ -6,7 +6,7 @@ import Quickshell.Wayland
 import "bluetooth/flow.mjs" as Flow
 import "common"
 
-// Bluetooth panel for the waybar Bluetooth icon: paired devices (click connects or disconnects) and nearby ones (click
+// Bluetooth panel for the bar's Bluetooth icon: paired devices (click connects or disconnects) and nearby ones (click
 // pairs, trusts, connects), straight from BlueZ (Quickshell.Bluetooth). Power switch in the header. Esc or a click
 // outside closes. One process per open, like the calendar: BlueZ ends the scan when this client goes away.
 // No pairing agent here: a device that asks for a PIN or passkey goes through Advanced (bluetoothctl).

@@ -19,7 +19,7 @@ import Quickshell
 import Quickshell.Wayland
 import "common"           // panels/common/, beside this file
 
-// <Name> panel for the waybar <icon>: <what it shows>. Esc or a click outside closes it. One process per open: nothing
+// <Name> panel for the bar's <icon>: <what it shows>. Esc or a click outside closes it. One process per open: nothing
 // runs once it is closed.
 ShellRoot {
   PanelShell {              // common/PanelShell.qml: overlay, outside click + workspace switch close, theme
@@ -59,5 +59,5 @@ ShellRoot {
 
 Wiring:
 
-- `sway/.config/sway/apps/waybar.jsonc`: module `"on-click": "~/.config/sway/panels/<name>/toggle"`.
+- `sway/.config/sway/panels/bar/Status.qml`: a `BarText` module with `onClicked: side.scope.run(".config/sway/panels/<name>/toggle")`. Live through `panels/shell/reload`.
 - `sway/.config/sway/panels/menu/menu.mjs`: `{ id: "setup.<name>", parent: "setup", icon: "<icon>", label: "<Label>", run: sh("~/.config/sway/panels/<name>/toggle") }` in the Setup block.

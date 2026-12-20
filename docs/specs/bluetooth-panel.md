@@ -9,7 +9,7 @@ The panel connects and disconnects paired Bluetooth devices, pairs new ones that
 ## Acceptance criteria
 
 1. The panel file parses, every type, property and import resolves against Qt and Quickshell, and Quickshell loads it in a headless Sway. Test: `tests/static.sh: qmllint`, `tests/static.sh: panels-load`
-2. The waybar icon shows whether the adapter is off, on, or connected to a device. With a connected device that reports its battery, the icon also shows the battery percentage. Test: manual
+2. The bar icon shows whether the adapter is off, on, or connected to a device. With a connected device that reports its battery, the icon also shows the battery percentage. Test: manual
 3. The switch in the header turns the adapter on and off. With the adapter off the panel says "Bluetooth is off", with the adapter blocked by rfkill it says "Bluetooth is blocked", and without an adapter it says "No Bluetooth adapter". Test: manual
 4. While the panel is open and the adapter is on, it scans for nearby devices and shows "Searching…". The scan stops when the panel closes. Test: manual
 5. "My devices" lists the paired devices, connected ones first and then by name. A device that reports its battery shows the percentage. Test: `tests/unit/sway/.config/sway/panels/bluetooth/flow.bats: "lists: my devices connected first then by name, nearby by name and only with a name"`, manual

@@ -4,7 +4,7 @@ import Quickshell.Wayland
 import "calendar/calendar.mjs" as Cal
 import "common"
 
-// Calendar popup for the waybar clock: month grid with ISO week numbers, today
+// Calendar popup for the bar's clock: month grid with ISO week numbers, today
 // marked, year progress. Esc, a click outside or clicking the clock again closes it. Arrows and the wheel step
 // months, Up/Down step years, Home goes back to today. One process per open: nothing runs while it is closed.
 ShellRoot {

@@ -13,7 +13,7 @@ Files: `sway/.config/sway/bin/nightlight`, bound in `sway/.config/sway/config.d/
 3. `nightlight on` and `nightlight off` do nothing, popup included, when the night light is already in that state. Test: `tests/unit/sway/.config/sway/bin/nightlight.bats: "on and off: already in that state, nothing runs, no popup"`
 4. `nightlight auto` turns it on from 19:00 to 06:59 and off from 07:00 to 18:59, with the same popup as a switch by hand. Test: `tests/unit/sway/.config/sway/bin/nightlight.bats: "auto: on from 19:00 to 06:59, off from 07:00 to 18:59"`
 5. `nightlight auto` outside a Wayland session, such as a timer that fires before the login, does nothing. Test: `tests/unit/sway/.config/sway/bin/nightlight.bats: "auto without a Wayland session (timer before login): nothing runs"`
-6. `nightlight status` prints the waybar JSON: a moon icon with class `on` while on, empty text otherwise. Test: `tests/unit/sway/.config/sway/bin/nightlight.bats: "status: icon only while on"`
+6. `nightlight status` prints the JSON the bar reads: a moon icon with class `on` while on, empty text otherwise. Test: `tests/unit/sway/.config/sway/bin/nightlight.bats: "status: icon only while on"`
 7. Toggle › Night light in the menu runs `nightlight toggle`. Test: `tests/unit/sway/.config/sway/panels/menu/menu.bats: "entries: each runs its script or panel toggle"`
 8. `Super + Ctrl + N` warms every screen, the bar icon appears, and a click on it or the key again restores the normal colours. Test: manual
 9. At 19:00 the screen warms with the popup and the bar icon, and at 07:00 it goes back, also after the machine slept through that time. Test: manual

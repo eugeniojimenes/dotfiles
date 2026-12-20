@@ -6,7 +6,7 @@ import Quickshell.Wayland
 import "network/flow.mjs" as Flow
 import "common"
 
-// Network panel for the waybar network icon: the wired connection while a cable is in (connect, disconnect), Wi-Fi
+// Network panel for the bar's network icon: the wired connection while a cable is in (connect, disconnect), Wi-Fi
 // networks live from NetworkManager (Quickshell.Networking), radio switch, password prompt for a secured network with
 // no saved profile. Esc or a click outside closes it. One process per
 // open, like the calendar: the scanner runs only while the panel is up.

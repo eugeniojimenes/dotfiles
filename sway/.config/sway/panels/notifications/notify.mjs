@@ -113,7 +113,7 @@ export function ago(then, now) {
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
-// Waybar bell (JSON for the custom module): crossed out while a mode hides popups, the reason in the tooltip, and the
+// Bar bell (JSON in $XDG_RUNTIME_DIR/sway-notification-bell): crossed out while a mode hides popups, the reason in the tooltip, and the
 // number of notifications that arrived since the centre was last opened.
 export function bell(modes, unread) {
   const count = unread > 0 ? ` ${unread}` : "";

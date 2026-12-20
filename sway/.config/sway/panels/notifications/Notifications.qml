@@ -135,8 +135,8 @@ Scope {
   Component.onCompleted: {
     const saved = modesFile.text().trim()
     if (saved !== "") modes = saved.split(" ").filter(m => Notify.MODES.includes(m))
-    // Waybar may have asked for the bell while this process was down (login, restart): empty then, and with no mode
-    // and nothing unread no change would ever poke it again.
+    // Bell file written once at start: with no mode and nothing unread no change would write it, and the bar would
+    // keep the state of a process that died.
     poke()
   }
 

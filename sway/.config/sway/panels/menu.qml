@@ -6,7 +6,7 @@ import Quickshell.Wayland
 import "common"
 import "menu/menu.mjs" as Menu
 
-// Super+Space menu (and the waybar menu icon): the desktop's categories and actions, apps under Apps. The whole tree
+// Super+Space menu (and the bar's menu icon): the desktop's categories and actions, apps under Apps. The whole tree
 // is in memory (menu/menu.mjs), so typing searches every level below the current one: its own entries first, then the
 // deeper ones with their path. Apps come from DesktopEntries with their icons. Every row keeps the same icon column,
 // glyph or image, so nothing moves while the list fills. Esc clears the search, then goes up a level, then closes.

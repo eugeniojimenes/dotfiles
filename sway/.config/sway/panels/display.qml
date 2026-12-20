@@ -4,7 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import "common"
 
-// Display panel for the waybar monitor icon: brightness, scale, laptop screen on/off and text size (terminal and apps
+// Display panel for the bar's monitor icon: brightness, scale, laptop screen on/off and text size (terminal and apps
 // apart), per monitor (chevrons switch between them). Drawing only; all reads and writes go through ./ctl.
 // Esc or a click outside closes it. One process per open, like the calendar.
 ShellRoot {

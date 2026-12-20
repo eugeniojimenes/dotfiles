@@ -4,7 +4,7 @@ Files: `sway/.config/sway/panels/bar/Bar.qml` and `BarText.qml` (the bar), `sway
 
 ## Purpose
 
-The top bar of every screen, written in Quickshell to replace waybar, as planned in [docs/plans/waybar-to-quickshell.md](../plans/waybar-to-quickshell.md). Until that plan's switch step it runs only by hand, through `panels/bar-dev.qml`, next to waybar. This spec grows with each step of the plan.
+The top bar of every screen, in Quickshell. It replaced waybar on 2026-12-20, as planned in [docs/plans/waybar-to-quickshell.md](../plans/waybar-to-quickshell.md), and runs inside the always-on `panels/shell.qml`. `panels/bar-dev.qml` runs it alone, with hot reload, while it is edited.
 
 ## Acceptance criteria
 
@@ -31,4 +31,4 @@ The top bar of every screen, written in Quickshell to replace waybar, as planned
 21. A click on the power profile moves to the next profile the machine has, wrapping around, and shows the popup the menu shows. Test: `tests/unit/sway/.config/sway/panels/bar/modules.bats: "nextProfile: the next available profile, wrapping around, performance skipped when missing"`
 22. The battery shows a charging glyph while charging, a plug while plugged in and not charging, both green, otherwise one of eleven charge glyphs, yellow at 25% or less and red at 10% or less. A machine with no laptop battery shows no battery module. Test: `tests/unit/sway/.config/sway/panels/bar/modules.bats: "battery: charging and plugged glyphs, eleven charge steps, warning at 25% and critical at 10% on battery"`
 23. The bell reads the daemon's bell state from `$XDG_RUNTIME_DIR/sway-notification-bell`, which the daemon rewrites on every change of modes or unread count: plain, blue with the unread count, yellow in do not disturb, red while a recording or a screen share hides the popups. A missing file shows the plain bell. Test: manual
-24. The right side holds, from left to right: track, tray, bell, network, Bluetooth, volume, display, power profile and battery. Clicks: track left play-pause, right next, middle previous (`bin/media`); tray icon left activates, middle the secondary action, right its menu; bell left the notification centre, middle do not disturb; network, Bluetooth, volume, display and battery open their panels; volume right mutes and its wheel changes the volume, the display wheel changes the brightness (`bin/osd`). Passive tray items stay hidden, as in waybar. Test: manual
+24. The right side holds, from left to right: track, tray, bell, network, Bluetooth, volume, display, power profile and battery. Clicks: track left play-pause, right next, middle previous (`bin/media`); tray icon left activates, middle the secondary action, right its menu; bell left the notification centre, middle do not disturb; network, Bluetooth, volume, display and battery open their panels; volume right mutes and its wheel changes the volume, the display wheel changes the brightness (`bin/osd`). Passive tray items stay hidden. Test: manual
