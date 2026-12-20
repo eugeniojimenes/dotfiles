@@ -2,7 +2,7 @@
 # Idle handling with swayidle. Spec: docs/specs/stay-awake.md.
 #   idle start    normal: screensaver at 5 min, lock at 7 min, screens off at 7.5 min (sway autostart)
 #   idle toggle   normal <-> stay awake (Super+Ctrl+I, menu Toggle, bar icon click)
-#   idle status   JSON for the waybar module (signal 10): icon only while awake
+#   idle status   JSON for the bar (panels/bar, read again on bin/bar-refresh): icon only while awake
 # Awake = swayidle without timeouts, not no swayidle: suspend and lid close still lock first.
 
 dir=~/.config/sway
@@ -21,7 +21,6 @@ case ${1-} in
     if awake; then mode=("${normal[@]}") now=off; else mode=() now=on; fi
     pkill -x swayidle
     setsid -f swayidle -w "${mode[@]}" "${always[@]}" >/dev/null 2>&1
-    "${0%/*}/bar-poke" 10
     "${0%/*}/bar-refresh" idle
     # Popup: the bar icon alone gives no sign when it goes away.
     "${0%/*}/osd" switch awake "$now"

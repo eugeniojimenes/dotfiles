@@ -54,9 +54,7 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | Spec dotfiles-doctor rebuild | Criterion 18. With a rebuild pending (after a pull that touches `nixos/`), run `dotfiles-doctor --fix` in a terminal: it shows the closure diff, asks `[y/N]`, asks for the password and rebuilds; then `dotfiles-doctor` passes. |
 | Spec pre-commit | Criterion 5: with no `gitleaks` on `PATH`, commit a scratch change and reset it. The hook passes and takes about a second warm. |
 | Spec update | Criteria 11 and 12. `mise upgrade --dry-run` offers only releases at least 7 days old (`MISE_MINIMUM_RELEASE_AGE=0s mise upgrade --dry-run` shows newer ones). System › Update opens a floating terminal that stays open until Enter. |
-| Spec bar-indicators | Criterion 7. |
 | Spec polkit-agent | Criteria 5 to 7. For 5: kill the agent's `quickshell` by PID, it is back within 2 seconds. |
-| Spec bar-poke | Criterion 5. Log out and back in after 19:00 (or reboot). |
 
 ## desk-nixos (desktop, AMD RX 5500)
 
@@ -65,7 +63,6 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | Spec shell-reload | Criteria 1, 3 and 6. Criterion 1: add a comment line to `panels/notifications/notify.mjs`, wait 2 seconds, remove it: the log of the live process (`$XDG_RUNTIME_DIR/quickshell/by-pid/<pid>/log.log`) shows no new "Reloading configuration". Criterion 3: in a copy of `panels/`, put `Component.onCompleted: { while (true) {} }` in `shell.qml` and run the copy's `shell/reload --check`: it says the file did not load. Criterion 6: `notify-send A`, then `~/.config/sway/panels/shell/reload`: exit 0, the log shows the reload, and the centre still lists A. |
 | Spec bar | Criteria 2 to 6, 14, 15, 23 and 24, with waybar still running: `quickshell -p ~/.config/sway/panels/bar-dev.qml` shows a second bar under waybar's. Click the menu glyph, a workspace and the clock. `swaymsg mode resize` shows "resize" on yellow, `swaymsg mode default` hides it. On two screens, each bar lists only its own workspaces. Hover the clock: the four off icons slide out. Click each to turn it on, then off; `Super+Ctrl+I` shows stay awake in both bars. The right side matches waybar's; click and scroll each module as criterion 24 lists, right click a tray icon for its menu, and `bin/dnd toggle` turns the bell yellow. `bin/hdr toggle` and a typed `swaymsg output <name> hdr on` both show the HDR icon. |
 | Spec hdr | Criterion 7. `swaymsg -t get_outputs` shows `"hdr": true` under `features` for the ASUS (Vulkan renderer). Toggle › HDR in the menu, play an HDR video in fullscreen, then turn it off again. |
-| Spec bar-poke | Criterion 5. Log out and back in after 19:00 (or reboot). |
 | Spec screenshot menu | Criterion 7. Open Brave's app menu, press `Print` and drag over it: the menu is in the capture. On both monitors: the LG is rotated. |
 | Spec dotfiles-doctor rebuild | Criterion 18. With a rebuild pending (after a pull that touches `nixos/`), run `dotfiles-doctor --fix` in a terminal: it shows the closure diff, asks `[y/N]`, asks for the password and rebuilds; then `dotfiles-doctor` passes. |
 | Spec night-light fullscreen | Criterion 14. With the night light on, put a video in mpv and YouTube in Brave in fullscreen: normal colours; leave fullscreen or switch workspace: warm again. |

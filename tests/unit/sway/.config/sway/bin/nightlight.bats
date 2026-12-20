@@ -11,14 +11,13 @@ tree() { printf '{"nodes": [{"app_id": "%s", "fullscreen_mode": %s, "visible": %
 
 popup() { echo "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call osd switched nightlight $1"; }
 
-@test "toggle when off: gammastep holds 5500 K, waybar signal 11, popup" {
-  waybar_up
+@test "toggle when off: gammastep holds 5500 K, bar refresh, popup" {
   stub pgrep --rc 1
   run "$SWAY/bin/nightlight" toggle
   assert_success
   run calls
   assert_output "$(printf '%s\n' 'pgrep -f (^|/)gammastep -m wayland -O' 'pgrep -f (^|/)gammastep -m wayland -O' \
-    'swaymsg -t get_tree' 'setsid -f sh -c gammastep -m wayland -O 5500; rc=$?; echo "$(date +%T) exit $rc"' 'pgrep -f ^waybar ' 'kill -s RTMIN+11 4242' \
+    'swaymsg -t get_tree' 'setsid -f sh -c gammastep -m wayland -O 5500; rc=$?; echo "$(date +%T) exit $rc"' \
     "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call bar refresh nightlight" \
     "quickshell ipc -p $HOME/.config/sway/panels/bar-dev.qml call bar refresh nightlight" "$(popup on)")"
 }
@@ -155,7 +154,6 @@ SH
   assert_output "$(printf 'pkill\nsetsid')"
   run calls
   refute_line --partial quickshell
-  refute_line --partial RTMIN
 }
 
 @test "off while paused: pause cleared, popup, a later fullscreen end starts nothing" {

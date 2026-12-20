@@ -11,8 +11,8 @@ import "notify.mjs" as Notify
 // IPC: `quickshell ipc -p ~/.config/sway/panels/shell.qml call notifications <function>`.
 // Every notification stays tracked after its popup is gone, up to Notify.HISTORY_MAX: the notification centre (Centre,
 // toggled by ./toggle) lists them and can still run their actions. Modes survive a restart of the process through a
-// file in $XDG_RUNTIME_DIR; the waybar bell (`dnd status`) is poked on every change, and the Quickshell bar's bell reads
-// its state from another file written at the same time (also in ../bar-dev.qml, another process).
+// file in $XDG_RUNTIME_DIR. The bar (../bar) reads the modes and the bell from files written on every change, so
+// ../bar-dev.qml, another process, reads them too.
 Scope {
   id: root
 
@@ -37,11 +37,7 @@ Scope {
     if (Notify.screenHidden(modes)) for (const n of popups.slice()) hidePopup(n)
   }
 
-  // Bells: waybar's through signal 8 (see bin/dnd, bin/bar-poke), the Quickshell bar's through bellFile.
-  function poke() {
-    bellFile.setText(JSON.stringify(Notify.bell(modes, unread)))
-    Quickshell.execDetached([Quickshell.env("HOME") + "/.config/sway/bin/bar-poke", "8"])
-  }
+  function poke() { bellFile.setText(JSON.stringify(Notify.bell(modes, unread))) }
 
   function openCenter() {
     seenAt = Date.now()

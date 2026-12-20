@@ -31,7 +31,6 @@ fake_recording() {
 }
 
 @test "area: slurp region, MP4 in the XDG videos dir, saved notification" {
-  waybar_up
   stub slurp '10,10 20x20'
   run "$SWAY/bin/record" area
   assert_success
@@ -41,7 +40,6 @@ fake_recording() {
   assert_line --regexp "^wf-recorder -g 10,10 20x20 -f $BATS_TEST_TMPDIR/videos/Screenrecords/recording-[0-9_-]+\.mp4$"
   assert_line --regexp "^notify-send -a Recording Recording saved $BATS_TEST_TMPDIR/videos/Screenrecords/recording-"
   # Both bars told once when it starts and once when it ends.
-  [[ $(grep -c '^kill -s RTMIN+9 4242$' "$STUBS/calls") == 2 ]]
   [[ $(grep -c "^quickshell ipc -p $HOME/.config/sway/panels/shell.qml call bar refresh record$" "$STUBS/calls") == 2 ]]
   [[ $(grep -c "^quickshell ipc -p $HOME/.config/sway/panels/bar-dev.qml call bar refresh record$" "$STUBS/calls") == 2 ]]
 }
@@ -101,7 +99,7 @@ fake_recording() {
     # 130 = 128 + SIGINT: wf-recorder finishes the file on SIGINT.
     assert_equal "$rc" 130
   done
-  # No slurp, no wf-recorder, no waybar poke: only the signal.
+  # No slurp, no wf-recorder, no bar refresh: only the signal.
   run calls
   assert_output ''
 }

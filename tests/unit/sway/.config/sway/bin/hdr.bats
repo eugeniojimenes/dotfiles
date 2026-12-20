@@ -9,14 +9,13 @@ outputs() { # $1 = hdr state of the two capable outputs
     {\"name\":\"eDP-1\",\"hdr\":false,\"features\":{\"hdr\":false}}]"
 }
 
-@test "toggle when off: HDR on for every capable output, waybar signal 12" {
-  waybar_up
+@test "toggle when off: HDR on for every capable output" {
   outputs false
   run "$SWAY/bin/hdr" toggle
   assert_success
   run calls
   assert_output "$(printf '%s\n' 'swaymsg -t get_outputs' 'swaymsg -q output DP-1 hdr on' \
-    'swaymsg -q output DP-2 hdr on' 'pgrep -f ^waybar ' 'kill -s RTMIN+12 4242')"
+    'swaymsg -q output DP-2 hdr on')"
 }
 
 @test "toggle when on: HDR off on every capable output" {

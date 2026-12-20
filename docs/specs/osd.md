@@ -1,6 +1,6 @@
 # OSD
 
-Files: `sway/.config/sway/bin/osd` (changes the value, then asks for the popup), `sway/.config/sway/bin/media` (media keys, asks for the track popup), `sway/.config/sway/panels/notifications/Osd.qml` (the popup, inside the notification daemon), `sway/.config/sway/panels/notifications/notify.mjs` (`osdIcon`, `trackText`, `trackIcon`), `sway/.config/sway/config.d/60-media` (keys), `sway/.config/sway/apps/waybar.jsonc` (wheel and right click on the bar icons).
+Files: `sway/.config/sway/bin/osd` (changes the value, then asks for the popup), `sway/.config/sway/bin/media` (media keys, asks for the track popup), `sway/.config/sway/panels/notifications/Osd.qml` (the popup, inside the notification daemon), `sway/.config/sway/panels/notifications/notify.mjs` (`osdIcon`, `trackText`, `trackIcon`), `sway/.config/sway/config.d/60-media` (keys), `sway/.config/sway/panels/bar/Status.qml` (wheel and right click on the bar icons).
 
 ## Purpose
 

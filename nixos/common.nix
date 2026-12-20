@@ -219,7 +219,6 @@ in
         swaybg
         swayidle
         swaylock
-        waybar
         fuzzel
         quickshell
         wiremix

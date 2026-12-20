@@ -90,7 +90,7 @@ done
 section "commands"
 # Installed by nixos/common.nix; a missing one means the config was edited but not applied.
 missing=()
-for cmd in git stow tmux tree-sitter lazygit lazydocker mise starship alacritty mpv curl unzip sway waybar fuzzel quickshell age; do
+for cmd in git stow tmux tree-sitter lazygit lazydocker mise starship alacritty mpv curl unzip sway fuzzel quickshell age; do
   command -v "$cmd" &>/dev/null || missing+=("$cmd")
 done
 if ((${#missing[@]})); then

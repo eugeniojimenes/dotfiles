@@ -3,7 +3,7 @@
 #   nightlight on|off   that state; already there = nothing happens
 #   nightlight toggle   on <-> off (Super+Ctrl+N, menu Toggle, bar icon click)
 #   nightlight auto     state for the hour: login (config.d/90-autostart) and the timer at 19:00 and 07:00
-#   nightlight status   JSON for the waybar module (signal 11): icon only while on
+#   nightlight status   JSON for the bar (panels/bar, read again on bin/bar-refresh): icon only while on
 #   nightlight watch    pause while a video app is fullscreen (config.d/90-autostart, runs until Sway ends)
 # gammastep -O holds the gamma ramps while it runs; when it ends, the screen goes back to normal.
 
@@ -57,7 +57,6 @@ switch() {
     rm -f "$paused_file"
     running && pkill -f "$match"
   fi
-  "${0%/*}/bar-poke" 11
   "${0%/*}/bar-refresh" nightlight
   "${0%/*}/osd" switch nightlight "$1"
 }

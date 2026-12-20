@@ -204,7 +204,7 @@ SH
   # Everything a repair or a rebuild covers passes; settings.json absent = one problem, fixed by hand only.
   # Commands the host lacks (test sandbox) come from a dir at the end of PATH; its mpv carries uosc.
   mkdir -p "$BATS_TEST_TMPDIR/fill"
-  for cmd in tree-sitter lazygit lazydocker starship alacritty curl unzip sway waybar fuzzel quickshell age; do
+  for cmd in tree-sitter lazygit lazydocker starship alacritty curl unzip sway fuzzel quickshell age; do
     printf '#!/bin/sh\n' >"$BATS_TEST_TMPDIR/fill/$cmd"
   done
   printf '#!/bin/sh\n# /nix/store/x-uosc/share/mpv/scripts/uosc\n' >"$BATS_TEST_TMPDIR/fill/mpv"

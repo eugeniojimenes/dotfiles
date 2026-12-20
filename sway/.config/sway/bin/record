@@ -2,7 +2,7 @@
 # Screen recording to <XDG videos>/Screenrecords/recording-<date>.mp4 with wf-recorder. Spec: docs/specs/screen-recording.md.
 #   record area [audio]       drag a region with slurp (Esc cancels); audio = the default microphone too
 #   record screen [audio]     the focused output
-#   record stop | status      status = JSON for the waybar module (signal 9)
+#   record stop | status      status = JSON for the bar (panels/bar, read again on bin/bar-refresh)
 # While it runs: notifications hidden, a floating box (panels/recording.qml) shows the time.
 # A start while a recording runs stops it instead: the same key starts and stops. Keys record video only; the menu
 # offers the audio variants.
@@ -11,10 +11,7 @@
 pidfile=${XDG_RUNTIME_DIR:-/tmp}/sway-record.pid
 bin=${0%/*}
 
-poke() {
-  "$bin/bar-poke" 9
-  "$bin/bar-refresh" record
-}
+poke() { "$bin/bar-refresh" record; }
 
 # PID file alone is not enough: after a crash the PID may belong to another process by now.
 running() {

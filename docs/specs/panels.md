@@ -1,6 +1,6 @@
 # Panels
 
-Files: `sway/.config/sway/panels/common/PanelShell.qml` (window, closing rules), `sway/.config/sway/panels/common/AdvancedLink.qml` (link to the full program), `sway/.config/sway/panels/<name>/toggle` (one per panel), `sway/.config/sway/apps/waybar.jsonc` and `sway/.config/sway/panels/menu/menu.mjs` (what runs the toggles).
+Files: `sway/.config/sway/panels/common/PanelShell.qml` (window, closing rules), `sway/.config/sway/panels/common/AdvancedLink.qml` (link to the full program), `sway/.config/sway/panels/<name>/toggle` (one per panel), `sway/.config/sway/panels/bar/Status.qml` and `sway/.config/sway/panels/menu/menu.mjs` (what runs the toggles).
 
 ## Purpose
 

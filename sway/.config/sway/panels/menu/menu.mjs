@@ -153,7 +153,7 @@ export function items(state, apps) {
       parent: "setup",
       icon: "󰏫",
       label: "Edit bar",
-      run: sh("~/.config/sway/bin/float nvim ~/.config/sway/apps/waybar.jsonc"),
+      run: sh("~/.config/sway/bin/float nvim ~/.config/sway/panels/bar/Bar.qml"),
     },
     { id: "setup.reload", parent: "setup", icon: "󰑓", label: "Reload Sway", run: ["swaymsg", "reload"] },
 
@@ -177,7 +177,7 @@ export function items(state, apps) {
       ? [{ id: "toggle.hdr", parent: "toggle", icon: "󰵽", label: "HDR", run: sh("~/.config/sway/bin/hdr toggle") }]
       : []),
     { id: "toggle.profile", parent: "toggle", icon: "󰾅", label: "Power profile", submenu: true },
-    // power-profiles-daemon; the waybar module follows the change over D-Bus by itself, bin/osd shows the popup.
+    // power-profiles-daemon; the bar follows the change over D-Bus by itself, bin/osd shows the popup.
     ...PROFILES.map((name) => ({
       id: "toggle.profile." + name,
       parent: "toggle.profile",

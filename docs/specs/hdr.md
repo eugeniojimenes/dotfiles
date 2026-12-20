@@ -1,6 +1,6 @@
 # HDR
 
-Files: `sway/.config/sway/bin/hdr`, listed under Toggle in `sway/.config/sway/panels/menu/menu.mjs` (read by `sway/.config/sway/panels/menu.qml`), shown by the `custom/hdr` module in `sway/.config/sway/apps/waybar.jsonc`.
+Files: `sway/.config/sway/bin/hdr`, listed under Toggle in `sway/.config/sway/panels/menu/menu.mjs` (read by `sway/.config/sway/panels/menu.qml`), shown by the bar's toggle icons (`sway/.config/sway/panels/bar/Bar.qml`).
 
 ## Purpose
 
@@ -8,7 +8,7 @@ Sway turns HDR on only when told to, per output, and has no automatic switch for
 
 ## Acceptance criteria
 
-1. `hdr toggle` while off turns HDR on for every output whose `features.hdr` is true in Sway's IPC, leaves the others alone, and sends waybar signal 12. Test: `tests/unit/sway/.config/sway/bin/hdr.bats: "toggle when off: HDR on for every capable output, waybar signal 12"`
+1. `hdr toggle` while off turns HDR on for every output whose `features.hdr` is true in Sway's IPC, and leaves the others alone. The bar sees the change through Sway's `output` event. Test: `tests/unit/sway/.config/sway/bin/hdr.bats: "toggle when off: HDR on for every capable output"`
 2. `hdr toggle` while on turns HDR off on all of them. Test: `tests/unit/sway/.config/sway/bin/hdr.bats: "toggle when on: HDR off on every capable output"`
 3. `hdr toggle` with no capable output says so, switches nothing and exits 1. Test: `tests/unit/sway/.config/sway/bin/hdr.bats: "toggle with no capable output: says so, exit 1, nothing switched"`
 4. `hdr status` prints the waybar JSON: an HDR icon with class `on` while on, empty text otherwise. Test: `tests/unit/sway/.config/sway/bin/hdr.bats: "status: icon only while on"`

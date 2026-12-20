@@ -1,6 +1,6 @@
 # Night light
 
-Files: `sway/.config/sway/bin/nightlight`, bound in `sway/.config/sway/config.d/60-media`, run at login by `sway/.config/sway/config.d/90-autostart`, listed under Toggle in `sway/.config/sway/panels/menu/menu.mjs`, shown through `bin/indicator` by the `custom/nightlight` module in `sway/.config/sway/apps/waybar.jsonc`. `gammastep` and the `nightlight` user timer come from `nixos/common.nix`.
+Files: `sway/.config/sway/bin/nightlight`, bound in `sway/.config/sway/config.d/60-media`, run at login by `sway/.config/sway/config.d/90-autostart`, listed under Toggle in `sway/.config/sway/panels/menu/menu.mjs`, shown by the bar's toggle icons (`sway/.config/sway/panels/bar/Bar.qml`). `gammastep` and the `nightlight` user timer come from `nixos/common.nix`.
 
 ## Purpose
 
@@ -8,7 +8,7 @@ Files: `sway/.config/sway/bin/nightlight`, bound in `sway/.config/sway/config.d/
 
 ## Acceptance criteria
 
-1. `nightlight toggle` while off starts `gammastep -m wayland -O 5500` detached, sends waybar signal 11 and asks the daemon for the "Night light on" popup (`osd switch nightlight on`). What gammastep prints and its exit code go to `$XDG_RUNTIME_DIR/sway-nightlight.log`, so a gammastep that ends on its own leaves its reason. An exit code of 143 is the script ending it. Test: `tests/unit/sway/.config/sway/bin/nightlight.bats: "toggle when off: gammastep holds 5500 K, waybar signal 11, popup"`, `tests/unit/sway/.config/sway/bin/nightlight.bats: "on: gammastep's error text and exit code logged in the runtime dir"`
+1. `nightlight toggle` while off starts `gammastep -m wayland -O 5500` detached, asks the bar to read its state again (`bin/bar-refresh nightlight`) and asks the daemon for the "Night light on" popup (`osd switch nightlight on`). What gammastep prints and its exit code go to `$XDG_RUNTIME_DIR/sway-nightlight.log`, so a gammastep that ends on its own leaves its reason. An exit code of 143 is the script ending it. Test: `tests/unit/sway/.config/sway/bin/nightlight.bats: "toggle when off: gammastep holds 5500 K, bar refresh, popup"`, `tests/unit/sway/.config/sway/bin/nightlight.bats: "on: gammastep's error text and exit code logged in the runtime dir"`
 2. `nightlight toggle` while on ends that gammastep, starts nothing and asks for the "Night light off" popup. Test: `tests/unit/sway/.config/sway/bin/nightlight.bats: "toggle when on: gammastep ended, nothing new starts, popup"`
 3. `nightlight on` and `nightlight off` do nothing, popup included, when the night light is already in that state. Test: `tests/unit/sway/.config/sway/bin/nightlight.bats: "on and off: already in that state, nothing runs, no popup"`
 4. `nightlight auto` turns it on from 19:00 to 06:59 and off from 07:00 to 18:59, with the same popup as a switch by hand. Test: `tests/unit/sway/.config/sway/bin/nightlight.bats: "auto: on from 19:00 to 06:59, off from 07:00 to 18:59"`

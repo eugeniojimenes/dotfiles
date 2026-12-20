@@ -2,7 +2,7 @@
 # HDR by hand on every output that can do it with the running renderer (Sway has no automatic HDR). Spec:
 # docs/specs/hdr.md.
 #   hdr toggle   on <-> off on all of them together (menu Toggle, bar icon click)
-#   hdr status   JSON for the waybar module (signal 12): icon only while on
+#   hdr status   JSON for the bar (panels/bar, read again on each Sway output event): icon only while on
 # Capable = `features.hdr` in Sway's IPC: an HDR monitor and the Vulkan renderer (WLR_RENDERER=vulkan, desktop host).
 
 outputs=$(swaymsg -t get_outputs) || exit 1
@@ -18,7 +18,6 @@ case ${1-} in
     # Explicit on/off, not Sway's `hdr toggle`: outputs that drifted apart end up the same.
     [[ $on == true ]] && want=off || want=on
     for name in "${capable[@]}"; do swaymsg -q output "$name" hdr "$want"; done
-    "${0%/*}/bar-poke" 12
     ;;
   status)
     if [[ $on == true ]]; then

@@ -27,7 +27,3 @@ exec $dir/bin/nightlight auto
 exec $dir/bin/nightlight watch
 # Graphical session ends with Sway (started in bin/session-env), so the portals stop too.
 exec swaymsg -t subscribe '["shutdown"]' && systemctl --user stop sway-session.target
-
-# WARN: Plain exec, not `bar { swaybar_command }`: that one runs without a shell, so ~ never expands and waybar
-# silently never started.
-exec waybar -c $dir/apps/waybar.jsonc -s $dir/apps/waybar.css >$XDG_RUNTIME_DIR/sway-waybar.log 2>&1

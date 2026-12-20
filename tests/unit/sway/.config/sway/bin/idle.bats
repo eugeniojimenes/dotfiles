@@ -14,14 +14,13 @@ setup() {
   assert_output "swayidle -w timeout 300 $SAVER start resume $SAVER stop timeout 420 $LOCK timeout 450 swaymsg \"output * power off\" resume swaymsg \"output * power on\" $ALWAYS"
 }
 
-@test "toggle from normal: swayidle without timeouts, still locks before sleep, waybar signal 10, popup" {
-  waybar_up
+@test "toggle from normal: swayidle without timeouts, still locks before sleep, bar refresh, popup" {
   stub pgrep --rc 1
   run "$SWAY/bin/idle" toggle
   assert_success
   run calls
   assert_output "$(printf '%s\n' "pgrep -f ^swayidle -w before-sleep" 'pkill -x swayidle' \
-    "setsid -f swayidle -w $ALWAYS" 'pgrep -f ^waybar ' 'kill -s RTMIN+10 4242' \
+    "setsid -f swayidle -w $ALWAYS" \
     "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call bar refresh idle" \
     "quickshell ipc -p $HOME/.config/sway/panels/bar-dev.qml call bar refresh idle" \
     "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call osd switched awake on")"

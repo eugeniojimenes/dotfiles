@@ -1,6 +1,6 @@
 # Bluetooth panel
 
-Files: `sway/.config/sway/panels/bluetooth.qml` (Quickshell), `sway/.config/sway/panels/bluetooth/flow.mjs` (click, pair and connect logic, plain JS so it runs under `qmltestrunner`), `sway/.config/sway/panels/bluetooth/toggle` (run by a click on the waybar Bluetooth icon and by the menu entry Setup > Bluetooth), the `bluetooth` module in `sway/.config/sway/apps/waybar.jsonc`.
+Files: `sway/.config/sway/panels/bluetooth.qml` (Quickshell), `sway/.config/sway/panels/bluetooth/flow.mjs` (click, pair and connect logic, plain JS so it runs under `qmltestrunner`), `sway/.config/sway/panels/bluetooth/toggle` (run by a click on the bar's Bluetooth icon and by the menu entry Setup > Bluetooth), the Bluetooth module in `sway/.config/sway/panels/bar/Status.qml`.
 
 ## Purpose
 

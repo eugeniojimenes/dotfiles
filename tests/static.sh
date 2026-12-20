@@ -220,8 +220,7 @@ lock_reload() {
   fi
 }
 
-# TODO: waybar config is plain JSON today. Comments added later: strip the `//` lines first.
-json() { jq empty sway/.config/sway/apps/waybar.jsonc docs/media.json; }
+json() { jq empty docs/media.json; }
 
 # claude-code/.claude/ = prompt text, em-dash used as a list separator the model reads (see docs/claude-code.md).
 em_dash() {
@@ -294,7 +293,7 @@ sway_paths() {
   local s=sway/.config/sway p f name rc=0
   while IFS= read -r p; do
     [[ -e $s/$p ]] || { echo "missing: $p" && rc=1; }
-  done < <(grep -ohP '(\.config/sway|\$dir)/\K[a-z][^ "'"'"';)`$]*' "$s"/config "$s"/config.d/* "$s"/apps/waybar.jsonc \
+  done < <(grep -ohP '(\.config/sway|\$dir)/\K[a-z][^ "'"'"';)`$]*' "$s"/config "$s"/config.d/* \
     "$s"/panels/*.qml "$s"/panels/*/*.qml "$s"/panels/*/*.mjs nixos/*.nix nixos/hosts/*/*.nix |
     sort -u)
   for f in "$s"/panels/*/toggle; do
@@ -323,7 +322,7 @@ palette() {
     [[ " ${mocha//$'\n'/ } " == *" $hex "* ]] || { echo "$file:$line: #$hex is not a Catppuccin Mocha colour" && rc=1; }
   done < <(
     grep -rnoP '"#\K(?:[0-9a-fA-F]{2})?[0-9a-fA-F]{6}(?=")' --include='*.qml' "$s/panels"
-    grep -noP '#\K[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\b' "$s/apps/waybar.css" "$s"/config.d/* "$s/bin/float"
+    grep -noP '#\K[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\b' "$s"/config.d/* "$s/bin/float"
     grep -noP '=\K[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?$' "$s/apps/fuzzel.ini" "$s/apps/swaylock"
   )
   return "$rc"
