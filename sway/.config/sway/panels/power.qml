@@ -4,6 +4,8 @@ import Quickshell.Io
 import Quickshell.Services.UPower
 import Quickshell.Wayland
 import "power/power.mjs" as Power
+import "common/battery.mjs" as Battery
+import "common/profiles.mjs" as Profiles
 import "common"
 
 // Power panel for the bar's battery icon (menu Setup › Power too): charge, time left or to full, power draw, battery health, the
@@ -16,11 +18,12 @@ ShellRoot {
     readonly property var dev: UPower.displayDevice
     readonly property var battery: UPower.devices.values.find(d => d.isLaptopBattery) ?? null
     readonly property bool charging: dev.state === UPowerDeviceState.Charging
-    readonly property list<var> profiles: [
-      { id: PowerProfile.PowerSaver, icon: "󰌪", label: "Saver" },
-      { id: PowerProfile.Balanced, icon: "󰗶", label: "Balanced" },
-      { id: PowerProfile.Performance, icon: "󱐋", label: "Performance" }
-    ].filter(p => p.id !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile)
+    readonly property list<var> profiles: Profiles.PROFILES.map(p => ({
+      id: p.name === "power-saver" ? PowerProfile.PowerSaver : p.name === "performance" ? PowerProfile.Performance
+        : PowerProfile.Balanced,
+      icon: p.icon,
+      label: p.label
+    })).filter(p => p.id !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile)
 
     // HACK: Charge limit through UPower over D-Bus: Quickshell does not expose it. polkit lets the active user change
     // it without a password. Object path built from the kernel name (battery_BAT1), UPower's own naming.
@@ -112,7 +115,7 @@ ShellRoot {
               }
               Text {
                 textFormat: Text.PlainText
-                text: Power.status(win.dev.state, win.dev.timeToEmpty, win.dev.timeToFull)
+                text: Battery.status(win.dev.state, win.dev.timeToEmpty, win.dev.timeToFull)
                 color: win.dim
                 font.family: win.font
                 font.pixelSize: 11

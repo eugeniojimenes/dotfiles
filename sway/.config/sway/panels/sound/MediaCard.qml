@@ -2,23 +2,24 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
+import "../common/media.mjs" as Media
 import "sound.mjs" as Sound
 import "../common"
 
 // Media card on top of the sound panel: player name (arrows switch players when more than one has a track), cover,
-// title, artist, album, previous / play-pause / next and the track progress of the player Sound.mediaPlayer picks.
+// title, artist, album, previous / play-pause / next and the track progress of the player Media.mediaPlayer picks.
 // Cover or title click = bring the player's window up. Hidden when no player has a track.
 Column {
   id: media
 
   // Instance picked with the arrows, shared with the bar (bin/media pick); "" = follow the playing player.
   property string chosen: ""
-  readonly property var players: Sound.mediaPlayers(Mpris.players.values)
-  readonly property var player: Sound.mediaPlayer(Mpris.players.values, chosen)
+  readonly property var players: Media.mediaPlayers(Mpris.players.values)
+  readonly property var player: Media.mediaPlayer(Mpris.players.values, chosen)
   readonly property bool timed: player !== null && player.positionSupported && player.lengthSupported && player.length > 0
 
   function switchPlayer(step) {
-    chosen = Sound.instance(Sound.stepPlayer(Mpris.players.values, player, step))
+    chosen = Media.instance(Sound.stepPlayer(Mpris.players.values, player, step))
     Quickshell.execDetached([Quickshell.env("HOME") + "/.config/sway/bin/media", "pick", chosen])
   }
   function raise() {

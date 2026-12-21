@@ -7,7 +7,7 @@ import Quickshell.Wayland
 import "../common"
 import "indicators.mjs" as Indicators
 import "modules.mjs" as Modules
-import "../sound/sound.mjs" as Sound
+import "../common/media.mjs" as Media
 
 // Top bar, one per screen: menu button, that screen's workspaces and the binding mode on the left, the clock in the
 // middle of the screen whatever the left side holds, the toggle icons (indicators.mjs) left of the clock, the status
@@ -21,8 +21,8 @@ Scope {
   property var bell: ({ text: "󰂚", class: "idle" }) // Notify.bell's JSON, from the daemon's file
   property string chosen: "" // player picked in the sound panel (bin/media pick), "" = follow the playing one
   property var wasPlaying: null // instances playing at the last change, null before the first (Modules.clearsPick)
-  readonly property var playingNow: Mpris.players.values.filter(p => p.isPlaying).map(Sound.instance)
-  readonly property var player: Sound.mediaPlayer(Mpris.players.values, chosen)
+  readonly property var playingNow: Mpris.players.values.filter(p => p.isPlaying).map(Media.instance)
+  readonly property var player: Media.mediaPlayer(Mpris.players.values, chosen)
 
   onPlayingNowChanged: {
     if (Modules.clearsPick(wasPlaying, playingNow, chosen)) pickFile.setText("")

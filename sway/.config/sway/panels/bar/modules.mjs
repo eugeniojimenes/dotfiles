@@ -58,13 +58,6 @@ export function volume(level, muted) {
   return { text: `${["󰕿", "󰖀", "󰕾"][Math.min(2, Math.floor(percent / 33))]} ${percent}%`, off: false };
 }
 
-// power-profiles-daemon names, in click order, with their glyphs.
-export const PROFILES = [
-  { name: "power-saver", icon: "󰌪" },
-  { name: "balanced", icon: "󰗶" },
-  { name: "performance", icon: "󱐋" },
-];
-
 // Profile a click moves to: the next one the machine has, wrapping around. `names` = the available ones, in order.
 export function nextProfile(names, current) {
   return names[(names.indexOf(current) + 1) % names.length];

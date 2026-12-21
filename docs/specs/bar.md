@@ -1,6 +1,6 @@
 # Bar
 
-Files: `sway/.config/sway/panels/bar/Bar.qml`, `BarText.qml` and `BarTip.qml` (the bar and its tooltips), `sway/.config/sway/panels/bar/indicators.mjs` (the toggle icons left of the clock), `sway/.config/sway/panels/bar/Status.qml` and `modules.mjs` (the modules on the right), `sway/.config/sway/panels/notifications/Notifications.qml` (writes the bell's state), `sway/.config/sway/bin/bar-refresh` (run by `bin/record`, `bin/idle` and `bin/nightlight` when their state changes), `sway/.config/sway/panels/bar-dev.qml` (the bar alone, with hot reload, while it is written), `sway/.config/sway/panels/common/Theme.qml` (colours and font).
+Files: `sway/.config/sway/panels/bar/Bar.qml`, `BarText.qml` and `BarTip.qml` (the bar and its tooltips), `sway/.config/sway/panels/bar/indicators.mjs` (the toggle icons left of the clock), `sway/.config/sway/panels/bar/Status.qml` and `modules.mjs` (the modules on the right), `sway/.config/sway/panels/common/media.mjs`, `battery.mjs` and `profiles.mjs` (logic shared with the sound and power panels and the menu), `sway/.config/sway/panels/notifications/Notifications.qml` (writes the bell's state), `sway/.config/sway/bin/bar-refresh` (run by `bin/record`, `bin/idle` and `bin/nightlight` when their state changes), `sway/.config/sway/panels/bar-dev.qml` (the bar alone, with hot reload, while it is written), `sway/.config/sway/panels/common/Theme.qml` (colours and font).
 
 ## Purpose
 

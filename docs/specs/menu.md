@@ -1,6 +1,6 @@
 # Menu
 
-Files: `sway/.config/sway/panels/menu.qml` (the Quickshell panel), `sway/.config/sway/panels/menu/menu.mjs` (the tree, search and what each entry runs), `sway/.config/sway/panels/menu/toggle` (run by `Super + Space` in `sway/.config/sway/config.d/30-apps` and by a click on the bar's menu icon).
+Files: `sway/.config/sway/panels/menu.qml` (the Quickshell panel), `sway/.config/sway/panels/menu/menu.mjs` (the tree, search and what each entry runs), `sway/.config/sway/panels/common/profiles.mjs` (the power profiles), `sway/.config/sway/panels/menu/toggle` (run by `Super + Space` in `sway/.config/sway/config.d/30-apps` and by a click on the bar's menu icon).
 
 ## Purpose
 

@@ -9,7 +9,8 @@ import Quickshell.Services.UPower
 import Quickshell.Widgets
 import "../common"
 import "modules.mjs" as Modules
-import "../power/power.mjs" as Power
+import "../common/battery.mjs" as Battery
+import "../common/profiles.mjs" as Profiles
 
 // Right side of one screen's bar: track, tray, bell, network, Bluetooth, volume, display, power profile, battery. Each
 // reads its service live (the panels use the same ones) and a click opens its panel. Shared state (track, bell) comes
@@ -26,7 +27,7 @@ Row {
   readonly property var adapter: Bluetooth.defaultAdapter // qmllint disable unresolved-type
   readonly property var linked: adapter ? adapter.devices.values.filter(d => d.connected) : []
   readonly property var sink: Pipewire.defaultAudioSink
-  readonly property var profiles: Modules.PROFILES.filter(p => p.name !== "performance" || PowerProfiles.hasPerformanceProfile)
+  readonly property var profiles: Profiles.PROFILES.filter(p => p.name !== "performance" || PowerProfiles.hasPerformanceProfile)
   // Interface the network tooltip reads its address from: the cable while it is in, else Wi-Fi.
   readonly property var netDevice: wired !== null && wired.connected ? wired : wifiNet !== null ? wifi : null
   property string ip: ""
@@ -208,7 +209,7 @@ Row {
   BarText {
     readonly property string name: PowerProfiles.profile === PowerProfile.PowerSaver ? "power-saver"
                                  : PowerProfiles.profile === PowerProfile.Performance ? "performance" : "balanced"
-    readonly property var profile: Modules.PROFILES.find(p => p.name === name) ?? Modules.PROFILES[1]
+    readonly property var profile: Profiles.PROFILES.find(p => p.name === name) ?? Profiles.PROFILES[1]
 
     leftPadding: 10
     rightPadding: 10
@@ -236,7 +237,7 @@ Row {
     textColor: charge.level === "charging" ? Theme.green : charge.level === "critical" ? Theme.error
              : charge.level === "warning" ? Theme.yellow : Theme.fg
     clickable: true
-    tip: Power.status(dev.state, dev.timeToEmpty, dev.timeToFull)
+    tip: Battery.status(dev.state, dev.timeToEmpty, dev.timeToFull)
     onClicked: side.scope.run(".config/sway/panels/power/toggle")
   }
 }

@@ -7,9 +7,10 @@
 // `apps` = [{ id, name, icon, generic }], desktop id and fields of each DesktopEntry to list.
 // Commands spell out ~/.config/sway/...: sh expands it, and tests/static.sh sway-paths checks every path here exists.
 
+import { PROFILES } from "../common/profiles.mjs";
+
 const sh = (command) => ["sh", "-c", command];
 const OPACITY = ["1.0", "0.99", "0.98", "0.97", "0.96", "0.94", "0.92", "0.88", "0.85", "0.80"];
-const PROFILES = ["power-saver", "balanced", "performance"];
 const radio = (on) => (on ? "󰄬" : "󰝦");
 
 export function items(state, apps) {
@@ -178,7 +179,7 @@ export function items(state, apps) {
       : []),
     { id: "toggle.profile", parent: "toggle", icon: "󰾅", label: "Power profile", submenu: true },
     // power-profiles-daemon; the bar follows the change over D-Bus by itself, bin/osd shows the popup.
-    ...PROFILES.map((name) => ({
+    ...PROFILES.map(({ name }) => ({
       id: "toggle.profile." + name,
       parent: "toggle.profile",
       icon: radio(name === state.profile),
