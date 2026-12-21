@@ -97,17 +97,21 @@ in
     config.allowUnfree = true;
     overlays = [
       (_: prev: {
-        # HACK: sway leaves the seat with no keyboard when the active one goes away (fcitx5 destroys its virtual
-        # keyboard on every focus change), so Chromium-based apps launched then crash at start. Patch hands the seat
-        # to a keyboard with a keymap. Bug: docs/bugs/chromium-keymap-crash.md.
-        # TODO: drop the patch once sway ships a fix; the assert stops bin/update at each new sway to check.
+        # HACK: sway 1.12 leaves the seat with no keyboard when the active one goes away (fcitx5 destroys its virtual
+        # keyboard on every focus change), so Chromium-based apps launched then crash at start. Upstream fix f916a0cdc7
+        # (sway #9328, on master, not in 1.12) hands the seat to another keyboard with a keymap. Drop with the release
+        # that has it: the assert stops bin/update at each new sway. Bug: docs/bugs/chromium-keymap-crash.md.
         sway-unwrapped =
           assert lib.assertMsg (prev.sway-unwrapped.version == "1.12") ''
-            sway ${prev.sway-unwrapped.version}: check whether it fixes the keyboard-less seat
-            (docs/bugs/chromium-keymap-crash.md). Fixed = delete nixos/patches/sway-seat-keyboard.patch and this
-            overlay. Not fixed = refresh the patch and set the version here.'';
+            sway ${prev.sway-unwrapped.version}: does it have sway #9328 (commit f916a0cdc7)? Yes = delete this overlay
+            (docs/bugs/chromium-keymap-crash.md). No = set the version here.'';
           prev.sway-unwrapped.overrideAttrs (old: {
-            patches = old.patches ++ [ ./patches/sway-seat-keyboard.patch ];
+            patches = old.patches ++ [
+              (prev.fetchpatch {
+                url = "https://github.com/swaywm/sway/commit/f916a0cdc726319f1e88338bb95fb4535a5bbf60.patch";
+                hash = "sha256-ozWLoVYTritRxjsXwUMllKpP2qFFM2YyKzIuzjOLC8o=";
+              })
+            ];
           });
       })
     ];

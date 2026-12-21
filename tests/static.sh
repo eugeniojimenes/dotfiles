@@ -223,8 +223,8 @@ lock_reload() {
 # Seat keyboard after the active one goes away (fcitx5 destroys its virtual keyboard on every focus change). Sway 1.12
 # left the seat with none: a client binding wl_keyboard then got enter and modifiers with no keymap, and Chromium-based
 # apps crashed at start (docs/bugs/chromium-keymap-crash.md). Same order with wtype: keyboard A stays, B types (so it
-# is the active one) and exits, then a new client must get a keymap. Fails on a Sway without the fix: dropping
-# nixos/patches/sway-seat-keyboard.patch is safe once this passes without it.
+# is the active one) and exits, then a new client must get a keymap. Fails on a Sway without the fix (sway #9328):
+# dropping the sway overlay in nixos/common.nix is safe once this passes without it.
 seat_keyboard() {
   local run sock sp a q _ ready=''
   sway_up || return 1

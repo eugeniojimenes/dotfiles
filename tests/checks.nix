@@ -16,7 +16,7 @@ in
   static = check "static" (with pkgs; [
     shellcheck
     statix
-    # The system's Sway (nixos/common.nix overlay, patch included), not plain nixpkgs: step seat-keyboard tests the patch.
+    # The system's Sway (nixos/common.nix overlay, upstream fix applied), not plain nixpkgs: step seat-keyboard tests it.
     self.nixosConfigurations.loc-nixos.pkgs.sway
     tmux
     qt6.qtdeclarative

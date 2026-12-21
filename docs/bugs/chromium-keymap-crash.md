@@ -1,6 +1,6 @@
 # Chromium-based apps close right after they open (sway seat with no keyboard)
 
-Status: workaround. A local sway patch (`nixos/patches/sway-seat-keyboard.patch`) fixes it on this machine. Waiting for a fix in sway or in the apps' Chromium.
+Status: workaround. The upstream sway fix ([sway #9328](https://github.com/swaywm/sway/pull/9328), commit f916a0cdc7), applied as a patch on sway 1.12, fixes it on this machine. Waiting for a sway release that has it.
 
 ## Symptom
 
@@ -31,24 +31,24 @@ This explains the earlier observations: a key typed in a terminal right before a
 
 - Spotify crashed 15 of 15 launches after the menu was used, also with fcitx5 restarted, also with fcitx5 stopped (stopping it destroys its virtual keyboard), and also after reconfiguring the real keyboard.
 - With another virtual keyboard alive and recently used (`wtype -k shift_l -s 20000`), the same launch got a keymap and did not crash.
-- Headless sway repro, now the static step `seat-keyboard` in `tests/static.sh`: keyboard A stays, keyboard B types and exits, then a new client binds `wl_keyboard`. Stock sway 1.12 sends no keymap; the patched sway sends `keymap(1, ...)`.
+- Headless sway repro, now the static step `seat-keyboard` in `tests/static.sh`: keyboard A stays, keyboard B types and exits, then a new client binds `wl_keyboard`. Stock sway 1.12 sends no keymap; sway 1.12 with f916a0cdc7 sends `keymap(1, ...)`.
 
 ## Upstream
 
-- No sway fix found, in a release or on master, as of 2026-12-20. Other compositors fixed the same thing in the compositor: [umbriel #154](https://github.com/noctalia-dev/umbriel/issues/154) (commit 7cd7992 picks another keyboard with a keymap) and [mango #1344](https://github.com/mangowm/mango/issues/1344).
+- [sway #9328](https://github.com/swaywm/sway/pull/9328), commit f916a0cdc7 "input/keyboard: keep a seat keyboard while others remain", merged on master on 2026-11-22, not in a release as of 2026-12-20 (latest 1.12). When the active keyboard is destroyed, it hands the seat to a keyboard group, else to another keyboard with a keymap. Other compositors fixed the same thing in the compositor: [umbriel #154](https://github.com/noctalia-dev/umbriel/issues/154) (commit 7cd7992 picks another keyboard with a keymap) and [mango #1344](https://github.com/mangowm/mango/issues/1344).
 - Chromium commit [564344ab9eb8](https://chromium.googlesource.com/chromium/src/+/564344ab9eb8), "Guard XKB state accesses in XkbKeyboardLayoutEngine" (2026-10-14), guards the client side. Slack and Spotify ship older Chromium builds without it.
 - [woven #1138](https://github.com/MartinPTielemans/browser/issues/1138) shows the same Chromium crash with a keymap-less fcitx5 virtual keyboard on sway.
 - [sway #8970](https://github.com/swaywm/sway/issues/8970), fixed on master by [sway #9424](https://github.com/swaywm/sway/pull/9424), is a different crash inside sway for virtual keyboards with no keymap.
 
 ## Workaround
 
-`nixos/patches/sway-seat-keyboard.patch`, applied by an overlay in `nixos/common.nix`: when the active keyboard is destroyed, sway hands the seat to another keyboard that has a keymap, a physical one first. It needs a rebuild and a new sway session (log out and in).
+An overlay in `nixos/common.nix` applies f916a0cdc7 to sway 1.12 with `fetchpatch`. It needs a rebuild and a new sway session (log out and in).
 
-The overlay asserts the sway version the patch was written for. When `bin/update` brings a new sway, the check stops with a message, and then:
+The overlay asserts sway 1.12. When `bin/update` brings a new sway, the check stops with a message, and then:
 
-1. Delete the patch file and the overlay, `git add`, and run `bin/check static`.
-2. Step `seat-keyboard` passes: the new sway fixes it. Commit the removal and delete this file.
-3. It fails: put the patch and the overlay back, refresh the patch if it no longer applies, and set the new version in the assert.
+1. Delete the overlay and run `bin/check static`.
+2. Step `seat-keyboard` passes: the new sway has the fix. Commit the removal and delete this file.
+3. It fails: put the overlay back and set the new version in the assert.
 
 ## Next time
 
@@ -56,4 +56,4 @@ If an app still crashes on launch with this frame, capture `coredumpctl list`, `
 
 ## Close when
 
-sway ships a fix (the steps under Workaround), or every Chromium-based app in use ships a Chromium with 564344ab9eb8 and the patch is no longer wanted.
+A sway release with #9328 arrives (the steps under Workaround), or every Chromium-based app in use ships a Chromium with 564344ab9eb8 and the patch is no longer wanted.
