@@ -17,7 +17,8 @@ popup() { echo "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call osd s
   assert_success
   run calls
   assert_output "$(printf '%s\n' 'pgrep -f (^|/)gammastep -m wayland -O' 'pgrep -f (^|/)gammastep -m wayland -O' \
-    'swaymsg -t get_tree' 'setsid -f sh -c gammastep -m wayland -O 5500; rc=$?; echo "$(date +%T) exit $rc"' \
+    'swaymsg -t get_tree' \
+    "setsid -f sh -c gammastep -m wayland -O 5500; rc=\$?; echo \"\$(date +%T) exit \$rc\"; \"\$1\" nightlight sh $SWAY/bin/bar-refresh" \
     "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call bar refresh nightlight" \
     "quickshell ipc -p $HOME/.config/sway/panels/bar-dev.qml call bar refresh nightlight" "$(popup on)")"
 }
@@ -85,7 +86,7 @@ popup() { echo "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call osd s
   assert_output --partial 'nightlight auto'
 }
 
-@test "on: gammastep's error text and exit code logged in the runtime dir" {
+@test "on: gammastep's error text and exit code logged in the runtime dir, then the bar reads the state again" {
   stub pgrep --rc 1
   stub gammastep --rc 1 'Failed to set gamma ramps'
   # setsid runs its command here, in the foreground.
@@ -95,6 +96,9 @@ popup() { echo "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call osd s
   run cat "$XDG_RUNTIME_DIR/sway-nightlight.log"
   assert_line 'Failed to set gamma ramps'
   assert_line --regexp '^[0-9]{2}:[0-9]{2}:[0-9]{2} exit 1$'
+  # Once on the switch, once when gammastep ended.
+  run grep -c "^quickshell ipc -p $HOME/.config/sway/panels/shell.qml call bar refresh nightlight$" "$STUBS/calls"
+  assert_output 2
 }
 
 @test "on with a video app fullscreen and shown: on but paused, gammastep not started, popup" {

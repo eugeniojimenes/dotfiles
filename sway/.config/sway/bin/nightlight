@@ -29,9 +29,10 @@ video_fullscreen() {
 }
 
 start() {
-  # Log of why gammastep ended: its error text, then the exit code (143 = our own pkill on off).
-  setsid -f sh -c 'gammastep -m wayland -O 5500; rc=$?; echo "$(date +%T) exit $rc"' \
-    >>"${XDG_RUNTIME_DIR:-/tmp}/sway-nightlight.log" 2>&1
+  # Log of why gammastep ended: its error text, then the exit code (143 = our own pkill on off). Then the bar reads the
+  # state again: a gammastep that ended on its own would leave the icon on.
+  setsid -f sh -c 'gammastep -m wayland -O 5500; rc=$?; echo "$(date +%T) exit $rc"; "$1" nightlight' \
+    sh "${0%/*}/bar-refresh" >>"${XDG_RUNTIME_DIR:-/tmp}/sway-nightlight.log" 2>&1
 }
 
 # Silent: no popup, bar icon unchanged (still on).
