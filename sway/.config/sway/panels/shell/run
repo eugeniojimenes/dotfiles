@@ -1,8 +1,9 @@
 #!/bin/sh
-# Always-on Quickshell process (sway autostart): the notification daemon and its popups, see ../shell.qml.
+# Always-on Quickshell process (sway autostart): the notification daemon with its popups, and the bar, see ../shell.qml.
 # Started again when it crashes, so notifications never stay without a server; a clean exit (0) or Sway exiting
 # ends the loop.
-# One instance only: a second one could not own the D-Bus name but would still answer `dnd` over IPC.
+# One instance only: a second one could not own the D-Bus name but would still answer `dnd` over IPC, and would draw
+# a second bar on every screen.
 # Pragma lines of each start recorded: they apply only at start, so ./reload refuses edits that change them.
 qml=$HOME/.config/sway/panels/shell.qml
 pragmas=${XDG_RUNTIME_DIR:?}/sway-shell-pragmas

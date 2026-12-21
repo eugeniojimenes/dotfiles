@@ -4,7 +4,7 @@ Files: `sway/.config/sway/panels/shell.qml` (the always-on Quickshell process, w
 
 ## Purpose
 
-`panels/shell.qml` runs everything that never closes in one Quickshell process: today the notification daemon, later the bar. A draft saved while editing could hold its JavaScript in an endless loop, and that would freeze the notification popups along with it. So the process does not reload when its files change, unlike the other panels. `panels/shell/reload` first loads the edited tree in a headless Sway and checks that it keeps answering over IPC, and only then asks the live process to reload, which keeps the notification history.
+`panels/shell.qml` runs everything that never closes in one Quickshell process: the notification daemon and the bar. A draft saved while editing could hold its JavaScript in an endless loop, and that would freeze the notification popups along with it. So the process does not reload when its files change, unlike the other panels. `panels/shell/reload` first loads the edited tree in a headless Sway and checks that it keeps answering over IPC, and only then asks the live process to reload, which keeps the notification history.
 
 ## Acceptance criteria
 
