@@ -28,6 +28,7 @@ TestCase {
     compare(M.clearsPick([], ["spotify"], "spotify"), false)
     compare(M.clearsPick([], ["brave"], ""), false)
     compare(M.clearsPick(["brave"], [], "spotify"), false)
+    compare(M.clearsPick(null, ["brave"], "spotify"), false)
   }
 
   function test_network() {

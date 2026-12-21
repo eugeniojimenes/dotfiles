@@ -14,7 +14,7 @@ qt() {
 }
 
 @test "media: play or pause glyph, artist - title, cut to 40 characters with an ellipsis, hidden without a track" { qt test_media; }
-@test "clearsPick: another player starting to play ends the pick, the picked one or one already playing does not" { qt test_clearsPick; }
+@test "clearsPick: another player starting to play ends the pick, the picked one, one already playing or one found at start does not" { qt test_clearsPick; }
 @test "network: cable first, Wi-Fi bars by strength, Wi-Fi off, disconnected dimmed" { qt test_network; }
 @test "bluetooth: off dimmed, on, connected with the device's battery when known" { qt test_bluetooth; }
 @test "volume: three glyph steps with the percentage, muted glyph alone dimmed" { qt test_volume; }

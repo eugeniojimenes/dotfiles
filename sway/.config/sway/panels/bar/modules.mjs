@@ -28,8 +28,10 @@ function codePoints(text) {
 }
 
 // A player that starts playing ends the pick (bin/media pick) of another one: the bar follows what plays again.
-// `before`, `now` = instances playing; `chosen` = the picked one, "" for none.
+// `before`, `now` = instances playing; `chosen` = the picked one, "" for none. `before` null = first reading since
+// the bar started or reloaded: players found playing then did not just start.
 export function clearsPick(before, now, chosen) {
+  if (before === null) return false;
   return chosen !== "" && now.some((instance) => instance !== chosen && !before.includes(instance));
 }
 

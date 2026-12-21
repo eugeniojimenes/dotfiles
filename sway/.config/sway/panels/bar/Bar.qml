@@ -20,7 +20,7 @@ Scope {
   property var on: ({}) // indicator name -> on
   property var bell: ({ text: "󰂚", class: "idle" }) // Notify.bell's JSON, from the daemon's file
   property string chosen: "" // player picked in the sound panel (bin/media pick), "" = follow the playing one
-  property var wasPlaying: [] // instances playing at the last change
+  property var wasPlaying: null // instances playing at the last change, null before the first (Modules.clearsPick)
   readonly property var playingNow: Mpris.players.values.filter(p => p.isPlaying).map(Sound.instance)
   readonly property var player: Sound.mediaPlayer(Mpris.players.values, chosen)
 
