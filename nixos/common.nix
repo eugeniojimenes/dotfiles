@@ -517,6 +517,7 @@ in
       # Session daemons that are no Wayland clients, so Sway exiting does not end them: started from its config they
       # outlived a logout and ran twice in the next session. Bound to sway-session.target instead, which
       # sway/bin/session-env starts and stops when Sway exits.
+
       # HACK: battery warnings from UPower as notifications. -S = laptop battery and AC only, no headset or mouse
       # batteries. Restarted without limit: it quits on the first notification it fails to send, and once died
       # mid-session, so a 4% hibernation came with no 7% warning.
