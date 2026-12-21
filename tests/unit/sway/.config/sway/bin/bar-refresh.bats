@@ -17,6 +17,17 @@ setup() { load "${BATS_TEST_DIRNAME%/tests/unit/*}/tests/helpers/common"; }
   assert_output ""
 }
 
+@test "frozen bar: given up after 2 s, the next bar still asked, exit 0" {
+  # Only the live bar hangs; the draft answers.
+  echo '[[ $3 == */shell.qml ]] && sleep 30' >"$STUBS/quickshell.sh"
+  SECONDS=0
+  run "$SWAY/bin/bar-refresh" nightlight
+  assert_success
+  ((SECONDS < 10))
+  run grep -c '^quickshell ' "$STUBS/calls"
+  assert_output 2
+}
+
 @test "unknown or missing name: usage, exit 2, no bar asked" {
   for arg in "" hdr dnd; do
     run "$SWAY/bin/bar-refresh" ${arg:+"$arg"}

@@ -12,6 +12,7 @@ case ${1-} in
     ;;
 esac
 for qml in ~/.config/sway/panels/shell.qml ~/.config/sway/panels/bar-dev.qml; do
-  quickshell ipc -p "$qml" call bar refresh "$1" >/dev/null 2>&1
+  # timeout: a frozen bar (a draft stuck in a loop) never answers, and the toggle calling this would hang with it.
+  timeout 2 quickshell ipc -p "$qml" call bar refresh "$1" >/dev/null 2>&1
 done
 exit 0

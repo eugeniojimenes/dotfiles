@@ -2,7 +2,8 @@
 # Do not disturb for the notification daemon (panels/shell.qml). `dnd toggle` from the menu/bar,
 # `dnd share-on|share-off` from the screen-share hooks, `dnd record-on|record-off` from bin/record. Modes go over
 # Quickshell IPC; the bar reads them from the file the daemon writes.
-qs() { quickshell ipc -p ~/.config/sway/panels/shell.qml call notifications "$@"; }
+# timeout: a frozen daemon never answers; bin/record and the share hooks must go on.
+qs() { timeout 2 quickshell ipc -p ~/.config/sway/panels/shell.qml call notifications "$@"; }
 case $1 in
   toggle) qs modeToggle dnd >/dev/null ;;
   share-on) qs modeOn screenshare >/dev/null ;;

@@ -68,8 +68,8 @@ case ${1-} in
       exit 1
     fi
     check || exit 1
-    # Answers nothing when it took the call; "Target not found." (exit 0) or no instance = not reloaded.
-    out=$(quickshell ipc -p "$live" call shell reload 2>&1) && [[ -z $out ]] && exit 0
+    # Answers nothing when it took the call; "Target not found." (exit 0), no instance or a frozen one = not reloaded.
+    out=$(timeout 2 quickshell ipc -p "$live" call shell reload 2>&1) && [[ -z $out ]] && exit 0
     echo "reload: the live process did not reload: ${out:-no answer}" >&2
     exit 1
     ;;

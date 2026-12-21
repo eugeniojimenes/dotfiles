@@ -9,8 +9,8 @@ usage() {
   exit 2
 }
 
-# Popup best effort: daemon down = value changed anyway, no error for the key binding.
-ipc() { quickshell ipc -p ~/.config/sway/panels/shell.qml call osd "$@" >/dev/null 2>&1 || true; }
+# Popup best effort: daemon down or frozen (timeout) = value changed anyway, no error for the key binding.
+ipc() { timeout 2 quickshell ipc -p ~/.config/sway/panels/shell.qml call osd "$@" >/dev/null 2>&1 || true; }
 show() { ipc popup "$@"; }
 
 # `wpctl get-volume` = "Volume: 0.45", "[MUTED]" appended when muted. Popup args: percent, muted.
