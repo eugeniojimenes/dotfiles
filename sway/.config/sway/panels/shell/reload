@@ -11,21 +11,33 @@ qml=$(cd "${0%/*}/.." && pwd)/shell.qml
 live=~/.config/sway/panels/shell.qml # as shell/run starts it: IPC finds the instance by this path
 
 # Own HOME, runtime dir and no D-Bus: nothing reaches the live session (notification service, IPC, modes file). exec:
-# always called in a subshell (`&`, `$()`), so the PID seen is the command itself.
-isolated() { exec env -i PATH="$PATH" LANG=C.UTF-8 HOME="$tmp" XDG_RUNTIME_DIR="$run" DBUS_SESSION_BUS_ADDRESS=disabled: "$@"; }
+# always called in a subshell (`&`, `$()`), so the PID seen is the command itself. STUBS: set by the bats tests only.
+isolated() {
+  exec env -i PATH="$PATH" ${STUBS:+STUBS="$STUBS"} LANG=C.UTF-8 HOME="$tmp" XDG_RUNTIME_DIR="$run" \
+    DBUS_SESSION_BUS_ADDRESS=disabled: "$@"
+}
+
+# Whole process groups (Quickshell runs the shell in a child of the PID started), SIGKILL (a frozen event loop runs no
+# TERM handler). On return from check and on exit, Ctrl-C included: both run under setsid, out of reach of the
+# terminal's SIGINT, so without this a headless Sway and a Quickshell would outlive the script.
+cleanup() {
+  [[ -n ${sp-} ]] && kill -KILL -- "-$sp" ${q:+"-$q"} 2>/dev/null
+  [[ -n ${tmp-} ]] && rm -rf "$tmp"
+  sp='' q='' tmp=''
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
 
 check() {
-  local tmp run sock='' sp q _ i
+  local run sock='' _ i
   tmp=$(mktemp -d)
   run=$tmp/run
   mkdir -m 700 "$run"
   printf 'output HEADLESS-1 resolution 1920x1080\n' >"$tmp/sway.cfg"
   isolated WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 setsid sway -c "$tmp/sway.cfg" >"$tmp/sway.log" 2>&1 &
   sp=$!
-  disown
-  # Whole process groups (Quickshell runs the shell in a child of the PID started), SIGKILL (a frozen event loop runs
-  # no TERM handler). Disowned: no "Killed" job notice.
-  trap 'kill -KILL -- "-$sp" ${q:+"-$q"} 2>/dev/null; rm -rf "$tmp"' RETURN
+  disown # no "Killed" job notice
+  trap cleanup RETURN
   for _ in $(seq 100); do
     for sock in "$run"/sway-ipc.*; do [[ -S $sock ]] && break 2; done
     sock=''

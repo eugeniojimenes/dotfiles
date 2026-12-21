@@ -46,3 +46,26 @@ started() { grep '^//@ pragma' "$SWAY/panels/shell.qml" >"$XDG_RUNTIME_DIR/sway-
   run calls
   refute_output --partial 'call shell reload'
 }
+
+@test "TERM or Ctrl-C during the check: the headless Sway's process group killed, exit 130" {
+  # The real setsid on a Sway that never opens its socket, so the check waits for it; its PID kept for the test.
+  echo 'echo $$ >"$STUBS/sway.pid"; exec "$(type -Pa setsid | sed -n 2p)" sleep 300' >"$STUBS/setsid.sh"
+  "$reload" --check 2>/dev/null &
+  pid=$!
+  for _ in $(seq 50); do
+    [[ -s $STUBS/sway.pid ]] && break
+    sleep 0.1
+  done
+  sway=$(cat "$STUBS/sway.pid")
+  sleep 0.3 # past the exec into setsid
+  kill -TERM "$pid"
+  rc=0
+  wait "$pid" || rc=$?
+  ((rc == 130))
+  for _ in $(seq 20); do
+    kill -0 "$sway" 2>/dev/null || break
+    sleep 0.1
+  done
+  run kill -0 "$sway"
+  assert_failure
+}
