@@ -39,11 +39,10 @@ done
 # Last run's output kept (an agent asked about "the update I ran" reads it), in the state dir: survives the reboot a
 # kernel change asks for. tee ignores Ctrl-C, so the cleanup output after it still lands and the script never dies of
 # a closed pipe before restoring flake.lock.
+# WARN: env --ignore-signal, not `trap '' INT` in the subshell: bash sets SIGINT back to default when it execs tee there.
 log=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/update.log
-mkdir -p "${log%/*}" && exec > >(
-  trap '' INT TERM HUP
-  exec tee "$log"
-) 2>&1
+mkdir -p "${log%/*}" &&
+  exec > >(exec env --ignore-signal=INT --ignore-signal=TERM --ignore-signal=HUP tee "$log") 2>&1
 
 # The repo this script lives in, wherever it starts: the menu starts it in ~.
 top=$(git -C "${0%/*}" rev-parse --show-toplevel) || exit 1

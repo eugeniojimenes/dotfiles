@@ -77,9 +77,21 @@ EOF
 
   r=$BATS_TEST_TMPDIR/repo
   mkdir -p "$r/bin" "$r/lazyvim/.config/nvim"
-  # Fake bin/check: exit code from check.rc; check.int = Ctrl-C on the update while it runs.
-  printf '#!%s\necho "bin/check $*" >>"$STUBS/calls"\n[[ -f $STUBS/check.int ]] && kill -INT $PPID\nexit "$(cat "$STUBS/check.rc" 2>/dev/null || echo 0)"\n' \
-    "$BASH" >"$r/bin/check"
+  # Fake bin/check: exit code from check.rc; check.int = Ctrl-C while it runs, sent as a terminal sends it, to the
+  # update and to the tee that copies its output to the log.
+  {
+    echo "#!$BASH"
+    cat <<'SH'
+echo "bin/check $*" >>"$STUBS/calls"
+if [[ -f $STUBS/check.int ]]; then
+  for p in /proc/[0-9]*; do
+    [[ $(cat "$p/comm" 2>/dev/null) == tee && $(cut -d' ' -f4 "$p/stat" 2>/dev/null) == "$PPID" ]] && kill -INT "${p##*/}"
+  done
+  kill -INT $PPID
+fi
+exit "$(cat "$STUBS/check.rc" 2>/dev/null || echo 0)"
+SH
+  } >"$r/bin/check"
   chmod +x "$r/bin/check"
   echo '{}' >"$r/lazyvim/.config/nvim/lazy-lock.json"
   # The real script through a link: it works on the repo it is found in, this temp one.
@@ -217,7 +229,7 @@ locked() { jq -r .nodes.nixpkgs.locked.rev flake.lock; }
   [ "$(locked)" = rev200 ]
 }
 
-@test "Ctrl-C while the new release is checked: flake.lock restored, nothing else runs" {
+@test "Ctrl-C while the new release is checked: flake.lock restored, nothing else runs, the log keeps the cleanup" {
   release 200 3
   touch "$STUBS/check.int"
   run "$r/bin/update"
@@ -228,6 +240,8 @@ locked() { jq -r .nodes.nixpkgs.locked.rev flake.lock; }
   run calls
   refute_line --partial 'nix build'
   refute_line --partial mise
+  run cat "$XDG_STATE_HOME/dotfiles/update.log"
+  assert_line 'flake.lock restored'
 }
 
 @test "kernel or initrd changed: boot and reboot, else test then switch" {
