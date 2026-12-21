@@ -192,6 +192,33 @@ panels_load() {
   return $rc
 }
 
+# The lock screen locks for real in headless Sway and a copy of its file unlocks itself (PAM needs a password the
+# sandbox has not got): the process must exit, else the `lock` script sees "already locked" and never locks again,
+# and the screen must not turn red (exit before the unlock reached Sway).
+lock_unlock() {
+  local run sock sp dir=$tmp/unlock-panels q pixel _
+  sway_up || return 1
+  cp -r sway/.config/sway/panels "$dir" && chmod -R u+w "$dir"
+  sed -i 's|^  PamContext {|  Timer { interval: 500; running: lock.secure; onTriggered: lock.locked = false }\n\n&|' "$dir/lock.qml"
+  in_sway QT_QUICK_BACKEND=software SWAY_LOCK_MARKER="$tmp/unlocked" quickshell -p "$dir/lock.qml" >"$tmp/unlock.log" 2>&1 &
+  q=$!
+  for _ in $(seq 100); do
+    kill -0 "$q" 2>/dev/null || break
+    sleep 0.1
+  done
+  # Red = Sway saw the client go while still locked: the exit came before the unlock reached it.
+  pixel=$(in_sway grim -o HEADLESS-1 -t ppm - | tail -c 3 | od -An -tu1 | tr -s ' ')
+  if kill -0 "$q" 2>/dev/null || [[ ! -e $tmp/unlocked || $pixel == ' 255 0 0' ]]; then
+    echo "locked: $([[ -e $tmp/unlocked ]] && echo yes || echo no), still running 10 s later: $(kill -0 "$q" 2>/dev/null && echo yes || echo no), pixel:$pixel"
+    grep -E 'ERROR|error [0-9]+:|Protocol error' "$tmp/unlock.log"
+    kill "$q" "$sp" 2>/dev/null
+    wait "$q" "$sp" 2>/dev/null
+    return 1
+  fi
+  kill "$sp" 2>/dev/null
+  wait "$sp" 2>/dev/null
+}
+
 # The lock screen locks for real in headless Sway, a copy of its file is edited, and the session must stay locked.
 # Quickshell reloads a config when its files change (default): a reload recreates the lock surfaces on outputs that
 # have them, Sway kills the client for it and paints the abandoned lock red. Pass = Quickshell alive and the output not
@@ -438,6 +465,7 @@ step tmux-config tmux_config
 step qmllint qml_lint
 step panels-load panels_load
 step lock-reload lock_reload
+step lock-unlock lock_unlock
 step seat-keyboard seat_keyboard
 step qs-backend qs_backend
 step shell-alive shell_alive

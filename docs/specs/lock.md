@@ -19,3 +19,4 @@ The lock screen covers every output with a blurred picture of what was on it, a 
 9. If the Quickshell process dies while locked, Sway keeps every output covered until another locker unlocks it. Test: manual
 10. swayidle locks the session after 7 minutes idle and before the machine goes to sleep. Test: manual
 11. The lock screen does not reload when one of its files changes, so editing a file under `panels/` while the session is locked leaves the lock up. Quickshell reloads on file change by default, and a reload while locked creates lock surfaces on outputs that already have one: Sway drops the client for that protocol error and paints every output red. Test: `tests/static.sh: lock-reload`
+12. Once the session is unlocked the lock screen process exits, and the screen does not turn red on the way out. A process left running would make the script take it for a lock still up (criterion 4) and never lock again. Test: `tests/static.sh: lock-unlock`, manual

@@ -21,7 +21,7 @@ in
     tmux
     qt6.qtdeclarative
     quickshell
-    grim # step lock-reload
+    grim # steps lock-reload, lock-unlock
     wtype # step seat-keyboard
     util-linux # setsid: step shell-alive
     jq

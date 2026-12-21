@@ -80,8 +80,12 @@ ShellRoot {
     id: lock
     locked: !root.dry
 
-    onSecureStateChanged: if (secure && root.marker !== "") signalLocked.running = true
-    onLockStateChanged: if (!locked) Qt.quit()
+    // HACK: Quickshell 0.3.2 emits lockStateChanged on lock only, and `locked` still reads true when secure drops on
+    // unlock: quit on secure going back to false. A process left running makes `lock` see "already locked" and skip.
+    onSecureStateChanged: {
+      if (secure && root.marker !== "") signalLocked.running = true
+      else if (!secure) Qt.quit()
+    }
 
     // One surface per output; each shows its own screenshot.
     WlSessionLockSurface {
