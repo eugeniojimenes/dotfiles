@@ -33,7 +33,7 @@ export function isOn(status) {
   }
 }
 
-// Daemon's mode list ("dnd record share", space separated): dnd on even while recording or sharing hides the bell's.
+// Daemon's mode list ("dnd recording screenshare", space separated): dnd on even while recording or sharing hides the bell's.
 export function dndOn(modes) {
   return String(modes ?? "")
     .trim()

@@ -103,6 +103,7 @@ $saver quickshell -p $panels/screensaver.qml"
   assert_success
   assert_output 'rescue: the shell answers, left alone'
   run calls
+  assert_line "quickshell ipc -p $panels/shell.qml call shell ping"
   refute_output --partial pkill
   refute_output --partial swaymsg
 }
@@ -114,6 +115,7 @@ $saver quickshell -p $panels/screensaver.qml"
   assert_success
   run calls
   assert_line "pkill -9 -fx quickshell -p $panels/shell.qml"
+  assert_line "pgrep -fx /bin/sh $panels/shell/run"
   refute_output --partial swaymsg
 }
 

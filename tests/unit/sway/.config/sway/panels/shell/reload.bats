@@ -29,7 +29,8 @@ started() { grep '^//@ pragma' "$SWAY/panels/shell.qml" >"$XDG_RUNTIME_DIR/sway-
 }
 
 @test "pragma lines changed since the live process started: refused before the check, restart named" {
-  printf '%s\n' '//@ pragma Env QT_QUICK_BACKEND=software' >"$XDG_RUNTIME_DIR/sway-shell-pragmas"
+  # A pragma shell.qml never had: the test holds whatever pragmas the file has now.
+  printf '%s\n' '//@ pragma Env STALE=1' >"$XDG_RUNTIME_DIR/sway-shell-pragmas"
   run "$reload"
   assert_failure 1
   assert_output --partial 'apply only at start'

@@ -33,8 +33,8 @@ TestCase {
 
   function test_dndOn() {
     compare(Ind.dndOn("dnd"), true)
-    compare(Ind.dndOn("record dnd share\n"), true)
-    compare(Ind.dndOn("record share"), false)
+    compare(Ind.dndOn("recording dnd screenshare\n"), true)
+    compare(Ind.dndOn("recording screenshare"), false)
     compare(Ind.dndOn(""), false)
     compare(Ind.dndOn(undefined), false)
   }
