@@ -64,6 +64,22 @@ Scope {
     }
   }
 
+  // Mode Sway is in when the bar starts or reloads: the event above only reports changes.
+  Process {
+    running: true
+    command: ["swaymsg", "-r", "-t", "get_binding_state"]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        try {
+          bar.mode = JSON.parse(text).name
+        } catch (e) {
+          bar.mode = "default"
+        }
+      }
+    }
+  }
+
   // State stays in the scripts: read once at start, again on `bar refresh NAME` (bin/bar-refresh) or Sway's event.
   Variants {
     id: statusReads
