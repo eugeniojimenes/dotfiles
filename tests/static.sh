@@ -226,12 +226,22 @@ lock_reload() {
 # is the active one) and exits, then a new client must get a keymap. Fails on a Sway without the fix: dropping
 # nixos/patches/sway-seat-keyboard.patch is safe once this passes without it.
 seat_keyboard() {
-  local run sock sp a q _
+  local run sock sp a q _ ready=''
   sway_up || return 1
   printf 'import Quickshell\nShellRoot { FloatingWindow {} }\n' >"$tmp/keyboard.qml"
   in_sway wtype -k shift_l -s 30000 &
   a=$!
-  sleep 1
+  # A in the seat with its keymap before B types: A late would make it the active one and pass on a broken Sway.
+  for _ in $(seq 100); do
+    in_sway swaymsg -t get_inputs | jq -e 'any(.[]; .type == "keyboard" and (.xkb_layout_names | length) > 0)' \
+      >/dev/null && ready=1 && break
+    sleep 0.1
+  done
+  if [[ -z $ready ]]; then
+    echo "keyboard A never joined the seat with a keymap"
+    kill "$a" "$sp" 2>/dev/null
+    return 1
+  fi
   in_sway wtype x
   in_sway WAYLAND_DEBUG=1 QT_QUICK_BACKEND=software quickshell -p "$tmp/keyboard.qml" >"$tmp/keyboard.log" 2>&1 &
   q=$!
