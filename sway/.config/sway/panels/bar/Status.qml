@@ -75,7 +75,7 @@ Row {
     Repeater {
       id: trayItems
 
-      model: SystemTray.items.values.filter(item => item.status !== Status.Passive)
+      model: ScriptModel { values: SystemTray.items.values.filter(item => item.status !== Status.Passive) }
 
       IconImage {
         id: trayIcon

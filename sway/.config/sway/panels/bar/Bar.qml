@@ -238,7 +238,8 @@ Scope {
             height: parent.height
 
             Repeater {
-              model: Indicators.INDICATORS.filter(ind => ind.offTip !== null && !bar.on[ind.name])
+              // ScriptModel: a plain array would remake every icon on each toggle, tooltip timers and hover lost.
+              model: ScriptModel { values: Indicators.INDICATORS.filter(ind => ind.offTip !== null && !bar.on[ind.name]) }
 
               BarText {
                 required property var modelData
@@ -264,7 +265,7 @@ Scope {
           height: parent.height
 
           Repeater {
-            model: Indicators.INDICATORS.filter(ind => bar.on[ind.name])
+            model: ScriptModel { values: Indicators.INDICATORS.filter(ind => bar.on[ind.name]) }
 
             BarText {
               required property var modelData
