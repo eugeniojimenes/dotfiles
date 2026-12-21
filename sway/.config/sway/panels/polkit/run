@@ -4,9 +4,12 @@
 # ends the loop, so does Sway exiting. One instance only: polkit takes one agent per session.
 qml=$HOME/.config/sway/panels/polkit.qml
 pgrep -fx "quickshell -p $qml" >/dev/null && exit 0
+sway=${SWAYSOCK%.sock}
+sway=${sway##*.}
 until quickshell -p "$qml"; do
   sleep 2
-  # Sway gone (logout): its IPC socket goes with it. A loop that outlives its session would start Quickshell with the
-  # old SWAYSOCK, and the next session's run would find it running and step aside.
-  [ -e "${SWAYSOCK-}" ] || exit 0
+  # Sway gone (logout or crash): a loop that outlives its session would start Quickshell with the old SWAYSOCK, and the
+  # next session's run would find it running and step aside. Socket alone is no proof: a crashed Sway leaves it, so
+  # the PID in its name (sway-ipc.UID.PID.sock) must still run.
+  [ -e "${SWAYSOCK-}" ] && kill -0 "$sway" 2>/dev/null || exit 0
 done

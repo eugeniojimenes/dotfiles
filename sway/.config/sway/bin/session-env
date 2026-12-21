@@ -10,8 +10,12 @@ systemctl --user start sway-session.target
 # Restart so the portal re-reads XDG_CURRENT_DESKTOP and picks sway-portals.conf (ScreenCast = wlr).
 systemctl --user restart xdg-desktop-portal
 # Wait for Sway to exit, then end the session's units (portals, poweralertd, portal watch: nixos/common.nix). Sway
-# closes before the shutdown event reaches swaymsg (exit 1), so the socket going away is the signal, not the event.
-while [ -e "${SWAYSOCK:?}" ]; do
+# closes before the shutdown event reaches swaymsg (exit 1), so the socket going away is the signal, not the event. A
+# crashed Sway leaves its socket: the PID in its name (sway-ipc.UID.PID.sock) must still run too.
+sway=${SWAYSOCK:?}
+sway=${sway%.sock}
+sway=${sway##*.}
+while [ -e "$SWAYSOCK" ] && kill -0 "$sway" 2>/dev/null; do
   swaymsg -t subscribe '["shutdown"]' >/dev/null 2>&1 || sleep 1
 done
 systemctl --user stop sway-session.target

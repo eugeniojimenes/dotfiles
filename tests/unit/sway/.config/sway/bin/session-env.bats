@@ -3,7 +3,8 @@
 setup() {
   load "${BATS_TEST_DIRNAME%/tests/unit/*}/tests/helpers/common"
   link_sway
-  export SWAYSOCK=$BATS_TEST_TMPDIR/sway.sock
+  # Named as Sway names it, with a PID that runs: this test's own.
+  export SWAYSOCK=$BATS_TEST_TMPDIR/sway-ipc.1000.$$.sock
   touch "$SWAYSOCK"
 }
 
@@ -26,4 +27,17 @@ setup() {
   assert_output 2
   run tail -1 "$STUBS/calls"
   assert_output 'systemctl --user stop sway-session.target'
+}
+
+@test "Sway crashed (socket left, its PID gone): target stopped, no endless wait" {
+  sh -c 'exit 0' &
+  dead=$!
+  wait "$dead"
+  export SWAYSOCK=$BATS_TEST_TMPDIR/sway-ipc.1000.$dead.sock
+  touch "$SWAYSOCK"
+  run "$SWAY/bin/session-env"
+  assert_success
+  run calls
+  refute_line --regexp '^swaymsg '
+  assert_line 'systemctl --user stop sway-session.target'
 }
