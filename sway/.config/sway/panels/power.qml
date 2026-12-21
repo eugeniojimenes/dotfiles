@@ -8,8 +8,9 @@ import "common/battery.mjs" as Battery
 import "common/profiles.mjs" as Profiles
 import "common"
 
-// Power panel for the bar's battery icon (menu Setup › Power too): charge, time left or to full, power draw, battery health, the
-// power-profiles-daemon profile, and the charge limit (UPower charge threshold, Lenovo conservation mode here).
+// Power panel for the bar's battery icon (menu Setup › Power too): charge, time left or to full, power draw, battery
+// health, the power-profiles-daemon profile, and the charge limit (UPower charge threshold, Lenovo conservation mode
+// here).
 // Left/Right step the profile. Esc or a click outside closes it. One process per open: nothing runs once it is closed.
 ShellRoot {
   PanelShell {

@@ -18,16 +18,12 @@ Scope {
 
   property string mode: "default" // Sway binding mode; "default" = none shown
   property var on: ({}) // indicator name -> on
-  property var bell: ({ text: "󰂚", class: "idle" }) // Notify.bell's JSON, from the daemon's file
+  readonly property var plainBell: ({ text: "󰂚", class: "idle" }) // daemon never ran, or its file unreadable
+  property var bell: plainBell // Notify.bell's JSON, from the daemon's file
   property string chosen: "" // player picked in the sound panel (bin/media pick), "" = follow the playing one
   property var wasPlaying: null // instances playing at the last change, null before the first (Modules.clearsPick)
-  readonly property var playingNow: Mpris.players.values.filter(p => p.isPlaying).map(Media.instance)
+  readonly property list<string> playingNow: Mpris.players.values.filter(p => p.isPlaying).map(Media.instance)
   readonly property var player: Media.mediaPlayer(Mpris.players.values, chosen)
-
-  onPlayingNowChanged: {
-    if (Modules.clearsPick(wasPlaying, playingNow, chosen)) pickFile.setText("")
-    wasPlaying = playingNow
-  }
 
   // Path under $HOME, written out so static step sway-paths checks it exists.
   function run(path, args) {
@@ -46,6 +42,11 @@ Scope {
     if (!read) return
     if (read.running) read.again = true
     else read.running = true
+  }
+
+  onPlayingNowChanged: {
+    if (Modules.clearsPick(wasPlaying, playingNow, chosen)) pickFile.setText("")
+    wasPlaying = Array.from(playingNow) // a copy: a list property read is a live reference
   }
 
   SystemClock {
@@ -133,10 +134,10 @@ Scope {
       try {
         bar.bell = JSON.parse(text())
       } catch (e) {
-        bar.bell = { text: "󰂚", class: "idle" }
+        bar.bell = bar.plainBell
       }
     }
-    onLoadFailed: bar.bell = { text: "󰂚", class: "idle" }
+    onLoadFailed: bar.bell = bar.plainBell
   }
 
   // The pick, shared with bin/media and the sound panel's media card.

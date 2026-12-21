@@ -20,8 +20,8 @@ export const INDICATORS = [
 export const SCRIPTED = ["record", "idle", "nightlight", "hdr"];
 
 // Script and args a click runs, under bin/: the off icon's action while off, the on icon's while on.
-export function run(ind, on) {
-  return (on ? ind.onRun : ind.offRun) ?? [ind.name, "toggle"];
+export function run(indicator, on) {
+  return (on ? indicator.onRun : indicator.offRun) ?? [indicator.name, "toggle"];
 }
 
 // `<script> status` output: "on" = on. Anything else (off, an error, no output) = off.

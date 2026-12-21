@@ -5,6 +5,7 @@ import "../common"
 // Tooltip under a bar module: shown once the pointer rests on `target` for half a second, hidden when it leaves or
 // clicks. Plain text: tracks, network and device names come from other programs. The window exists only while shown,
 // with the text it opened with.
+
 // WARN: never resize a shown popup: with the software backend it keeps the old size and draws over the old text.
 // A text that changes while shown (volume scrolled, the minute) shows on the next hover.
 Scope {

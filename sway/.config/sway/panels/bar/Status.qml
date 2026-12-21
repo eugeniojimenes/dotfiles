@@ -27,6 +27,9 @@ Row {
   readonly property var adapter: Bluetooth.defaultAdapter // qmllint disable unresolved-type
   readonly property var linked: adapter ? adapter.devices.values.filter(d => d.connected) : []
   readonly property var sink: Pipewire.defaultAudioSink
+  readonly property real level: sink && sink.audio ? sink.audio.volume : 0
+  readonly property bool muted: sink && sink.audio ? sink.audio.muted : true
+  readonly property bool bluetoothOn: adapter !== null && adapter.enabled
   readonly property var profiles: Profiles.PROFILES.filter(p => p.name !== "performance" || PowerProfiles.hasPerformanceProfile)
   // Interface the network tooltip reads its address from: the cable while it is in, else Wi-Fi.
   readonly property var netDevice: wired !== null && wired.connected ? wired : wifiNet !== null ? wifi : null
@@ -161,7 +164,7 @@ Row {
 
   BarText {
     readonly property var bt: Modules.bluetooth({
-      enabled: side.adapter !== null && side.adapter.enabled,
+      enabled: side.bluetoothOn,
       connected: side.linked.length > 0,
       battery: side.linked.filter(d => d.batteryAvailable).map(d => d.battery)[0] ?? null,
     })
@@ -171,21 +174,19 @@ Row {
     text: bt.text
     textColor: bt.off ? Theme.dim : Theme.fg
     clickable: true
-    tip: Modules.bluetoothTip({ enabled: side.adapter !== null && side.adapter.enabled, names: side.linked.map(d => d.name) })
+    tip: Modules.bluetoothTip({ enabled: side.bluetoothOn, names: side.linked.map(d => d.name) })
     onClicked: side.scope.run(".config/sway/panels/bluetooth/toggle")
   }
 
   BarText {
-    readonly property var vol: Modules.volume(side.sink && side.sink.audio ? side.sink.audio.volume : 0,
-                                              side.sink && side.sink.audio ? side.sink.audio.muted : true)
+    readonly property var vol: Modules.volume(side.level, side.muted)
 
     leftPadding: 10
     rightPadding: 10
     text: vol.text
     textColor: vol.off ? Theme.dim : Theme.fg
     clickable: true
-    tip: Modules.volumeTip(side.sink && side.sink.audio ? side.sink.audio.volume : 0,
-                           side.sink && side.sink.audio ? side.sink.audio.muted : true,
+    tip: Modules.volumeTip(side.level, side.muted,
                            side.sink ? side.sink.description || side.sink.nickname || side.sink.name : "No output")
     buttons: Qt.LeftButton | Qt.RightButton
     onClicked: button => {

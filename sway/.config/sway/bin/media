@@ -6,15 +6,15 @@
 # as the sound panel's media card. Not playerctld: it follows the last player whose state changed, so pausing one
 # player while another played made the paused one current.
 
-sep=$'\x1f' # not a whitespace IFS char: empty fields (no artist) stay in place
-fields="{{status}}$sep{{playerInstance}}$sep{{playerName}}$sep{{artist}}$sep{{title}}"
+sep=$'\x1f' # not a whitespace IFS char: an empty field (no title) stays in place
+fields="{{status}}$sep{{playerInstance}}$sep{{title}}"
 # The bar (panels/bar/Bar.qml) and the sound panel's card read the pick; the bar clears it when another player starts.
 choice=${XDG_RUNTIME_DIR:?}/sway-media-player
 
 # Fields of the player to use, one line, empty when no player has a track.
 current() {
   playerctl -a metadata --format "$fields" 2>/dev/null | awk -F"$sep" -v picked="$(cat "$choice" 2>/dev/null)" '
-    $5 == "" || ($1 != "Playing" && $1 != "Paused") { next }
+    $3 == "" || ($1 != "Playing" && $1 != "Paused") { next }
     $2 == picked { chosen = $0 }
     $1 == "Playing" && playing == "" { playing = $0 }
     $1 == "Paused" && paused == "" { paused = $0 }

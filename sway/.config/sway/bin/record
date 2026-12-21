@@ -11,7 +11,7 @@
 pidfile=${XDG_RUNTIME_DIR:-/tmp}/sway-record.pid
 bin=${0%/*}
 
-poke() { "$bin/bar-refresh" record; }
+refresh_bar() { "$bin/bar-refresh" record; }
 
 # PID file alone is not enough: after a crash the PID may belong to another process by now.
 running() {
@@ -72,7 +72,7 @@ rec=$!
 echo "$rec" >"$pidfile"
 # Signal before $rec was set: stop the recording that just started.
 ((interrupted)) && kill -INT "$rec" 2>/dev/null
-poke
+refresh_bar
 # Floating box with the elapsed time, click = stop. Part of the video when it sits inside the recorded area.
 quickshell -p "$bin/../panels/recording.qml" >/dev/null 2>&1 &
 box=$!
@@ -85,7 +85,7 @@ while kill -0 "$rec" 2>/dev/null; do
 done
 kill "$box" 2>/dev/null
 rm -f "$pidfile"
-poke
+refresh_bar
 "$bin/dnd" record-off
 
 # A file with content is never deleted: an odd exit status may still leave a playable video.

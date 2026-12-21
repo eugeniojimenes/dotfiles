@@ -29,15 +29,15 @@ Scope {
   readonly property int unread: Notify.unread(kept, arrived, seenAt)
   readonly property var tracked: server.trackedNotifications.values
 
-  onUnreadChanged: poke()
+  onUnreadChanged: writeBell()
   onModesChanged: {
-    poke()
+    writeBell()
     modesFile.setText(modes.join(" "))
     // A share or recording starting: popups already up leave the screen too (the centre keeps them).
     if (Notify.screenHidden(modes)) for (const n of popups.slice()) hidePopup(n)
   }
 
-  function poke() { bellFile.setText(JSON.stringify(Notify.bell(modes, unread))) }
+  function writeBell() { bellFile.setText(JSON.stringify(Notify.bell(modes, unread))) }
 
   function openCenter() {
     seenAt = Date.now()
@@ -137,7 +137,7 @@ Scope {
     if (saved !== "") modes = saved.split(" ").filter(m => Notify.MODES.includes(m))
     // Bell file written once at start: with no mode and nothing unread no change would write it, and the bar would
     // keep the state of a process that died.
-    poke()
+    writeBell()
   }
 
   IpcHandler {
