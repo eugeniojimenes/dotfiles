@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Captive portal: public Wi-Fi asking for a login page. Spec: docs/specs/captive-portal.md.
-#   portal watch   notify each time NetworkManager's check lands on a login page (sway autostart)
+#   portal watch   notify each time NetworkManager's check lands on a login page (portal-watch user service)
 #   portal login   open the login window
 # Check URL = networking.networkmanager.settings.connectivity in nixos/common.nix; without it NM never reports portal.
 
@@ -9,7 +9,8 @@ notify() {
   # --wait: notify-send prints the clicked action. default = click on the card itself.
   action=$(notify-send -a Network -i network-wireless --wait --action=default=Open --action=login='Open login' \
     'Wi-Fi needs a login' 'This network asks you to sign in on a web page.')
-  case $action in default | login) "$0" login ;; esac
+  # Through Sway: started here, the window would live in the service's cgroup and close when the service restarts.
+  case $action in default | login) swaymsg exec "$0 login" >/dev/null ;; esac
 }
 
 case ${1-} in

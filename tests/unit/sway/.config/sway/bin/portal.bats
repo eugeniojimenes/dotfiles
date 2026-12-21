@@ -30,13 +30,13 @@ SH
   assert_line --regexp '^notify-send .*Wi-Fi needs a login'
 }
 
-@test "watch: Open login clicked, login window opens" {
+@test "watch: Open login clicked, Sway opens the login window" {
   echo portal >"$STUBS/state"
   stub notify-send login
   run "$SWAY/bin/portal" watch
   assert_success
   run calls
-  assert_line --regexp '^brave '
+  assert_line "swaymsg exec $SWAY/bin/portal login"
 }
 
 @test "watch: notification dismissed, no window" {
@@ -44,7 +44,7 @@ SH
   run "$SWAY/bin/portal" watch
   assert_success
   run calls
-  refute_line --regexp '^brave '
+  refute_line --regexp '^(swaymsg|brave) '
 }
 
 @test "login: throwaway profile, Aruba login names mapped, plain HTTP page" {
