@@ -24,11 +24,11 @@ TestCase {
   }
 
   function test_isOn() {
-    compare(Ind.isOn('{"text": "󰅶", "tooltip": "Staying awake", "class": "awake"}\n'), true)
-    compare(Ind.isOn('{"text": ""}\n'), false)
-    compare(Ind.isOn('{"tooltip": "no text"}'), false)
+    compare(Ind.isOn("on\n"), true)
+    compare(Ind.isOn("off\n"), false)
     compare(Ind.isOn("hdr: no output\n"), false)
     compare(Ind.isOn(""), false)
+    compare(Ind.isOn(undefined), false)
   }
 
   function test_dndOn() {

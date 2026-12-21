@@ -104,23 +104,20 @@ fake_recording() {
   assert_output ''
 }
 
-@test "status: icon only while wf-recorder runs, stale PID ignored" {
+@test "status: on only while wf-recorder runs, stale PID ignored" {
   run "$SWAY/bin/record" status
   assert_success
-  run jq -e '.text == ""' <<<"$output"
-  assert_success
+  assert_output off
 
   fake_recording
   run "$SWAY/bin/record" status
-  run jq -e '.class == "recording" and .text != ""' <<<"$output"
-  assert_success
+  assert_output on
   kill "$REC"
 
   # PID of a live process that is not wf-recorder: this test's shell.
   echo $$ >"$PIDFILE"
   run "$SWAY/bin/record" status
-  run jq -e '.text == ""' <<<"$output"
-  assert_success
+  assert_output off
 }
 
 @test "wf-recorder fails: file removed, failure notification" {

@@ -2,7 +2,7 @@
 # Screen recording to <XDG videos>/Screenrecords/recording-<date>.mp4 with wf-recorder. Spec: docs/specs/screen-recording.md.
 #   record area [audio]       drag a region with slurp (Esc cancels); audio = the default microphone too
 #   record screen [audio]     the focused output
-#   record stop | status      status = JSON for the bar (panels/bar, read again on bin/bar-refresh)
+#   record stop | status      status = on or off, for the bar (panels/bar, read again on bin/bar-refresh)
 # While it runs: notifications hidden, a floating box (panels/recording.qml) shows the time.
 # A start while a recording runs stops it instead: the same key starts and stops. Keys record video only; the menu
 # offers the audio variants.
@@ -25,11 +25,7 @@ stop() { running && kill -INT "$(cat "$pidfile")"; }
 
 case ${1-} in
   status)
-    if running; then
-      echo '{"text": "󰑋", "tooltip": "Recording (click to stop)", "class": "recording"}'
-    else
-      echo '{"text": ""}'
-    fi
+    if running; then echo on; else echo off; fi
     exit 0
     ;;
   stop)

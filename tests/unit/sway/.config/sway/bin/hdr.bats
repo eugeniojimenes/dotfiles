@@ -37,15 +37,13 @@ outputs() { # $1 = hdr state of the two capable outputs
   assert_output 'swaymsg -t get_outputs'
 }
 
-@test "status: icon only while on" {
+@test "status: on only while on" {
   outputs false
   run "$SWAY/bin/hdr" status
-  run jq -e '.text == ""' <<<"$output"
-  assert_success
+  assert_output off
   outputs true
   run "$SWAY/bin/hdr" status
-  run jq -e '.class == "on" and .text != ""' <<<"$output"
-  assert_success
+  assert_output on
 }
 
 @test "no argument: usage, exit 2" {

@@ -15,5 +15,5 @@ qt() {
 
 @test "order: record, idle, night light, dnd, hdr; hdr has no off icon" { qt test_order; }
 @test "run: record stops while on and asks for an area while off, the rest toggle" { qt test_run; }
-@test "isOn: status JSON with text = on, empty text, no JSON or no output = off" { qt test_isOn; }
+@test "isOn: status prints on = on; off, other output or none = off" { qt test_isOn; }
 @test "dndOn: dnd in the daemon's mode list, also next to record or share" { qt test_dndOn; }

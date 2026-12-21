@@ -24,13 +24,9 @@ export function run(ind, on) {
   return (on ? ind.onRun : ind.offRun) ?? [ind.name, "toggle"];
 }
 
-// `<script> status` output: on = JSON whose text is not empty. Anything else (script down, no JSON) = off.
+// `<script> status` output: "on" = on. Anything else (off, an error, no output) = off.
 export function isOn(status) {
-  try {
-    return (JSON.parse(status).text ?? "") !== "";
-  } catch (e) {
-    return false;
-  }
+  return String(status ?? "").trim() === "on";
 }
 
 // Daemon's mode list ("dnd recording screenshare", space separated): dnd on even while recording or sharing hides the bell's.

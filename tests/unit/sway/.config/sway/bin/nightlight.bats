@@ -68,15 +68,13 @@ popup() { echo "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call osd s
   assert_output ''
 }
 
-@test "status: icon only while on" {
+@test "status: on only while on" {
   stub pgrep --rc 1
   run "$SWAY/bin/nightlight" status
-  run jq -e '.text == ""' <<<"$output"
-  assert_success
+  assert_output off
   stub pgrep --rc 0
   run "$SWAY/bin/nightlight" status
-  run jq -e '.class == "on" and .text != ""' <<<"$output"
-  assert_success
+  assert_output on
 }
 
 @test "no argument: usage, exit 2" {
@@ -112,8 +110,7 @@ popup() { echo "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call osd s
   refute_line --partial setsid
   assert_line "$(popup on)"
   run "$SWAY/bin/nightlight" status
-  run jq -e '.class == "on"' <<<"$output"
-  assert_success
+  assert_output on
 }
 
 @test "on with a terminal fullscreen, or a video on a hidden workspace: gammastep starts" {
@@ -179,6 +176,5 @@ SH
   stub pgrep --rc 1
   echo /run/user/1000/sway-ipc.old.sock >"$paused"
   run "$SWAY/bin/nightlight" status
-  run jq -e '.text == ""' <<<"$output"
-  assert_success
+  assert_output off
 }

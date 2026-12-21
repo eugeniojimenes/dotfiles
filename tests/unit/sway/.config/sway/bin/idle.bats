@@ -35,15 +35,13 @@ setup() {
   assert_line "quickshell ipc -p $HOME/.config/sway/panels/shell.qml call osd switched awake off"
 }
 
-@test "status: icon only while awake" {
+@test "status: on only while awake" {
   stub pgrep --rc 1
   run "$SWAY/bin/idle" status
-  run jq -e '.text == ""' <<<"$output"
-  assert_success
+  assert_output off
   stub pgrep --rc 0
   run "$SWAY/bin/idle" status
-  run jq -e '.class == "awake" and .text != ""' <<<"$output"
-  assert_success
+  assert_output on
 }
 
 @test "no argument: usage, exit 2" {
