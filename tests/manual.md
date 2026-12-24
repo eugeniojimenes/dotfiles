@@ -26,7 +26,7 @@ These checks need real hardware or a live Wayland session, so no automated layer
 | Spec network-panel | Criteria 3 to 6, 8 and 11. Criterion 11: with the panel open, unplug and plug the cable, then Disconnect and Connect. |
 | Spec captive-portal | Criterion 6, on a public Wi-Fi with a login page. |
 | Spec captive-portal session | Criterion 7. System › Exit Sway, then log in again. `systemctl --user is-active poweralertd portal-watch` prints `active` twice, `pgrep -c poweralertd` prints 1, every process `pgrep -af '^[^ ]*bash [^ ]*/sway/bin/portal watch$'` lists shows in `systemctl --user status portal-watch` (the pattern is anchored, so the shell running it does not match), and the bar lists the workspaces. |
-| Spec calendar-panel | Criteria 4 to 7. Check a month whose 1st is a Monday and the week numbers around New Year. |
+| Spec calendar-panel | Criteria 3 to 6. Check a month whose 1st is a Sunday. |
 | Spec sound-panel | Criteria 2 to 7 and 9 to 13. For 12, play Spotify and a video in Brave at the same time. |
 | Spec bluetooth-panel | Criteria 2 to 11. Pair a device that needs no code (headphones), then one that asks for a code through Advanced. |
 | Spec lock | Criteria 7 to 10 and 12. Criterion 12: unlock, then `pgrep -af '^[^ ]*quickshell -p .*/lock.qml'` prints nothing and `Super + Shift + L` locks again. Criterion 9: lock, switch to a TTY, kill the Quickshell lock process, and check that the outputs stay covered. |

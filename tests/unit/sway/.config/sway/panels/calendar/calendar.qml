@@ -16,24 +16,14 @@ TestCase {
     compare(Cal.step(2026, 1, -25), { year: 2024, month: 0 })
   }
 
-  // 2026 starts on a Thursday, so it has 53 ISO weeks and 1 Jan 2027 still belongs to week 53.
-  function test_iso_week_at_year_edges() {
-    compare(Cal.isoWeek(new Date(2026, 0, 1, 12)), 1)
-    compare(Cal.isoWeek(new Date(2025, 11, 29, 12)), 1)
-    compare(Cal.isoWeek(new Date(2026, 11, 31, 12)), 53)
-    compare(Cal.isoWeek(new Date(2027, 0, 1, 12)), 53)
-    compare(Cal.isoWeek(new Date(2021, 0, 3, 12)), 53)
-    compare(Cal.isoWeek(new Date(2026, 10, 1, 12)), 44)
-  }
-
-  function test_grid_starts_on_monday() {
-    var c = Cal.cells(2026, 10)   // November 2026, the 1st is a Sunday
+  function test_grid_starts_on_sunday() {
+    var c = Cal.cells(2026, 11)   // December 2026, the 1st is a Tuesday
     compare(c.length, 42)
-    compare(ymd(c[0]), [2026, 10, 26])
-    compare(c[0].getDay(), 1)
-    compare(ymd(c[6]), [2026, 11, 1])
-    var j = Cal.cells(2026, 5)    // June 2026, the 1st is a Monday: no days from May
-    compare(ymd(j[0]), [2026, 6, 1])
+    compare(ymd(c[0]), [2026, 11, 29])
+    compare(c[0].getDay(), 0)
+    compare(ymd(c[2]), [2026, 12, 1])
+    var j = Cal.cells(2026, 10)   // November 2026, the 1st is a Sunday: no days from October
+    compare(ymd(j[0]), [2026, 11, 1])
   }
 
   // TZ with DST from calendar.bats: 8 March 2026 has 23 hours. Every cell still one day after the previous, at noon.

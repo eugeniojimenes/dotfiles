@@ -16,8 +16,7 @@ qt() {
 }
 
 @test "month step wraps across year edges both ways" { qt test_step_across_year_edges; }
-@test "ISO week numbers at year edges, week 53 included" { qt test_iso_week_at_year_edges; }
-@test "grid: 6 weeks from the Monday on or before the 1st" { qt test_grid_starts_on_monday; }
+@test "grid: 6 weeks from the Sunday on or before the 1st" { qt test_grid_starts_on_sunday; }
 @test "grid: one day per cell across a DST change" { qt test_grid_across_dst_change; }
 @test "today mark: same day whatever the time" { qt test_same_day_ignores_time; }
 @test "year progress: 0 on 1 January, half in early July" { qt test_year_progress; }

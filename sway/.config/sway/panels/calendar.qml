@@ -4,16 +4,16 @@ import Quickshell.Wayland
 import "calendar/calendar.mjs" as Cal
 import "common"
 
-// Calendar popup for the bar's clock: month grid with ISO week numbers, today
-// marked, year progress. Esc, a click outside or clicking the clock again closes it. Arrows and the wheel step
-// months, Up/Down step years, Home goes back to today. One process per open: nothing runs while it is closed.
+// Calendar popup for the bar's clock: month grid, today marked, year progress. Esc, a click outside or clicking the
+// clock again closes it. Arrows and the wheel step months, Up/Down step years, Home goes back to today. One
+// process per open: nothing runs while it is closed.
 ShellRoot {
   PanelShell {
     id: win
 
     readonly property list<string> months: ["January", "February", "March", "April", "May", "June", "July",
                                             "August", "September", "October", "November", "December"]
-    readonly property list<string> weekdays: ["M", "T", "W", "T", "F", "S", "S"]
+    readonly property list<string> weekdays: ["S", "M", "T", "W", "T", "F", "S"]
 
     property date today: new Date()
     property int viewYear: today.getFullYear()
@@ -110,15 +110,15 @@ ShellRoot {
 
         Grid {
           id: grid
-          columns: 8
+          columns: 7
           columnSpacing: 2
           rowSpacing: 2
 
-          // Header row: week column, then Monday-first day initials.
+          // Header row: Sunday-first day initials.
           Repeater {
-            model: ["", ...win.weekdays]
+            model: win.weekdays
             Text {
-              width: index === 0 ? 30 : 40
+              width: 40
               height: 24
               textFormat: Text.PlainText
               text: modelData
@@ -130,17 +130,15 @@ ShellRoot {
             }
           }
 
-          // 6 rows x (week number + 7 days).
+          // 6 rows x 7 days.
           Repeater {
-            model: 48
+            model: win.cells
             Rectangle {
-              readonly property int row: Math.floor(index / 8)
-              readonly property bool weekCol: index % 8 === 0
-              readonly property date day: win.cells[row * 7 + (weekCol ? 0 : index % 8 - 1)]
-              readonly property bool isToday: !weekCol && Cal.sameDay(day, win.today)
+              readonly property date day: modelData
+              readonly property bool isToday: Cal.sameDay(day, win.today)
               readonly property bool inMonth: day.getMonth() === win.viewMonth
 
-              width: weekCol ? 30 : 40
+              width: 40
               height: 32
               radius: 8
               color: isToday ? win.accent : "transparent"
@@ -148,10 +146,10 @@ ShellRoot {
               Text {
                 anchors.centerIn: parent
                 textFormat: Text.PlainText
-                text: parent.weekCol ? Cal.isoWeek(parent.day) : parent.day.getDate()
-                color: parent.isToday ? Theme.base : (parent.weekCol || !parent.inMonth ? win.dim : win.fg)
+                text: parent.day.getDate()
+                color: parent.isToday ? Theme.base : (parent.inMonth ? win.fg : win.dim)
                 font.family: win.font
-                font.pixelSize: parent.weekCol ? 11 : 14
+                font.pixelSize: 14
                 font.bold: parent.isToday
               }
             }
