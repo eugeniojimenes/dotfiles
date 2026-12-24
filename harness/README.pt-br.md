@@ -26,7 +26,7 @@ As regras e skills são escritas em inglês, no estilo comprimido descrito no `A
 | `add-panel` | Adicionar um painel Quickshell seguindo o padrão dos painéis existentes. |
 | `new-feature` | Entregar uma funcionalidade começando pela spec: critérios, testes, código, docs. |
 | `update-media` | Achar screenshots e GIFs desatualizados ou faltando, capturar com nomes privados ocultos e publicar no `dotfiles-media`. |
-| `manual-check` | Rodar itens do `tests/manual.md` na sessão ao vivo: controlar teclado e mouse, capturar a tela, relatar o que cada critério mostrou e gravar o pass quando o dono concordar. |
+| `manual-check` | Rodar itens do `tests/manual.md` na sessão ao vivo: controlar teclado e mouse, capturar a tela, relatar o que cada critério mostrou e gravar o pass quando o dono concordar. Também tem a receita para testar um painel numa Sway headless, fora da sessão ao vivo. |
 
 ## Qual ferramenta lê o quê
 

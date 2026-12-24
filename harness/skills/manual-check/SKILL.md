@@ -1,6 +1,6 @@
 ---
 name: manual-check
-description: Run tests/manual.md items on the owner's live Sway session as the agent - drive keyboard and mouse, capture the screen, read daemon state, time behaviour - then report what each criterion showed so the owner decides the pass. Use when the owner asks the agent to run, verify or check manual items or a spec's manual criteria itself.
+description: Run tests/manual.md items on the owner's live Sway session as the agent - drive keyboard and mouse, capture the screen, read daemon state, time behaviour - then report what each criterion showed so the owner decides the pass. Also has the recipe to drive and screenshot a panel in a headless Sway, without touching the live session. Use when the owner asks the agent to run, verify or check manual items or a spec's manual criteria itself.
 ---
 
 # manual-check
@@ -38,6 +38,41 @@ Rules: `harness/rules/tests.md` (manual passes). Items: `tests/manual.md`, crite
   ```
   Which state a hash is: screenshots at fixed times in the same run.
 - Kill a daemon from the agent shell: `pkill -fx "<exact cmdline>"` only. A loose `pkill -f` pattern matches the agent's own shell and kills it.
+
+## Headless first
+
+Panel look, keys, search, layout on another resolution = own headless Sway: owner's session untouched, no OK needed, owner keeps working. Live session only for what is left: mouse, real bindings, effect on real windows, D-Bus services, launching apps. Script in scratchpad, run with `bash`:
+
+```bash
+#!/usr/bin/env bash
+# usage: headless.sh <panel>.qml   shots land beside the script
+P=$(dirname "$(readlink -f "$0")")
+export XDG_RUNTIME_DIR=$P/run XDG_STATE_HOME=$P/state QT_QUICK_BACKEND=software
+rm -rf "$P/run" "$P/state"; mkdir -m 700 "$P/run"; mkdir -p "$P/state/sway"
+unset WAYLAND_DISPLAY DISPLAY SWAYSOCK ALACRITTY_SOCKET
+echo 'output HEADLESS-1 resolution 1920x1080 bg #333333 solid_color' >"$P/config"
+WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 sway -c "$P/config" >"$P/sway.log" 2>&1 & sway=$!
+trap 'kill $panel $sway 2>/dev/null' EXIT
+for _ in $(seq 50); do SWAYSOCK=$(ls "$P"/run/sway-ipc* 2>/dev/null) && break; sleep 0.1; done
+WAYLAND_DISPLAY=$(basename "$(ls "$P"/run/wayland-* | grep -v lock | head -1)")
+export SWAYSOCK WAYLAND_DISPLAY
+sleep 1 # client started in Sway's first second can exit at once
+quickshell -p ~/dotfiles/sway/.config/sway/panels/"$1" >"$P/panel.log" 2>&1 & panel=$!
+sleep 3
+keys() { local a=() k; for k; do a+=(-k "$k" -s 60); done; wtype -s 250 "${a[@]}"; sleep 0.7; }
+text() { wtype -s 250 "$1"; sleep 0.7; }
+shot() { grim "$P/$1.png"; }
+
+shot start; keys Down Return; shot after # <- the run
+
+kill -0 $panel 2>/dev/null && echo "panel open" || echo "panel closed"
+grep -iE 'warn|error' "$P/panel.log" | grep -v 'wl_keyboard\|I3 event'
+```
+
+- `-s 250` before the first key: without it the new virtual keyboard loses that key.
+- No pointer there: `cursor set` does nothing, hover and click need the live session.
+- Own state dir = saved values (opacity) safe. D-Bus is still the real one: never pick power profile, network, Bluetooth, volume, suspend, reboot, or an app entry there.
+- Several shots in one look: `montage *.png -tile 3x -geometry 640x+4+4 sheet.png`.
 
 ## Not agent-checkable
 

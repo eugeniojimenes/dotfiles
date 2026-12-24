@@ -26,7 +26,7 @@ The rules and skills are written in English, in the compressed style described i
 | `add-panel` | Add a Quickshell panel following the existing panel pattern. |
 | `new-feature` | Ship a feature spec first: criteria, tests, code, docs. |
 | `update-media` | Find stale or missing screenshots and GIFs, capture them with private names masked, publish them to `dotfiles-media`. |
-| `manual-check` | Run `tests/manual.md` items on the live session: drive the keyboard and mouse, capture the screen, report what each criterion showed, record the pass once the owner agrees. |
+| `manual-check` | Run `tests/manual.md` items on the live session: drive the keyboard and mouse, capture the screen, report what each criterion showed, record the pass once the owner agrees. It also has a recipe to test a panel in a headless Sway, away from the live session. |
 
 ## Which tool reads what
 
