@@ -73,11 +73,12 @@ nvidia = "595.71.05"
 displays = ["Chimei Innolux Corporation 0x1552"]
 
 [loc-nixos.items."Spec menu"]
-date = "2026-11-19"
-nixos = "26.05.20261113.f1e5c35"
-kernel = "6.18.63"
-nvidia = "595.71.05"
+date = "2026-12-23"
+nixos = "26.11.20261217.d33083e"
+kernel = "6.18.68"
+nvidia = "620.73.04"
 displays = ["Chimei Innolux Corporation 0x1552"]
+with = "agent-driven, search with the mouse and held Space by the owner"
 
 [loc-nixos.items."Spec keybindings"]
 date = "2026-11-18"

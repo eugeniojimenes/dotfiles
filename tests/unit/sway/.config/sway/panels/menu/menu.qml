@@ -23,10 +23,11 @@ TestCase {
 
   function test_root() {
     const list = Menu.items(state, apps)
-    compare(labels(Menu.rows(list, "", "")), ["Apps", "Keybindings", "Notifications", "Clipboard history", "Emoji",
-                                              "Capture", "Style", "Setup", "Toggle", "System"])
+    compare(labels(Menu.rows(list, "", "")), ["Apps", "Tools", "Capture", "Style", "Setup", "Toggle", "System"])
+    verify(Menu.rows(list, "", "").every(row => row.submenu))
+    compare(labels(Menu.rows(list, "tools", "")),
+            ["Keybindings", "Notifications", "Clipboard history", "Clear clipboard history", "Emoji"])
     const root = Menu.rows(list, "", "")
-    verify(root[0].submenu)
     compare(root[0].icon, "󰀻")
     compare(root.filter(row => row.appIcon !== "").length, 0)
   }
@@ -36,7 +37,8 @@ TestCase {
     const rows = Menu.rows(list, "apps", "")
     compare(labels(rows), ["Evil\tapp; rm -rf ~", "Files", "Firefox"])
     compare(rows[2].appIcon, "firefox")
-    compare(rows[0].appIcon, "application-x-executable")
+    compare(rows[0].appIcon, "")
+    compare(rows[0].icon, "󰣆")
     compare(rows[0].run, ["gtk-launch", "evil.desktop"])
     compare(rows[1].run, ["gtk-launch", "org.gnome.Nautilus.desktop"])
   }
@@ -48,9 +50,9 @@ TestCase {
     compare(run("toggle.awake"), ["sh", "-c", "~/.config/sway/bin/idle toggle"])
     compare(run("toggle.night"), ["sh", "-c", "~/.config/sway/bin/nightlight toggle"])
     compare(run("toggle.dnd"), ["sh", "-c", "~/.config/sway/bin/dnd toggle"])
-    compare(run("clipboard"), ["sh", "-c", "~/.config/sway/bin/clipboard pick"])
-    compare(run("emoji"), ["sh", "-c", "~/.config/sway/bin/emoji"])
-    compare(run("system.clear"), ["sh", "-c", "~/.config/sway/bin/clipboard clear"])
+    compare(run("tools.clipboard"), ["sh", "-c", "~/.config/sway/bin/clipboard pick"])
+    compare(run("tools.emoji"), ["sh", "-c", "~/.config/sway/bin/emoji"])
+    compare(run("tools.clear"), ["sh", "-c", "~/.config/sway/bin/clipboard clear"])
     compare(run("system.update"),
             ["sh", "-c", '~/.config/sway/bin/float "$(readlink -f ~/.config/sway/../../..)/bin/update" --pause'])
     compare(run("setup.reload"), ["swaymsg", "reload"])
@@ -98,31 +100,70 @@ TestCase {
 
   function test_search() {
     const list = Menu.items(state, apps)
-    // From the root: deeper hits only, each with its path; apps found by name and by generic name.
+    // From the root: every level, each hit with its path; apps found by name and by generic name.
     const shots = Menu.rows(list, "", "screensh")
     compare(labels(shots), ["Screenshot (area)", "Screenshot (screen)"])
     compare(shots[0].detail, "Capture")
-    compare(shots[0].section, "deeper")
     compare(labels(Menu.rows(list, "", "fire")), ["Firefox"])
     compare(Menu.rows(list, "", "fire")[0].detail, "Apps")
     compare(labels(Menu.rows(list, "", "browser")), ["Firefox"])
     // Every word must match; case does not matter.
     compare(labels(Menu.rows(list, "", "RECORD mic")), ["Record area with microphone", "Record screen with microphone"])
     compare(Menu.rows(list, "", "zzz").length, 0)
-    // Own level first, then deeper; a deeper hit shows its full path.
+    // Full path of a deeper hit, none for a category.
     compare(item(Menu.rows(list, "", "opacity"), "style.opacity").detail, "Style")
     compare(item(Menu.rows(list, "", "92"), "style.opacity.0.92").detail, "Style › Terminal opacity")
-    const here = Menu.rows(list, "", "s")
-    compare(here.filter(row => row.section === "here").length > 0, true)
-    verify(here.findIndex(row => row.section === "deeper") > here.findIndex(row => row.section === "here"))
-    compare(here.slice(here.findIndex(row => row.section === "deeper")).every(row => row.section === "deeper"), true)
+    compare(item(Menu.rows(list, "", "style"), "style").detail, "")
     // Better match first: label start before a word start before anywhere.
     compare(labels(Menu.rows(list, "", "lock")).slice(0, 1), ["Lock"])
-    // Inside a submenu only its own subtree.
-    compare(labels(Menu.rows(list, "capture", "screen")),
-            ["Screenshot (area)", "Screenshot (screen)", "Record screen", "Record screen with microphone"])
-    compare(Menu.rows(list, "capture", "screen")[0].section, "here")
-    compare(Menu.rows(list, "capture", "firefox").length, 0)
+    // A category that only holds the text ("Capture") never beats an entry that starts with it.
+    compare(labels(Menu.rows(list, "", "re")).slice(0, 2), ["Record area", "Record area with microphone"])
+    // What loses work comes after every hit that matches as well, and is still found by a longer search.
+    compare(labels(Menu.rows(list, "", "re")).slice(0, 6),
+            ["Record area", "Record area with microphone", "Record screen", "Record screen with microphone",
+             "Reload Sway", "Reboot"])
+    compare(labels(Menu.rows(list, "", "cl")).slice(0, 2), ["Clipboard history", "Clear clipboard history"])
+    compare(labels(Menu.rows(list, "", "po")).slice(0, 4), ["Power", "Power profile", "power-saver", "Power off"])
+    compare(labels(Menu.rows(list, "", "reb")), ["Reboot"])
+    // Same match: the category before the entries below it.
+    compare(labels(Menu.rows(list, "", "s")).slice(0, 3), ["Setup", "Style", "System"])
+    // Inside Apps only the apps.
+    compare(labels(Menu.rows(list, "apps", "fi")), ["Files", "Firefox"])
+    compare(Menu.rows(list, "apps", "screen").length, 0)
+  }
+
+  // Every binding in config.d (read from disk, see menu.bats) that runs the same command as an entry is the entry's
+  // key, and no entry shows a key the config does not have.
+  function test_keys() {
+    const names = { "$mod": "Super", comma: ",", period: ".", space: "Space" }
+    const bound = {}
+    for (const file of ["30-apps", "60-media", "70-session"]) {
+      const request = new XMLHttpRequest()
+      request.open("GET", Qt.resolvedUrl("../../../../../../../sway/.config/sway/config.d/" + file), false)
+      request.send()
+      verify(request.responseText !== "", file)
+      for (const line of request.responseText.split("\n")) {
+        const match = line.match(/^bindsym (?:--\S+ )*(\S+) (?:exec )?(.+)$/)
+        if (!match) continue
+        const command = match[2].replace("$lock", "$dir/panels/lock/lock").replace("$dir", "~/.config/sway")
+        const key = match[1].split("+").map(part => names[part] ?? (part.length === 1 ? part.toUpperCase() : part)).join(" ")
+        if (!(command in bound)) bound[command] = key
+      }
+    }
+    const command = entry => entry.run[0] === "sh" ? entry.run[2] : entry.run.slice(1).join(" ")
+    let shown = 0
+    for (const entry of Menu.items(state, apps).filter(entry => entry.run)) {
+      compare(entry.key ?? "", bound[command(entry)] ?? "", entry.label)
+      if (entry.key) shown++
+    }
+    verify(shown > 10)
+  }
+
+  function test_choices() {
+    const list = Menu.items(state, apps)
+    verify(Menu.rows(list, "style.opacity", "").every(row => row.choice))
+    verify(Menu.rows(list, "toggle.profile", "").every(row => row.choice))
+    compare(list.filter(entry => entry.choice).length, 13)
   }
 
   function test_back() {
@@ -131,6 +172,9 @@ TestCase {
     compare(Menu.parentOf(list, "style"), "")
     compare(Menu.path(list, "style.opacity.0.92"), "Style › Terminal opacity")
     compare(Menu.path(list, "style"), "")
+    compare(Menu.category(list, "style.opacity"), "style")
+    compare(Menu.category(list, "style"), "style")
+    compare(Menu.category(list, ""), "")
   }
 
   function test_step() {
@@ -139,5 +183,12 @@ TestCase {
     compare(Menu.step(0, -1, 3), 0)
     compare(Menu.step(0, 11, 3), 2)
     compare(Menu.step(0, 1, 0), -1)
+    // 9 cells in lines of 4: 0-3, 4-7, 8.
+    compare(Menu.lineStep(1, 1, 4, 9), 5)
+    compare(Menu.lineStep(5, -1, 4, 9), 1)
+    compare(Menu.lineStep(1, -1, 4, 9), 1)
+    compare(Menu.lineStep(6, 1, 4, 9), 8)
+    compare(Menu.lineStep(8, 1, 4, 9), 8)
+    compare(Menu.lineStep(0, 1, 4, 0), -1)
   }
 }
