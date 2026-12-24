@@ -7,7 +7,7 @@ bindsym $mod+q kill
 bindsym $mod+f fullscreen toggle
 #: Toggle floating
 bindsym $mod+t floating toggle
-#: Toggle split direction
+#: Toggle window split: side by side or stacked
 bindsym $mod+j layout toggle split
 #: Toggle tabbed layout
 bindsym $mod+e layout toggle tabbed split
