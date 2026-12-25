@@ -75,6 +75,85 @@ frontmatter() {
   return "$rc"
 }
 
+# Every rule and skill is wired to every tool: Cursor link, "Area rules" line in AGENTS.md (Codex and OpenCode find rules
+# only there), row in both READMEs. `paths` (Claude Code) and `globs` (Cursor) hold the same patterns. A miss is silent:
+# the tool runs without the rule.
+harness_wiring() {
+  local f name readme rc=0
+  [[ .claude/rules -ef harness/rules ]] || { echo ".claude/rules does not link to harness/rules" && rc=1; }
+  for f in .claude/skills .agents/skills; do
+    [[ $f -ef harness/skills ]] || { echo "$f does not link to harness/skills" && rc=1; }
+  done
+  for f in harness/rules/*.md; do
+    name=$(basename "$f" .md)
+    [[ .cursor/rules/$name.mdc -ef $f ]] || { echo "$f: no link .cursor/rules/$name.mdc" && rc=1; }
+    grep -q "^- .* = \`$f\`$" AGENTS.md || { echo "$f: not in AGENTS.md \"Area rules\"" && rc=1; }
+    yq --front-matter=extract -e '(.paths | join(", ")) == .globs' "$f" >/dev/null 2>&1 ||
+      { echo "$f: paths and globs differ" && rc=1; }
+  done
+  for f in .cursor/rules/*; do
+    [[ -e $f ]] || { echo "$f: dangling link" && rc=1; }
+  done
+  for f in harness/skills/*/SKILL.md; do
+    name=$(basename "$(dirname "$f")")
+    [[ $(yq --front-matter=extract .name "$f") == "$name" ]] || { echo "$f: name is not its directory's" && rc=1; }
+  done
+  # Both ways: a row for a removed rule or skill shows up too.
+  for readme in harness/README.md harness/README.pt-br.md; do
+    diff <(printf '%s\n' harness/rules/*.md harness/skills/*/ | sed 's|^harness/skills/||; s|^harness/||; s|/$||' | sort) \
+      <(grep -oP '^\| `\K(rules/)?[a-z-]+(\.md)?(?=` \|)' "$readme" | sort) >"$tmp/rows" ||
+      { echo "$readme: rows (>) differ from the files (<)" && grep '^[<>]' "$tmp/rows" && rc=1; }
+  done
+  return "$rc"
+}
+
+# NixOS has no /bin/bash. services.envfs fakes it for outside scripts, so a wrong shebang here would go unnoticed.
+shebang() {
+  local hits
+  hits=$(find . -path ./.git -prune -o -type f -exec awk '
+    FNR == 1 { if (/^#![ \t]*(\/usr)?\/bin\/bash/) print FILENAME; nextfile }' {} +)
+  [[ -z $hits ]] && return 0
+  echo "bash scripts start with #!/usr/bin/env bash:"
+  echo "$hits"
+  return 1
+}
+
+# The files bin/keybindings reads, same rule as its parser: title on the line right above. Workspace bindcodes get theirs
+# generated there.
+binding_titles() {
+  local hits
+  hits=$(awk '
+    FNR == 1 { titled = 0 }
+    /^[ \t]*bind(sym|code)[ \t]/ && !titled && !/^[ \t]*bindcode .*[ \t]workspace number / { print FILENAME ":" FNR ": " $0 }
+    { titled = /^[ \t]*#: ./ }' sway/.config/sway/config sway/.config/sway/config.d/*)
+  [[ -z $hits ]] && return 0
+  echo "binding without a \`#: <title>\` line right above it:"
+  echo "$hits"
+  return 1
+}
+
+# Connector names shift with driver load order: outputs go by "<make> <model> <serial>".
+output_names() {
+  ! grep -nE '^[^#]*\boutput[[:space:]]+"?(eDP|DP|HDMI|DVI|VGA|LVDS)-' sway/.config/sway/config \
+    sway/.config/sway/config.d/* sway/.config/sway/hosts/*
+}
+
+# A panel imports its own .mjs files and those of common/, never another panel's: logic two panels use moves to common/.
+panel_imports() {
+  local p=sway/.config/sway/panels file line target owner from rc=0
+  while IFS=: read -r file line target; do
+    owner=${file#"$p"/}
+    if [[ $owner == */* ]]; then
+      owner=${owner%%/*} from=${target#../}
+      [[ $target != */* ]] && continue # file beside it
+    else
+      owner=${owner%.qml} from=$target
+    fi
+    [[ ${from%%/*} == common || ${from%%/*} == "$owner" ]] || { echo "$file:$line: imports $target" && rc=1; }
+  done < <(grep -rnoP '^\s*(import|export|\})[^"]*"\K[^"]+\.mjs(?=")' "$p")
+  return "$rc"
+}
+
 step() {
   printf '\n== %s\n' "$1"
   "${@:2}" || failed+=("$1")
@@ -458,6 +537,7 @@ stow_dry() {
 leaks() { gitleaks dir --no-banner --redact -v .; }
 
 step shellcheck shellcheck_all
+step shebang shebang
 step statix statix_check
 step format format_check
 step sway-config sway_config
@@ -471,12 +551,16 @@ step qs-backend qs_backend
 step shell-alive shell_alive
 step json json
 step sway-paths sway_paths
+step binding-titles binding_titles
+step output-names output_names
+step panel-imports panel_imports
 step palette palette
 step plain-text plain_text
 step em-dash em_dash
 step doc-pairs doc_pairs
 step spec-tests spec_tests
 step frontmatter frontmatter
+step harness-wiring harness_wiring
 step stow stow_dry
 step gitleaks leaks
 
