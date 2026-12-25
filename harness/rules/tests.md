@@ -3,8 +3,10 @@ description: Test layers (static, bats unit, manual) and feature specs
 paths:
   - "tests/**"
   - "docs/specs/**"
-  - "bin/check"
-globs: tests/**, docs/specs/**, bin/check
+  - "bin/**"
+  - "local-bin/**"
+  - ".githooks/**"
+globs: tests/**, docs/specs/**, bin/**, local-bin/**, .githooks/**
 alwaysApply: false
 ---
 
@@ -26,4 +28,3 @@ Spec format + criterion mapping: `docs/specs/README.md`. Run: `bin/check [static
 - New static step: function + `step <name> <fn>` in `tests/static.sh`. Non-zero = fail; warning-only steps print and return 0. New tool = add to the `static` tool list in `tests/checks.nix`.
 - Specs: English only, human-doc style (see `**/*.md` rule). Spec for new script, panel, stow module, or behaviour change of one; same commit as code. Config tweak, small fix: test only, no spec.
 - Bug a test exposes = separate `fix(...)` commit.
-- Flake sees tracked files only: `git add` new tests before `bin/check`.

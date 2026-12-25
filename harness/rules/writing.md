@@ -20,7 +20,6 @@ Everywhere:
 
 - No em-dash (U+2014), no ` -- ` pause, no AI tells: `AGENTS.md` "Writing style" (they apply to every file and commit message, so they live there).
 - Markdown never hard-wrapped: one paragraph or bullet = one line.
-- Sweep (static step `em-dash`): `git ls-files -z ':!claude-code/.claude' | LC_ALL=C.UTF-8 xargs -0 grep -nP -d skip '\x{2014}'` (`-d skip`: harness links are dirs).
 
 Pairs:
 

@@ -41,7 +41,7 @@ dotfiles-doctor [--fix]                        # health check, --fix = safe repa
 - Hooks (pre-commit, commit-msg, pre-push) stay enabled (`git config core.hooksPath .githooks`; `dotfiles-doctor --fix` sets it). Never `git commit --no-verify` or `git push --no-verify` without owner approval for that commit or push. Hook refuses = fix cause. Tool wrote into stowed file = `git checkout <file>`.
 - Term scan output = `file:line` only. Never print, write or guess `~/.private/forbidden-terms` content.
 - `bin/check` passes before every commit.
-- Flake sees git-tracked files only: `git add` new files before any `nix` command or `bin/check`.
+- Flake sees git-tracked files only: `git add` new files before any `nix` command or `bin/check` (untracked = "does not exist").
 - Owner runs `sudo` (rebuild, reboot) and approves every commit and push.
 - Leak already committed = history rewrite, owner decides. Recipe: `docs/public-repo.md`.
 
@@ -51,7 +51,7 @@ Each rule lives in one file. Claude Code and Cursor load the file by path; other
 
 - `nixos/**`, `flake.nix`, `flake.lock` = `harness/rules/nixos.md`
 - `sway/**` = `harness/rules/sway.md`
-- `tests/**`, `docs/specs/**`, `bin/check`, any script you add or change = `harness/rules/tests.md`
+- `tests/**`, `docs/specs/**`, `bin/**`, `local-bin/**`, `.githooks/**`, any other script you add or change = `harness/rules/tests.md`
 - any `.md` = `harness/rules/writing.md`
 
 Task skills (steps for recurring tasks): `harness/skills/<name>/SKILL.md`.
@@ -72,7 +72,7 @@ Task skills (steps for recurring tasks): `harness/skills/<name>/SKILL.md`.
 - No AI tells anywhere, commit messages included: "moreover", "furthermore", "additionally", "however", "it is worth noting", one-line dramatic pauses, filler adjectives ("crucial", "robust", "seamless", "comprehensive"), "leverage" where "use" works.
 - Human docs come in en + pt-br pairs, changed in the same commit (static step `doc-pairs`). English only: `docs/specs/`, `docs/plans/`, `docs/bugs/`, agent text, code comments.
 - **Code format**: `nix fmt` (treefmt.nix): nixfmt, shfmt (style from `.editorconfig`: 2 spaces, `case` indented, `&&`/`||` end the line), stylua (`lazyvim/.config/nvim/stylua.toml`), taplo, prettier (CSS/JSON/YAML/mjs/tsx). Not formatted: `hardware.nix`, `lazy-lock.json`, `lazyvim.json`. Run before commit; never hand-align code the formatter undoes.
-- Bash script = `#!/usr/bin/env bash` (NixOS has no `/bin/bash`). POSIX script = `#!/bin/sh`.
+- Bash script = `#!/usr/bin/env bash` (static step `shebang`). POSIX script = `#!/bin/sh`.
 
 ## Specs and tests
 
@@ -87,7 +87,7 @@ Notebook `loc-nixos`, AMD desktop `desk-nixos` (two monitors). True for one mach
 ## Modules
 
 - **nixos**: layout in Repo above. Rules: `harness/rules/nixos.md`. Why: `docs/nixos.md`.
-- **sway** (`sway/.config/sway/`): `config` = variables + `include config.d/*` (numbered, order matters) + `include hosts/$(hostname)` (last, missing skipped). `bin/` scripts, `apps/` app configs, `panels/` = Quickshell root: entry `<name>.qml` on top (bluetooth, calendar, display, lock, menu, network, power, recording, screensaver, sound; `menu` = Super+Space, tree in `menu/menu.mjs`; `share` = screen-share picker, started by `bin/share-picker`, rows in, pick out through files; `polkit` = always-running polkit agent (password card), restarted by `polkit/run`; `shell.qml` = always-on process (software backend, no hot reload: edits go live through `shell/reload`), restarted by `shell/run`, runs `notifications/Notifications.qml` (daemon with popups and the centre, opened over IPC by `notifications/toggle`) and the bar (`bar/Bar.qml`; `bar-dev.qml` runs it alone, with hot reload, while it is edited); `PanelShell.keepAlive` keeps its process on close), `<name>/` beside it (toggle, `.mjs` logic, scripts), shared `common/` (`PanelShell`, `PanelCard`, `SectionLabel`, `Theme`, `AdvancedLink`, `Chip`; logic for 2+ panels: `media.mjs`, `battery.mjs`, `profiles.mjs`), big panel split into `<name>/<Upper>.qml` components. `bin/start` = GPU order, `panels/display/reinit` = resume hook. Rules: `harness/rules/sway.md`. Why: `docs/sway.md`.
+- **sway** (`sway/.config/sway/`): `config` + `config.d/*` (numbered) + `hosts/$(hostname)`, `bin/` scripts, `apps/` app configs, `panels/` = Quickshell root (panels, bar, notifications, lock, screensaver, polkit agent). Layout + rules: `harness/rules/sway.md`. Why: `docs/sway.md`.
 - **tmux**: plugins = nixpkgs `tmuxPlugins.*` linked to `/etc/tmux/plugins/<name>` (`nixos/common.nix`), `run-shell` at bottom of `tmux.conf`. No TPM (pulled repo HEAD, no release-age wait). New plugin = both places. `~/.config/tmux` holds only `tmux.conf` (dir-level link). `-N "description"` on every binding. Persistence = tmux-resurrect, manual only (`prefix + Ctrl-s` / `Ctrl-r`). Never re-add tmux-continuum, never add `%if` server gating. `sys-tools` server: `pane-exited` kills it, `C-s`/`C-r` unbound. Why: `docs/tmux.md`.
 - **git**: work identity via `[includeIf "gitdir:~/*-workspace/"]` (glob, never a literal work path) to `~/.gitconfig-work` in `~/.private`. Why: `docs/git.md`.
 - **alacritty**: opacity set live by `sway/.config/sway/bin/opacity`. Text size = `font-size.toml` (default 12) + machine-local `~/.local/state/alacritty/font-size.toml` written by `sway/.config/sway/panels/display/ctl`, both imported; never a `size` in `alacritty.toml` (loads last, would win).
